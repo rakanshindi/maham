@@ -2,6 +2,7 @@ name: إشعارات المهام
 on:
   schedule: [{ cron: "*/5 * * * *" }]
   workflow_dispatch:
+    inputs: { test: { description: "إشعار تجريبي لجوال المدير الأساسي", type: boolean, default: false } }
 permissions: { contents: write }
 concurrency: { group: notify, cancel-in-progress: false }
 jobs:
@@ -14,7 +15,7 @@ jobs:
         with: { node-version: 22 }
       - run: npm install --prefix .github/push --no-save --silent firebase-admin@13 web-push@3
       - run: node .github/push/notify.mjs
-        env: { FIREBASE_SERVICE_ACCOUNT: "${{ secrets.FIREBASE_SERVICE_ACCOUNT }}" }
+        env: { FIREBASE_SERVICE_ACCOUNT: "${{ secrets.FIREBASE_SERVICE_ACCOUNT }}", TEST: "${{ inputs.test }}" }
       # حفظ المفتاح العام أول مرة، وتحديث صغير كل 45 يوم لأن GitHub يوقف الجدولة بعد 60 يوم خمول
       - run: |
           git config user.name github-actions

@@ -15,10 +15,12 @@ if (now - (last.scan || 0) > HOUR * .9) {
   for (const d of old.docs) { if (d.get("open") !== false) continue; for (const r of await d.ref.collection("photos").listDocuments()) { await r.delete(); n++; } await d.ref.update({ purgeAt: admin.firestore.FieldValue.delete() }); }
   await st.set({ scan: now }, { merge: true }); console.log("صور محذوفة:", n);
 }
+if (process.env.TEST === "true") queue.push({ to: "admin", title: "إشعار تجريبي", body: "الإشعارات شغالة في مهام شركة غسان القابضة", tag: "test" });
 let sent = 0, failed = 0; const by = {};
 for (const m of queue) {
   by[m.to] ??= (await db.collection("push_subs").where("pid", "==", m.to).get()).docs;
-  for (const s of by[m.to]) try { await webpush.sendNotification({ endpoint: s.get("endpoint"), keys: s.get("keys") }, JSON.stringify(m), { TTL: 86400, urgency: "high" }); sent++; } catch (e) { failed++; if ([404, 410].includes(e.statusCode)) await s.ref.delete(); }
+  for (const s of by[m.to]) try { await webpush.sendNotification({ endpoint: s.get("endpoint"), keys: s.get("keys") }, JSON.stringify(m), { TTL: 86400, urgency: "high" }); sent++; } catch (e) { failed++; console.log("سبب الفشل:", e.statusCode || e.code || e.message); if ([404, 410].includes(e.statusCode)) await s.ref.delete(); }
 }
 for (const d of ob.docs) await d.ref.delete();
+console.log("أجهزة المدير الأساسي:", (await db.collection("push_subs").where("pid", "==", "admin").count().get()).data().count, "— كل الأجهزة:", (await db.collection("push_subs").count().get()).data().count);
 console.log(`أحداث: ${ob.size}، انرسل: ${sent}، فشل: ${failed}`);
