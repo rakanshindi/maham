@@ -53,6 +53,10 @@ service cloud.firestore {
           && getAfter(/databases/$(db)/documents/sessions/$(request.auth.uid)).data.cv == n.cv;
       }
     }
+    match /kinds/{id} {
+      allow read: if admin() || live();
+      allow create, update: if boss() && request.resource.data.name is string;
+    }
     match /places/{id} {
       allow read: if boss() || sup();
       allow create, update: if boss() && request.resource.data.name is string;
