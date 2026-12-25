@@ -1,9 +1,9 @@
 export const HOUR = 3600e3;
 // مين يستلم الإشعار ووش نصه
 export function message(o, t) {
-  const to = ["created", "edited", "approved", "rejected", "returned", "cancelled"].includes(o.ev) ? t.emp : ["review", "blocked"].includes(o.ev) ? (t.apv?.length ? t.apv : t.by) : o.by === t.emp ? t.by : t.emp;
+  const to = ["created", "edited", "approved", "rejected", "returned", "cancelled", "lost"].includes(o.ev) ? t.emp : ["review", "blocked"].includes(o.ev) ? (t.apv?.length ? t.apv : t.by) : o.by === t.emp ? t.by : t.emp;
   const list = [to].flat().filter(x => x !== o.by); if (!list.length) return null;
-  const title = { created: t.urgent ? "مهمة عاجلة جديدة" : "مهمة جديدة", edited: "تعديل على مهمتك", approved: "انعتمدت مهمتك", rejected: "انرفضت مهمتك", returned: "رجعت لك المهمة", cancelled: "انلغت المهمة", review: "مهمة تنتظر اعتمادك", blocked: "مهمة متعذرة", msg: "رسالة جديدة على مهمة" }[o.ev];
+  const title = { created: t.urgent ? "مهمة عاجلة جديدة" : "مهمة جديدة", edited: "تعديل على مهمتك", approved: "انعتمدت مهمتك", rejected: "انرفضت مهمتك", returned: "رجعت لك المهمة", cancelled: "انلغت المهمة", review: "مهمة تنتظر اعتمادك", blocked: "مهمة متعذرة", msg: "رسالة جديدة على مهمة", lost: "تم اختيار سعر ثاني", ...(t.rfq ? { created: "طلب تسعير جديد", review: "وصلت تسعيرة تنتظر اعتمادك", approved: "انعتمدت تسعيرتك", rejected: "انرفضت تسعيرتك" } : {}) }[o.ev];
   return title ? { to: list, title, body: `${t.title}\n${t.placeName}`, tag: o.task + o.ev, task: o.task } : null;
 }
 // التذكير قبل الموعد بثلاث ساعات، ثم عند التأخير (للموظف ولمن كلفه)

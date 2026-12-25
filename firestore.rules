@@ -73,7 +73,7 @@ service cloud.firestore {
     // المرفق ينحفظ أجزاء مرة وحدة وتشترك فيه المهام. ينفتح برقمه فقط وما ينسرد
     match /files/{f}/parts/{n} {
       allow get: if admin() || live();
-      allow create: if boss() && request.resource.data.data is string && request.resource.data.data.size() < 800000;
+      allow create: if (admin() || live()) && request.resource.data.data is string && request.resource.data.data.size() < 800000;
       allow delete: if boss();
     }
     match /tasks/{id} {
@@ -91,11 +91,12 @@ service cloud.firestore {
         return o.open == true && n.by == o.by && n.createdAt == o.createdAt
           && (boss() || (n.get('mgr', false) == o.get('mgr', false) && n.get('apv', []) == o.get('apv', [])
             && (n.emp == o.emp && n.sups == o.sups || n.sups == mem(n.emp).sups && staffOf(n))
-            && (o.get('mgr', false) == false || n.diff(o).affectedKeys().hasOnly(['status', 'statusAt', 'updatedAt', 'afterId', 'open', 'closedAt', 'closedMonth', 'purgeAt']))))
+            && (o.get('mgr', false) == false || n.diff(o).affectedKeys().hasOnly(['status', 'statusAt', 'updatedAt', 'afterId', 'open', 'closedAt', 'closedMonth', 'purgeAt', 'pick', 'was']))))
           && (n.status == o.status
             || (n.status == 'approved' && o.status == 'review' && n.open == false && canOk(o))
             || (n.status == 'rejected' && o.status == 'review' && canOk(o))
             || (n.status == 'new' && (boss() || canOk(o)))
+            || (n.status == 'lost' && n.open == false && o.get('rfq', '') != '' && canOk(o))
             || (n.status == 'cancelled' && n.open == false && (boss() || canOk(o))));
       }
       function empChange(id) {
@@ -106,9 +107,11 @@ service cloud.firestore {
             || (n.status == 'doing' && o.status in ['new', 'rejected'])
             || (n.status == 'blocked' && o.status in ['new', 'doing', 'rejected'])
             || (n.status == 'review' && o.status == 'doing' && o.afterId is string))
-          && (n.afterId == o.afterId
+          && (n.afterId == o.afterId || (n.afterId == null && o.status in ['new', 'doing', 'rejected'] && n.status != 'review')
             || (o.status in ['new', 'doing', 'rejected'] && n.afterId is string
-              && getAfter(/databases/$(db)/documents/tasks/$(id)/photos/$(n.afterId)).data.by == ses().pid));
+              && (o.get('rfq', '') == ''
+                ? getAfter(/databases/$(db)/documents/tasks/$(id)/photos/$(n.afterId)).data.by == ses().pid
+                : getAfter(/databases/$(db)/documents/tasks/$(id)/quotes/$(n.afterId)).data.by == ses().pid)));
       }
 
       match /msgs/{m} {
@@ -122,6 +125,19 @@ service cloud.firestore {
           && (!('text' in request.resource.data) || request.resource.data.text.size() <= 1000)
           && (request.resource.data.kind in ['text', 'photo']
             || (request.resource.data.kind == 'event' && (admin() || getAfter(/databases/$(db)/documents/tasks/$(id)).data.emp != ses().pid || request.resource.data.ev in ['started', 'review', 'blocked'])));
+      }
+      // التسعيرة يشوفها صاحبها ومن يشوف نسخته فقط، والمعتمد يقدر يرفضها بدون ما يغير السعر
+      match /quotes/{q} {
+        allow read: if sees(get(/databases/$(db)/documents/tasks/$(id)).data);
+        allow create: if isMine(get(/databases/$(db)/documents/tasks/$(id)).data) && empOpen(id)
+          && get(/databases/$(db)/documents/tasks/$(id)).data.get('rfq', '') != ''
+          && request.resource.data.by == pid() && request.resource.data.price is number && request.resource.data.price > 0
+          && request.resource.data.vat in [true, false] && request.resource.data.shop is string && request.resource.data.file.id is string
+          && !('st' in request.resource.data);
+        allow update: if canOk(get(/databases/$(db)/documents/tasks/$(id)).data)
+          && get(/databases/$(db)/documents/tasks/$(id)).data.status == 'review'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'why']);
+        allow delete: if admin() || (isMine(get(/databases/$(db)/documents/tasks/$(id)).data) && empOpen(id) && !('st' in resource.data));
       }
       match /photos/{p} {
         allow read: if sees(get(/databases/$(db)/documents/tasks/$(id)).data);

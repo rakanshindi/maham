@@ -50,13 +50,15 @@ nav button[aria-current=page]{color:var(--deep);background:var(--pale);font-weig
 .task{background:#fff;border-radius:16px;padding:12px 14px;text-align:start;display:flex;gap:12px;align-items:center;width:100%;flex:none}
 .task>svg{color:var(--teal)}.task b{display:block;line-height:1.4;overflow-wrap:anywhere}
 .st{font-size:13px;padding:3px 10px;border-radius:20px;background:var(--pale);color:var(--deep);white-space:nowrap;font-weight:500}
-.st.review,.st.blocked{background:var(--orgbg);color:var(--org)}.st.rejected,.st.late{background:var(--redbg);color:var(--red)}.st.approved{background:var(--teal);color:#fff}.st.cancelled{background:#e7eae9;color:#4b5653}
+.st.review,.st.blocked{background:var(--orgbg);color:var(--org)}.st.rejected,.st.late{background:var(--redbg);color:var(--red)}.st.approved{background:var(--teal);color:#fff}.st.cancelled,.st.lost{background:#e7eae9;color:#4b5653}
 .seg{display:flex;gap:6px;overflow-x:auto;flex:none}.seg button{flex:1 0 auto;background:#fff;padding:6px 14px;font-size:15px}.seg button[aria-pressed=true]{background:var(--teal);color:#fff;font-weight:700}
 .fl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:#fff;border-radius:16px;padding:12px}
 input,textarea,select{width:100%;min-height:46px;border:1px solid #9cc9ba;border-radius:12px;background:#fff;padding:8px 12px;font-size:16px}
 textarea{resize:vertical;min-height:84px}
 label,.lab{font-size:14px;font-weight:500;display:block}label>input,label>textarea,label>select{margin-top:4px;font-weight:400}
 .fl .wd{grid-column:1/-1}.fl .cl{grid-column:1/-1;justify-self:start;min-height:36px;padding:4px 14px;font-size:14px}input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%}
+.qw{border-radius:18px;background:#d7e4df;padding:3px;flex:none}.qw .qh{padding:6px 12px;font-size:14px}.qw.low,.qw.won{background:var(--teal);color:#fff}.qw .info{color:var(--ink)}.qw.won{background:var(--deep)}
+.q2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.q2 button{background:var(--pale)}.q2 button[aria-pressed=true]{background:var(--teal);color:#fff;font-weight:700}
 .empty{text-align:center;padding:36px 16px;color:var(--soft)}
 .login{height:100%;overflow-y:auto;background:var(--deep);color:#fff;display:flex;flex-direction:column;padding:24px}.login::before,.login::after{content:"";margin:auto}
 .login form,.login .bx{width:100%;max-width:380px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
@@ -112,12 +114,12 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const P = {
   home: "M4 11l8-7 8 7v9H4zM10 20v-6h4v6", list: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", people: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-4 2.500-6 6-6s6 2 6 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3 2.700 3 5.500",
   building: "M5 21V4h10v17M15 9h4v12M3 21h18M8 8h4M8 12h4M8 16h4", project: "M4 21h16M8 21V4h3v17M4 8h16M11 4l9 4M17 8v5M15 13h4v3h-4z", errand: "M3 16v-4l2-5h11l4 5v4zM3 12h17M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM16.500 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
-  maintenance: "M14 6a4 4 0 0 1 5-3l-2.500 3 1.500 2L21 7a4 4 0 0 1-5.500 4.500L7 20a2 2 0 0 1-3-3l8.500-8.500A4 4 0 0 1 14 6z", back: "M9 5l7 7-7 7", plus: "M12 5v14M5 12h14", cam: "M4 8h4l1.500-3h5L16 8h4v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z", img: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01", send: "M20 4L3 11l7 3zM20 4l-7 17-3-7", user: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 3-7 8-7s8 2 8 7", edit: "M4 20l1-5L16 4l4 4L9 19z", check: "M5 12l5 5 9-10"
+  quote: "M4 4h8l8 8-8 8-8-8zM8 8h.01", maintenance: "M14 6a4 4 0 0 1 5-3l-2.500 3 1.500 2L21 7a4 4 0 0 1-5.500 4.500L7 20a2 2 0 0 1-3-3l8.500-8.500A4 4 0 0 1 14 6z", back: "M9 5l7 7-7 7", plus: "M12 5v14M5 12h14", cam: "M4 8h4l1.500-3h5L16 8h4v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z", img: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01", send: "M20 4L3 11l7 3zM20 4l-7 17-3-7", user: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 3-7 8-7s8 2 8 7", edit: "M4 20l1-5L16 4l4 4L9 19z", check: "M5 12l5 5 9-10"
 };
 const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
-const ST = { new: "جديدة", doing: "قيد التنفيذ", review: "بانتظار الاعتماد", rejected: "مرفوضة", blocked: "متعذرة", approved: "معتمدة", cancelled: "ملغية" };
+const ST = { new: "جديدة", doing: "قيد التنفيذ", review: "بانتظار الاعتماد", rejected: "مرفوضة", blocked: "متعذرة", approved: "معتمدة", cancelled: "ملغية", lost: "تم اختيار سعر ثاني" };
 // الأنواع الأساسية، وتتعدل من صفحة أنواع المهام. dest = وجهة مكتوبة بدل مكان من القائمة
-const KIND0 = { maintenance: { name: "صيانة", dest: false }, project: { name: "مشروع", dest: false }, errand: { name: "مشوار", dest: true } };
+const KIND0 = { maintenance: { name: "صيانة", dest: false }, project: { name: "مشروع", dest: false }, errand: { name: "مشوار", dest: true }, quote: { name: "تسعير", dest: false, quote: true } };
 const kinds = () => { const m = new Map(Object.entries(KIND0).map(([id, k]) => [id, { id, active: true, at: 0, ...k }])); for (const k of [...S.kinds].sort((a, b) => a.at - b.at)) m.set(k.id, { ...m.get(k.id), ...k }); return [...m.values()]; };
 const kindOf = id => kinds().find(k => k.id === id) || { id, name: "مهمة", dest: false };
 const kindIc = t => ic(P[t.kind] ? t.kind : t.placeId === "errand" ? "errand" : "list");
@@ -248,7 +250,7 @@ function enter(me) {
   render();
 }
 let deepId = new URLSearchParams(location.search).get("t");
-function deep() { if (!deepId) return; const id = deepId; if (taskOf(id)) { deepId = null; go({ task: id }); } }
+function deep() { if (!deepId) return; const id = deepId; const t = taskOf(id); if (t) { deepId = null; go(t.rfq && t.emp !== S.me.id ? { rfq: t.rfq } : { task: id }); } }
 const refresh = () => { if (!S.me) return; cur().task ? paintTask() : render(); };
 
 /* ---------- الشاشات ---------- */
@@ -260,7 +262,7 @@ const top = (t, s, r = "") => `${demoBar()}<header class="top">${cur().task ? ""
 const addB = () => `<button type="button" class="b w" data-a="add">${ic("plus")} مهمة</button>`;
 const accB = () => `<button type="button" class="ib" data-a="acc" aria-label="حسابي">${ic("user")}</button>`;
 const stTag = t => isLate(t) ? `<span class="st late">متأخرة</span>` : `<span class="st ${t.status}">${ST[t.status]}</span>`;
-const card = t => `<button type="button" class="task" data-a="task" data-id="${esc(t.id)}">${kindIc(t)}<span class="g1"><b>${esc(t.title)}</b><span class="sm">${t.urgent && t.open ? '<b class="red" style="display:inline">عاجل</b>، ' : ""}${esc([t.placeName, staff() ? t.empName : ""].filter(Boolean).join("، ") || kindOf(t.kind).name)}<br>${t.open ? esc(dueTxt(t)) : "انتهت " + esc(dayName(t.closedAt))}</span></span>${stTag(t)}</button>`;
+const card = t => `<button type="button" class="task" data-a="${t.emps ? "rfq" : "task"}" data-id="${esc(t.emps ? t.rfq : t.id)}">${kindIc(t)}<span class="g1"><b>${esc(t.title)}</b><span class="sm">${t.urgent && t.open ? '<b class="red" style="display:inline">عاجل</b>، ' : ""}${esc([t.placeName, staff() ? t.empName : ""].filter(Boolean).join("، ") || kindOf(t.kind).name)}<br>${t.open ? esc(dueTxt(t)) : "انتهت " + esc(dayName(t.closedAt))}</span></span>${stTag(t)}</button>`;
 // المهمة ممكن تكون على مكان واحد أو أكثر
 const inPlace = (t, id) => (t.places?.length ? t.places : [t.placeId || "none"]).includes(id);
 const order = (a, b) => (b.open - a.open) || (a.open ? (waits(b) - waits(a)) * (staff() ? 1 : -1) || (b.urgent - a.urgent) || (a.due || Infinity) - (b.due || Infinity) || b.createdAt - a.createdAt : b.closedAt - a.closedAt);
@@ -270,8 +272,8 @@ function render() {
   const app = $("#app"), v = cur(), keep = $("main")?.scrollTop || 0, same = app.dataset.v === JSON.stringify(v);
   app.dataset.v = JSON.stringify(v);
   if (!S.me) return login();
-  if (v.task) return openTask(v.task);
-  app.innerHTML = !staff() || v.tab === "mine" ? mine() : v.tab === "list" || v.place ? listV(v) : v.tab === "people" ? people() : home();
+  if (v.task) return openTask(v.task); if (!v.rfq) closeRq();
+  app.innerHTML = v.rfq ? rfqPage(v.rfq) : !staff() || v.tab === "mine" ? mine() : v.tab === "list" || v.place ? listV(v) : v.tab === "people" ? people() : home();
   if (same && $("main")) $("main").scrollTop = keep;
 }
 function login(admin) {
@@ -298,15 +300,15 @@ function pinPage() {
   $("#pf").onsubmit = async e => { e.preventDefault(); const b = $("#pf .b"), er = $("#pf .err"); er.textContent = ""; b.disabled = true; if (await savePin(m => { er.textContent = m; return false; })) { toast("انحفظ رقمك السري"); enter({ ...S.me, temp: false, cv: S.me.cv + 1, pinAt: Date.now() }); } else b.disabled = false; };
 }
 function home() {
-  const o = others(S.open), late = o.filter(isLate).length, w = o.filter(waitsMe).length, d = day0(), done = others(all()).filter(t => t.status === "approved" && t.closedAt >= d).length;
+  const o = groupQ(others(S.open)), late = o.filter(isLate).length, w = o.filter(waitsMe).length, d = day0(), done = groupQ(others(all())).filter(t => t.status === "approved" && t.closedAt >= d).length;
   const groups = [...S.places.filter(p => p.active || boss() || o.some(t => inPlace(t, p.id))), ...(o.some(t => t.placeId === "errand") || S.me.role !== "supervisor" ? [{ id: "errand", name: destName(), type: "errand" }] : []), ...(o.some(t => inPlace(t, "none")) ? [{ id: "none", name: "بدون مكان", type: "list" }] : [])].map(p => { const ts = o.filter(t => inPlace(t, p.id)); return { ...p, n: ts.length, l: ts.filter(isLate).length, w: ts.filter(waitsMe).length }; }).sort((a, b) => (a.active === false) - (b.active === false) || (b.l + b.w) - (a.l + a.w) || b.n - a.n);
   return top("الأماكن", S.me.name, addB() + accB()) + `<main><div class="sum"><button type="button" data-a="quick" data-v="late" class="${late ? "on1" : ""}"><b>${late}</b>متأخرة</button><button type="button" data-a="quick" data-v="wait" class="${w ? "on2" : ""}"><b>${w}</b>تنتظر الاعتماد</button><button type="button" data-a="quick" data-v="done"><b>${done}</b>خلصت اليوم</button></div>
   <div class="places">${groups.map(p => `<button type="button" class="pl" data-a="place" data-id="${esc(p.id)}">${ic(p.type)}<b>${esc(p.name)}</b>${p.active === false ? `<span class="sm">مخفي</span>` : ""}${p.n ? `<span class="sm">${tasksTxt(p.n)}</span>` : ""}${p.l ? `<i class="bl" aria-label="${p.l} متأخرة">${p.l}</i>` : ""}${p.w ? `<i class="bw" aria-label="${p.w} تنتظر الاعتماد">${p.w}</i>` : ""}</button>`).join("")}</div>
   ${boss() ? `<div class="r"><button type="button" class="b l g1" data-a="newplace">${ic("plus")} مكان جديد</button><button type="button" class="b l g1" data-a="kinds">أنواع المهام</button></div>` : ""}</main>` + nav("home");
 }
 function filtered() {
-  const f = S.f, d = day0(); let r = others(all());
-  if (f.place) r = r.filter(t => inPlace(t, f.place)); if (f.emp) r = r.filter(t => t.emp === f.emp); if (f.kind) r = r.filter(t => t.kind === f.kind);
+  const f = S.f, d = day0(); let r = groupQ(others(all()));
+  if (f.place) r = r.filter(t => inPlace(t, f.place)); if (f.emp) r = r.filter(t => t.emps ? t.emps.includes(f.emp) : t.emp === f.emp); if (f.kind) r = r.filter(t => t.kind === f.kind);
   if (f.from || f.to) { const a = f.from ? new Date(f.from + "T00:00").getTime() : 0, b = f.to ? new Date(f.to + "T23:59:59").getTime() : Infinity; r = r.filter(t => { const x = t.open ? t.due : t.closedAt; return !!x && x >= a && x <= b; }); }
   const s = f.st || "open";
   r = r.filter(t => s === "open" ? t.open : s === "all" ? true : s === "late" ? isLate(t) : s === "wait" ? waitsMe(t) : s === "done" ? t.status === "approved" && t.closedAt >= d : t.status === s);
@@ -317,7 +319,7 @@ function listV(v) {
   const n = ["emp", "kind", "from", "to"].filter(k => f[k]).length + (!v.place && f.place ? 1 : 0), pb = pl && boss() && !["errand", "none"].includes(pl.id) ? `<button type="button" class="ib" data-a="editplace" data-id="${esc(pl.id)}" aria-label="تعديل المكان">${ic("edit")}</button>` : "";
   return top(pl ? pl.name : "المهام", tasksTxt(r.length), addB() + pb) + `<main><div class="seg">${[["open", "المفتوحة"], ["late", "المتأخرة"], ["wait", "تنتظر"], ["done", "اليوم"], ["all", "الكل"]].map(([k, x]) => `<button type="button" data-a="st" data-v="${k}" aria-pressed="${(f.st || "open") === k}">${x}</button>`).join("")}</div>
   <button type="button" class="b l" data-a="flt" aria-expanded="${!!S.showF}">${S.showF ? "إخفاء الفلاتر" : "فلاتر" + (n ? ` (${n})` : "")}</button>
-  ${S.showF ? `<div class="fl"><label>الموظف<select id="f-emp">${op([["", "الكل"], ...S.members.filter(m => m.role === "employee" || (boss() && m.role === "supervisor")).map(m => [m.id, m.name])], f.emp || "")}</select></label>${v.place ? "" : `<label>المكان<select id="f-place">${op([["", "الكل"], ...S.places.map(p => [p.id, p.name]), ["errand", destName()], ["none", "بدون مكان"]], f.place || "")}</select></label>`}<label>النوع<select id="f-kind">${op([["", "الكل"], ...kinds().map(k => [k.id, k.name])], f.kind || "")}</select></label><label>الحالة<select id="f-st">${op([["open", "المفتوحة"], ["late", "المتأخرة"], ["wait", "تنتظر الاعتماد أو متعذرة"], ["done", "خلصت اليوم"], ["all", "الكل"], ...Object.entries(ST)], f.st || "open")}</select></label><label class="wd">من تاريخ<input type="date" id="f-from" value="${esc(f.from || "")}"></label><label class="wd">إلى تاريخ<input type="date" id="f-to" value="${esc(f.to || "")}"></label><button type="button" class="b l cl" data-a="clr">مسح الفلاتر</button></div>` : ""}
+  ${S.showF ? `<div class="fl"><label>الموظف<select id="f-emp">${op([["", "الكل"], ...S.members.filter(m => m.role === "employee" || (boss() && m.role === "supervisor")).map(m => [m.id, m.name])], f.emp || "")}</select></label>${v.place ? "" : `<label>المكان<select id="f-place">${op([["", "الكل"], ...S.places.map(p => [p.id, p.name]), ["errand", destName()], ["none", "بدون مكان"]], f.place || "")}</select></label>`}<label>النوع<select id="f-kind">${op([["", "الكل"], ...kinds().map(k => [k.id, k.name])], f.kind || "")}</select></label><label>الحالة<select id="f-st">${op([["open", "المفتوحة"], ["late", "المتأخرة"], ["wait", "تنتظر الاعتماد أو متعذرة"], ["done", "خلصت اليوم"], ["all", "الكل"], ...Object.entries(ST).filter(([k]) => k !== "lost")], f.st || "open")}</select></label><label class="wd">من تاريخ<input type="date" id="f-from" value="${esc(f.from || "")}"></label><label class="wd">إلى تاريخ<input type="date" id="f-to" value="${esc(f.to || "")}"></label><button type="button" class="b l cl" data-a="clr">مسح الفلاتر</button></div>` : ""}
   ${r.map(card).join("") || `<div class="empty">${S.ready ? "ما فيه مهام بهذا الاختيار" : "جاري التحميل…"}</div>`}
   ${["all", "approved", "cancelled"].includes(f.st) && !f.from ? `<p class="sm" style="text-align:center">المنتهية هنا من هذا الشهر. للأقدم، اختر "من تاريخ" من الفلاتر.</p>` : ""}</main>` + nav("list");
 }
@@ -332,13 +334,14 @@ function people() {
 
 /* ---------- المهمة كمحادثة ---------- */
 const photos = new Map();
-function closeChat() { if (chat) { chat.un(); chat = null; } }
+function closeChat() { closeRq(); if (chat) { chat.un(); chat.qun?.(); chat = null; } }
 function openTask(id) {
   if (chat?.id === id && $("#msgs")) return paintTask();
   closeChat(); chat = { id, msgs: [], un: () => {} };
   $("#app").innerHTML = `<div id="th"></div><main class="chat" id="msgs"></main><div class="act" id="act"><div id="btns" style="display:contents"></div><form class="cmp" id="cmp"><textarea id="txt" rows="1" placeholder="اكتب ملاحظة" aria-label="ملاحظة" maxlength="1000"></textarea><button type="button" data-a="extra" aria-label="إرفاق صورة">${ic("img")}</button><button aria-label="إرسال">${ic("send")}</button></form></div>`;
   $("#cmp").onsubmit = e => { e.preventDefault(); const x = $("#txt").value.trim(); if (x) act("msg", { text: x }).then(k => { if (k && $("#txt")) $("#txt").value = ""; }); };
   chat.un = be.watch(`tasks/${id}/msgs`, [], r => { if (chat?.id !== id) return; chat.msgs = r.sort((a, b) => a.at - b.at); paintTask(true); }, fail);
+  if (taskOf(id)?.rfq) chat.qun = be.watch(`tasks/${id}/quotes`, [], r => { if (chat?.id !== id) return; chat.quotes = r.sort((a, b) => a.at - b.at); paintTask(); }, fail);
   paintTask();
 }
 const EV = { created: "كلف بالمهمة", started: "بدأ العمل", review: "أرسلها للاعتماد", approved: "اعتمد المهمة", rejected: "رفضها", blocked: "ما قدر ينفذها", returned: "رجعها للموظف", cancelled: "ألغى المهمة", edited: "عدل المهمة" };
@@ -348,7 +351,7 @@ function paintTask(scroll) {
   $("#act").style.display = t.open ? "" : "none"; $("#cmp").hidden = lockedFor(t);
   $("#th").innerHTML = top(t.title, [t.placeName, t.empName].filter(Boolean).join("، "), canEdit(t) ? `<button type="button" class="ib" data-a="edit" aria-label="تعديل المهمة">${ic("edit")}</button>` : "");
   const box = $("#msgs"), low = scroll || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-  box.innerHTML = `<div class="info"><div class="r"><span class="g1 sm">${esc(kindOf(t.kind).name)}${t.urgent ? '، <b class="red">عاجل</b>' : ""}</span>${stTag(t)}</div>${t.desc ? `<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.desc)}</div>` : ""}<div class="sm ${isLate(t) ? "red" : ""}">الموعد: ${esc(dueTxt(t))}${t.of ? `، تكرار ${t.nth} من ${t.of}` : ""}</div>${t.apvNames?.length ? `<div class="sm">يعتمدها: ${esc(t.apvNames.join("، "))}</div>` : ""}${t.file ? `<button type="button" class="b l" data-a="file">المرفق: ${esc(t.file.name)}</button>` : ""}${S.me.role === "admin" ? `<button type="button" class="b d" data-a="del">حذف المهمة نهائيا</button>` : ""}</div>` + chat.msgs.map(m => {
+  box.innerHTML = `<div class="info"><div class="r"><span class="g1 sm">${esc(kindOf(t.kind).name)}${t.urgent ? '، <b class="red">عاجل</b>' : ""}</span>${stTag(t)}</div>${t.desc ? `<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.desc)}</div>` : ""}<div class="sm ${isLate(t) ? "red" : ""}">الموعد: ${esc(dueTxt(t))}${t.of ? `، تكرار ${t.nth} من ${t.of}` : ""}</div>${t.apvNames?.length ? `<div class="sm">يعتمدها: ${esc(t.apvNames.join("، "))}</div>` : ""}${t.file ? `<button type="button" class="b l" data-a="file">المرفق: ${esc(t.file.name)}</button>` : ""}${S.me.role === "admin" && !t.rfq ? `<button type="button" class="b d" data-a="del">حذف المهمة نهائيا</button>` : ""}</div>${t.rfq && (S.me.id === t.emp || sentQ(t)) ? (chat.quotes || []).map(q => quoteCard(q, qFile(q, t.id) + (S.me.id === t.emp && mineOpen(t) && q.st !== "rejected" ? `<button type="button" class="b d" data-a="qdel" data-id="${esc(q.id)}" data-t="${esc(t.id)}">حذف</button>` : ""))).join("") : ""}` + chat.msgs.map(m => {
     const w = `<time>${esc(dayName(m.at))}، ${fT.format(m.at)}${m._p ? "، بانتظار النت" : ""}</time>`;
     if (m.kind === "event") return `<div class="ev ${esc(m.ev)}"><b>${esc(m.byName)}</b> ${EV[m.ev] || ""}${m.text ? ": " + esc(m.text) : ""}${w}</div>`;
     return `<div class="m ${m.by === S.me.id ? "me" : ""}"><span class="who">${esc(m.byName)}</span>${m.kind === "photo" ? `<button type="button" class="ph" data-a="ph" data-id="${esc(m.photoId)}">${photos.get(m.photoId) ? `<img alt="صورة ${m.phase === "before" ? "قبل" : m.phase === "after" ? "بعد" : "مرفقة"}" src="${esc(photos.get(m.photoId))}">` : photos.has(m.photoId) ? "انحذفت الصورة لتوفير المساحة" : "جاري تحميل الصورة…"}${m.phase === "extra" ? "" : `<span>${m.phase === "before" ? "قبل" : "بعد"}</span>`}</button>` : esc(m.text)}${w}</div>`;
@@ -361,16 +364,18 @@ async function loadPhotos(id) {
 }
 // الموظف يكتب ويصور فقط والمهمة عنده
 const mineOpen = t => ["new", "doing", "rejected"].includes(t.status);
-const canEdit = t => t.open && t.emp !== S.me.id && (boss() || (staff() && !t.mgr));
+const canEdit = t => t.open && !t.rfq && t.emp !== S.me.id && (boss() || (staff() && !t.mgr));
 const lockedFor = t => S.me.id === t.emp && !mineOpen(t);
 function buttons(t) {
   const b = (a, x, c = "", i = "") => `<button type="button" class="b ${c}" data-a="${a}">${i ? ic(i) : ""}${x}</button>`, two = (...x) => `<div class="two">${x.join("")}</div>`;
   if (S.me.id === t.emp) {
+    if (t.rfq && mineOpen(t)) return t.afterId ? b("review", "أرسلها للاعتماد", "f", "check") + two(b("qadd", "تسعيرة ثانية", "l", "plus"), b("blocked", "ما قدرت أنفذها", "d")) : b("qadd", "أضف تسعيرة", "f", "plus") + two(b("review", "أرسلها للاعتماد", "l", "check"), b("blocked", "ما قدرت أنفذها", "d"));
     if (t.status === "new" && t.placeId !== "errand" && !t.afterId) return b("before", "ابدأ وصور قبل", "f", "cam") + two(b("start", "ابدأ بدون صورة", "l"), b("blocked", "ما قدرت أنفذها", "d")) + b("review", "أرسلها للاعتماد", "l f", "check");
     if (["new", "doing", "rejected"].includes(t.status)) return t.afterId ? b("review", "أرسلها للاعتماد", "f", "check") + two(b("after", t.placeId === "errand" || chat.msgs.some(m => m.phase === "after") ? "صورة ثانية" : "صور بعد", "l", "cam"), b("blocked", "ما قدرت أنفذها", "d")) : b("after", t.placeId === "errand" ? "صور التسليم أو الاستلام" : "صور بعد", "f", "cam") + two(b("review", "أرسلها للاعتماد", "l", "check"), b("blocked", "ما قدرت أنفذها", "d"));
     return `<div class="sm" style="text-align:center">${t.status === "review" ? "أرسلتها، بانتظار الاعتماد. ما تقدر تكتب أو تصور لين ترجع لك" : "اعتذرت عن المهمة، بانتظار رد المدير أو المشرف"}</div>`;
   }
   if (!staff()) return "";
+  if (t.rfq && t.status !== "blocked") return b("rfq\" data-id=\"" + esc(t.rfq), "كل التسعيرات", "l f");
   if (waits(t) && !canOk(t)) return `<div class="sm" style="text-align:center">بانتظار: ${esc((t.apvNames || []).join("، ") || "المدير")}</div>`;
   if (t.status === "review") return two(b("approved", "اعتماد", "", "check"), b("rejected", "رفض", "d"));
   if (t.status === "blocked") return two(b("returned", "رجعها للموظف", ""), b("cancelled", "إلغاء المهمة", "d"));
@@ -390,7 +395,7 @@ async function act(a, { text = "", photo = null, phase = "" } = {}) {
   const at = Date.now(), T = "tasks/" + t.id, ops = [], up = { updatedAt: at }; let i = 0;
   const msg = m => ops.push(["set", `${T}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at: at + i++, ...m }]);
   const st = s => { up.status = s; up.statusAt = at; };
-  if (photo) { const p = be.newId(); photos.set(p, photo); ops.push(["set", `${T}/photos/${p}`, { data: photo, by: S.me.id, at, phase }]); msg({ kind: "photo", phase, photoId: p }); if (S.me.id === t.emp) up.afterId = p; }
+  if (photo) { const p = be.newId(); photos.set(p, photo); ops.push(["set", `${T}/photos/${p}`, { data: photo, by: S.me.id, at, phase }]); msg({ kind: "photo", phase, photoId: p }); if (S.me.id === t.emp && !t.rfq) up.afterId = p; }
   const starts = S.me.id === t.emp && ["new", "rejected"].includes(t.status) && (a === "start" || !!phase);
   if (starts) { st("doing"); if (t.status === "new") msg({ kind: "event", ev: "started" }); }
   if (a === "msg") msg({ kind: "text", text });
@@ -428,6 +433,79 @@ function pickPage(title, items, sel, multi, done) {
   $("#pkq").oninput = ev => { q = ev.target.value.trim(); draw(); }; $("#pkx").onclick = close; if (multi) $("#pkd").onclick = () => { close(); done([...on]); };
   document.activeElement?.blur(); draw(); e.classList.add("on");
 }
+/* ---------- التسعير: كل موظف له نسخته، والمعتمد يقارن الأسعار في صفحة وحدة ---------- */
+const VAT = 0.15, total = q => Math.round(q.price * (q.vat ? 1 : 1 + VAT) * 100) / 100, money = n => n.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " ريال";
+const num = s => { const x = String(s).replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/٫/g, ".").replace(/[,٬\s]/g, ""); return /^\d+(\.\d+)?$/.test(x) ? Math.round(+x * 100) / 100 : 0; };
+const copiesOf = id => all().filter(t => t.rfq === id).sort((a, b) => a.createdAt - b.createdAt || a.empName.localeCompare(b.empName, "ar"));
+const sentQ = t => ["review", "approved"].includes(t.status) || (t.status === "lost" && t.was === "review");
+// نسخ الطلب الواحد تطلع بطاقة وحدة عند المدير والمعتمد
+function groupQ(l) {
+  const seen = new Set(), out = [];
+  for (const t of l) {
+    if (!t.rfq) { out.push(t); continue; } if (seen.has(t.rfq)) continue; seen.add(t.rfq);
+    const c = l.filter(x => x.rfq === t.rfq), pick = c.find(x => x.status === "approved"), op = c.some(x => x.open);
+    out.push({ ...(pick || c[0]), emp: "", emps: c.map(x => x.emp), open: op, status: pick ? "approved" : c.some(waits) ? "review" : op ? (c.some(x => x.status !== "new") ? "doing" : "new") : "cancelled", closedAt: op ? null : Math.max(...c.map(x => x.closedAt || 0)), empName: pick ? pick.empName : `وصل ${c.filter(sentQ).length} من ${c.length}` });
+  }
+  return out;
+}
+const quoteCard = (q, x = "") => `<div class="info"><div class="r"><b class="g1" style="overflow-wrap:anywhere">${esc(q.shop)}</b>${q.st === "rejected" ? `<span class="st rejected">مرفوضة</span>` : ""}</div><div><b style="font-size:19px">${money(total(q))}</b> <span class="sm">شامل الضريبة</span></div>${q.vat ? "" : `<div class="sm">${money(q.price)} + ضريبة ${money(Math.round((total(q) - q.price) * 100) / 100)}</div>`}${q.note ? `<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(q.note)}</div>` : ""}${q.why ? `<div class="red">سبب الرفض: ${esc(q.why)}</div>` : ""}${x}</div>`;
+const qFile = (q, t) => `<button type="button" class="b l" data-a="qfile" data-id="${esc(q.id)}" data-t="${esc(t)}">فتح التسعيرة</button>`;
+let rq = null;
+function closeRq() { if (rq) { rq.un.forEach(u => u()); rq = null; } }
+function rfqPage(id) {
+  const c = copiesOf(id); if (rq?.id !== id) { closeRq(); rq = { id, un: [], q: {}, on: new Set() }; }
+  for (const t of c) if (!rq.on.has(t.id)) { rq.on.add(t.id); const R = rq; R.un.push(be.watch(`tasks/${t.id}/quotes`, [], r => { R.q[t.id] = r; if (rq === R) render(); }, fail)); }
+  if (!c.length) return top("التسعير", "") + `<main><div class="empty">${S.ready ? "هذا الطلب ما عاد موجود عندك" : "جاري التحميل…"}</div></main>`;
+  const g = groupQ(c)[0], t0 = c[0], ok = g.open && canOk(t0), pick = c.find(t => t.status === "approved");
+  const l = c.filter(sentQ).flatMap(t => (rq.q[t.id] || []).filter(q => q.st !== "rejected").map(q => ({ ...q, t }))).sort((a, b) => total(a) - total(b) || a.at - b.at), low = l.length ? total(l[0]) : 0, wait = c.filter(t => t.open && !sentQ(t));
+  return top(g.title, g.empName === pick?.empName ? "انعتمد سعر " + pick.empName : g.empName, g.open && boss() ? `<button type="button" class="ib" data-a="rfqedit" aria-label="تعديل الطلب">${ic("edit")}</button>` : "") + `<main><div class="info"><div class="r"><span class="g1 sm">${esc(kindOf("quote").name)}${t0.placeName ? "، " + esc(t0.placeName) : ""}</span>${stTag(g)}</div>${t0.desc ? `<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t0.desc)}</div>` : ""}<div class="sm">الموعد: ${esc(dueTxt(t0))}</div>${t0.file ? `<button type="button" class="b l" data-a="rfqfile">المرفق: ${esc(t0.file.name)}</button>` : ""}</div>
+  ${g.open && !ok ? `<div class="sm" style="text-align:center">يعتمدها: ${esc((t0.apvNames || []).join("، ") || "المدير")}</div>` : ""}
+  ${l.map(q => { const d = Math.round((total(q) - low) * 100) / 100, won = pick?.pick === q.id; return `<div class="qw ${won ? "won" : !d ? "low" : ""}"><div class="r qh"><span class="g1">${esc(q.t.empName)}</span><b>${won ? "المعتمد" : !d ? "الأرخص" : "أغلى بـ " + money(d)}</b></div>${quoteCard(q, `${qFile(q, q.t.id)}${ok && q.t.status === "review" ? `<div class="r"><button type="button" class="b g1" data-a="qok" data-id="${esc(q.id)}" data-t="${esc(q.t.id)}">اعتماد هذا السعر</button><button type="button" class="b d" data-a="qno" data-id="${esc(q.id)}" data-t="${esc(q.t.id)}">رفض</button></div>` : ""}`)}</div>`; }).join("") || `<div class="empty">ما وصلت تسعيرات للحين</div>`}
+  ${wait.length ? `<h2>باقي عليهم</h2>${wait.map(t => `<button type="button" class="task" data-a="task" data-id="${esc(t.id)}">${ic("user")}<span class="g1"><b>${esc(t.empName)}</b></span>${stTag(t)}</button>`).join("")}` : ""}
+  ${g.open && boss() ? `<button type="button" class="b d" data-a="rfqcancel">إلغاء طلب التسعير</button>` : ""}${S.me.role === "admin" ? `<button type="button" class="b d" data-a="rfqdel">حذف الطلب نهائيا</button>` : ""}</main>`;
+}
+const findQ = d => { const t = taskOf(d.t), l = rq ? rq.q[d.t] : chat?.quotes; return [t, l?.find(q => q.id === d.id)]; };
+function quoteOk(d) {
+  const [t, q] = findQ(d); if (!t || !q) return; const rest = copiesOf(t.rfq).filter(x => x.id !== t.id && x.open);
+  ask("اعتماد هذا السعر", `${esc(q.shop)}، ${money(total(q))} شامل الضريبة، من ${esc(t.empName)}.<br>بعد الاعتماد يخلص الطلب عند الكل.`, "اعتماد", false, async note => {
+    const at = Date.now(), end = { statusAt: at, updatedAt: at, open: false, closedAt: at, closedMonth: ym(at), purgeAt: at + KEEP_DAYS * 864e5 }, box = (x, ev) => ["set", "outbox/" + be.newId(), { task: x.id, ev, by: S.me.id, at }];
+    const k = await send([["update", "tasks/" + t.id, { ...end, status: "approved", pick: q.id }], ["set", `tasks/${t.id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "approved", text: `${q.shop}، ${money(total(q))}${note ? "، " + note : ""}` }], box(t, "approved"), ...rest.map(x => ["update", "tasks/" + x.id, { ...end, status: "lost", was: x.status }])], "انعتمد السعر");
+    if (k) rest.forEach(x => be.commit([box(x, "lost")]).catch(console.error)); return k;
+  });
+}
+function quoteNo(d) {
+  const [t, q] = findQ(d); if (!t || !q) return;
+  ask("رفض التسعيرة", `${esc(q.shop)}، ${money(total(q))}. ترجع لـ ${esc(t.empName)} ويضيف تسعيرة جديدة.`, "رفض", true, why => { const at = Date.now(); return send([["update", `tasks/${t.id}/quotes/${q.id}`, { st: "rejected", why }], ["update", "tasks/" + t.id, { status: "rejected", statusAt: at, updatedAt: at, afterId: null }], ["set", `tasks/${t.id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "rejected", text: `${q.shop}، ${why}` }], ["set", "outbox/" + be.newId(), { task: t.id, ev: "rejected", by: S.me.id, at }]], "انرفضت ورجعت للموظف"); }, "d");
+}
+function quoteSheet() {
+  const t = taskOf(chat.id), f = { vat: null, file: null }; let up = null;
+  const s = sheet(`<h2>تسعيرة جديدة</h2><label>اسم المحل<input id="qs" maxlength="80"></label><label>القيمة بالريال<input id="qp" inputmode="decimal" maxlength="14" dir="ltr"></label><div class="q2" id="qv"><button type="button" data-v="1">شامل الضريبة</button><button type="button" data-v="">غير شامل</button></div><div class="sm" id="qt"></div><div><div class="lab">صورة أو PDF للتسعيرة</div><div class="q2"><button type="button" class="b l" id="qc">${ic("cam")} تصوير</button><button type="button" class="b l" id="qf">${ic("img")} ملف</button></div><div class="sm" id="qn" style="overflow-wrap:anywhere"></div></div><label>ملاحظة (اختياري)<input id="qx" maxlength="300"></label>${foot("حفظ التسعيرة")}`, async bad => {
+    const shop = $("#qs").value.trim(), price = num($("#qp").value); if (!shop) return bad("اكتب اسم المحل"); if (!(price > 0)) return bad("اكتب القيمة أرقام"); if (f.vat === null) return bad("حدد السعر شامل الضريبة أو لا"); if (!f.file) return bad("أرفق صورة التسعيرة أو ملفها");
+    if (busy) return false; if (!navigator.onLine) return bad("ما فيه نت، والمرفق يحتاج نت"); busy = true; $("#wait").classList.add("on");
+    try { up ||= await saveFile(f.file); } catch (e) { console.error(e); return bad("ما انرفع المرفق، تأكد من النت وجرب مرة ثانية"); } finally { busy = false; $("#wait").classList.remove("on"); $("#wait").textContent = "جاري الإرسال…"; }
+    const at = Date.now(), q = be.newId(), st = ["new", "rejected"].includes(t.status);
+    return send([["set", `tasks/${t.id}/quotes/${q}`, { shop, price, vat: f.vat, file: up, note: $("#qx").value.trim(), by: S.me.id, byName: S.me.name, at }], ["update", "tasks/" + t.id, { updatedAt: at, afterId: q, ...(st ? { status: "doing", statusAt: at } : {}) }], ...(t.status === "new" ? [["set", `tasks/${t.id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "started" }]] : [])], "انحفظت التسعيرة");
+  });
+  const calc = () => { const p = num($("#qp").value); $("#qt").textContent = p && f.vat !== null ? `الإجمالي شامل الضريبة: ${money(total({ price: p, vat: f.vat }))}` : ""; $$("#qv button").forEach(b => b.setAttribute("aria-pressed", f.vat !== null && !!b.dataset.v === f.vat)); };
+  $("#qv").onclick = e => { const b = e.target.closest("button"); if (b) { f.vat = !!b.dataset.v; calc(); } }; $("#qp").oninput = calc; calc();
+  const pickF = q => { const i = $(q); i.value = ""; i.onchange = async () => { const x = i.files[0]; if (!x) return; try { f.file = await readFile(x); up = null; if ($("#qn")) $("#qn").textContent = "مرفق: " + f.file.name; } catch (e) { toast(e.message === "big" ? "الملف أكبر من 3 ميجا" : e.message === "type" ? "اختر صورة أو ملف PDF" : "ما قدرنا نقرأ الملف", 5000); } }; i.click(); };
+  $("#qc").onclick = () => pickF("#cam"); $("#qf").onclick = () => pickF("#att");
+}
+function quoteDel(d) {
+  const [t, q] = findQ(d); if (!q) return; const left = chat.quotes.filter(x => x.id !== q.id && x.st !== "rejected" && x.at > (chat.msgs.filter(m => m.ev === "rejected").pop()?.at || 0)).pop();
+  ask("حذف التسعيرة", `${esc(q.shop)}، ${money(total(q))}`, "حذف", null, () => send([["del", `tasks/${t.id}/quotes/${q.id}`], ["update", "tasks/" + t.id, { updatedAt: Date.now(), ...(t.afterId === q.id ? { afterId: left?.id || null } : {}) }]], "انحذفت التسعيرة"), "d");
+}
+// حذف نهائي للمهمة ومحادثتها وصورها وتسعيراتها ومرفقاتها
+async function wipe(l) {
+  for (const t of l) {
+    let sub; try { sub = await Promise.all(["msgs", "photos", "quotes"].map(c => be.list(`tasks/${t.id}/${c}`).then(r => r.map(x => [c, x])))); } catch (e) { fail(e); return false; }
+    const rows = sub.flat(), ops = rows.map(([c, x]) => ["del", `tasks/${t.id}/${c}/${x.id}`]); for (let i = 0; i < ops.length; i += 400) if (!await send(ops.slice(i, i + 400), "جاري الحذف")) return false;
+    if (!await send([["del", "tasks/" + t.id]], "انحذفت")) return false; for (const f of [t.file, ...rows.filter(([c]) => c === "quotes").map(([, q]) => q.file)]) if (f) await dropFile(f).catch(console.error);
+  }
+  return true;
+}
+async function cancelAll(l, why) { for (const x of l) { const at = Date.now(); if (!await send([["update", "tasks/" + x.id, { status: "cancelled", statusAt: at, updatedAt: at, open: false, closedAt: at, closedMonth: ym(at), purgeAt: at + KEEP_DAYS * 864e5 }], ["set", `tasks/${x.id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "cancelled", text: why }], ...(x.rfq ? [["set", "outbox/" + be.newId(), { task: x.id, ev: "cancelled", by: S.me.id, at }]] : [])], "انلغت")) return false; } return true; }
+
 /* المرفق: ينحفظ أجزاء لأن حد المستند في Firestore واحد ميجا */
 const FILE_MAX = 3 * 1048576, PART = 700000;
 const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("slow")), ms))]);
@@ -453,10 +531,10 @@ async function openFile(file) {
 }
 function taskSheet(t) {
   const mg = boss(), emps = S.members.filter(m => m.active && (m.role === "employee" || (mg && m.role === "supervisor"))).map(m => [m.id, m.name + (m.role === "supervisor" ? " (مشرف)" : "")]), oks = S.members.filter(m => m.active && ["manager", "supervisor"].includes(m.role)).map(m => [m.id, `${m.name} (${ROLE[m.role]})`]);
-  const ks = kinds().filter(k => k.active || k.id === t?.kind), want = cur().place === "errand" ? ks.find(k => k.dest) : S.places.find(p => p.id === cur().place)?.type === "project" ? ks.find(k => k.id === "project") : null, f = { kind: t?.kind || (want || ks[0]).id, rep: 0, file: t?.file || null, apv: t?.apv || [] }, isD = () => kindOf(f.kind).dest, isO = () => !!$("#op")?.checked;
+  const ks = kinds().filter(k => t ? (k.id === t.kind || (k.active && !k.quote && !t.rfq)) : k.active && (!k.quote || mg)), want = cur().place === "errand" ? ks.find(k => k.dest) : S.places.find(p => p.id === cur().place)?.type === "project" ? ks.find(k => k.id === "project") : null, f = { kind: t?.kind || (want || ks[0]).id, rep: 0, file: t?.file || null, apv: t?.apv || [] }, isQ = () => !!kindOf(f.kind).quote, isD = () => !isQ() && kindOf(f.kind).dest, isO = () => !!$("#op")?.checked;
   if (!emps.length) return ask("ما فيه موظفين", S.me.role === "admin" ? "أضف حساب موظف أول من صفحة الموظفين، بعدها كلفه بالمهام." : "ما فيه موظفين مرتبطين فيك. كلم المدير الأساسي يربطهم.", "تمام", null, () => true);
   const pls = S.places.filter(p => p.active || (t && inPlace(t, p.id))).map(p => [p.id, p.name]), d = t?.due && new Date(t.due), nameOf = id => S.members.find(m => m.id === id)?.name || "";
-  f.pl = (t ? t.places || [t.placeId] : [cur().place]).filter(id => S.places.some(p => p.id === id)); f.em = t ? [t.emp] : [];
+  f.pl = (t ? t.places || [t.placeId] : [cur().place]).filter(id => S.places.some(p => p.id === id)); f.em = t?.rfq ? copiesOf(t.rfq).filter(x => x.open).map(x => x.emp) : t ? [t.emp] : [];
   // اللي انحفظ قبل ما ينقطع النت ما يتكرر عند إعادة المحاولة
   const saved = new Set(), sid = be.newId(); let upFile = null;
   const s = sheet(`<div class="r"><h2 class="g1">${t ? "تعديل المهمة" : "مهمة جديدة"}</h2>${mg ? `<label class="ck"><input type="checkbox" id="op" ${t && !t.due ? "checked" : ""}>مفتوحة</label>` : ""}<label class="ck"><input type="checkbox" id="ur" ${t?.urgent ? "checked" : ""}>عاجلة</label></div>
@@ -471,9 +549,10 @@ function taskSheet(t) {
   ${mg ? `<div><div class="lab">المعتمدين (اختياري)</div><button type="button" class="fld" id="ap"></button></div><div><div class="lab">مرفق (اختياري)</div><div class="r"><button type="button" class="fld g1" id="fl" style="margin:0"></button><button type="button" class="b d" id="flx">شيله</button></div></div>` : ""}
   <label>التفاصيل<textarea id="ds" maxlength="1000">${esc(t?.desc)}</textarea></label></details>
   ${t ? `<button type="button" class="b d" id="cx">إلغاء المهمة</button>${t.sid && mg ? `<button type="button" class="b d" id="cxa">إلغاء كل التكرارات الباقية</button>` : ""}` : ""}${foot(t ? "حفظ التعديل" : "تكليف")}`, async bad => {
-    const title = $("#ti").value.trim(), op = isO(), er = isD(), pid = er ? "errand" : f.pl[0] || (op ? "none" : ""), dd = $("#dd").value, dt = $("#dt").value, rep = op ? 0 : f.rep, times = rep ? Math.floor(+digits($("#rn").value)) : 1;
+    const title = $("#ti").value.trim(), op = isO(), er = isD(), pid = er ? "errand" : f.pl[0] || (op || isQ() ? "none" : ""), dd = $("#dd").value, dt = $("#dt").value, rep = op || isQ() ? 0 : f.rep, times = rep ? Math.floor(+digits($("#rn").value)) : 1;
     if (!title) return bad("اكتب المطلوب"); if (!pid) return bad("اختر المكان"); if (!f.em.length) return bad("اختر المكلف بالمهمة"); if (!op && !dd) return bad("حدد تاريخ الموعد");
     if (rep && !(times >= 2 && times <= 30)) return bad("عدد التكرار من 2 إلى 30"); if (times * f.em.length > 60) return bad("العدد كبير، قلل الأشخاص أو التكرار (الحد 60 مهمة مرة وحدة)");
+    if (isQ() && f.em.length > 15) return bad("التسعير حده 15 شخص"); if (isQ() && f.apv.some(x => f.em.includes(x))) return bad("المعتمد ما يكون من اللي يسعرون، لأنه بيشوف أسعار الباقين");
     const base = op ? null : new Date(dd + "T" + (dt || "23:59")); if (!t && !op && base.getTime() < Date.now()) return bad("الموعد فات، اختر وقت جاي");
     const at = Date.now(), v0 = { title, desc: $("#ds").value.trim(), kind: f.kind, placeId: pid, places: er ? ["errand"] : [...f.pl], placeName: er ? $("#wh").value.trim() || kindOf(f.kind).name : f.pl.map(id => S.places.find(p => p.id === id).name).join(" + "), dueTime: !op && !!dt, urgent: $("#ur").checked, updatedAt: at };
     if (mg && f.file?.data) {
@@ -484,6 +563,11 @@ function taskSheet(t) {
     // من يشوفها ويعتمدها
     const who = emp => { const m = S.members.find(x => x.id === emp) || { name: t?.empName, sups: t?.sups || [] }, keep = t && !t.mgr && !f.apv.length; if (!mg || keep) return { emp, empName: m.name, sups: m.sups || [] }; const apv = f.apv.filter(x => x !== emp && nameOf(x)); return { emp, empName: m.name, mgr: true, apv, apvNames: apv.map(nameOf), sups: apv.filter(x => S.members.find(y => y.id === x)?.role === "supervisor") }; };
     const extra = mg ? { file, fileId: file?.id || null } : {};
+    if (t?.rfq) {
+      const due = base ? base.getTime() : null; let k = true;
+      for (const c of copiesOf(t.rfq).filter(x => x.open)) { k = await send([["update", "tasks/" + c.id, { ...v0, ...who(c.emp), ...extra, due, ...(c.due !== due ? { soonAt: null, lateAt: null } : {}) }], ["set", `tasks/${c.id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "edited" }], ["set", "outbox/" + be.newId(), { task: c.id, ev: "edited", by: S.me.id, at }]], "انحفظ التعديل"); if (!k) break; }
+      if (k && t.file && t.file.id !== file?.id) dropFile(t.file).catch(console.error); return k;
+    }
     if (t) {
       const emp = f.em[0], w = who(emp), due = base ? base.getTime() : null, moved = t.emp !== emp, v = { ...v0, ...w, ...extra, due };
       if (moved) Object.assign(v, { status: "new", statusAt: at, afterId: null }); if (t.due !== due) Object.assign(v, { soonAt: null, lateAt: null });
@@ -493,7 +577,7 @@ function taskSheet(t) {
     const total = times * f.em.length; let ok = true;
     for (let i = 0; i < times && ok; i++) for (const emp of f.em) {
       const key = emp + "|" + i; if (saved.has(key)) continue; const id = be.newId(), w = who(emp), x = base && new Date(base); if (x) x.setDate(x.getDate() + i * rep);
-      const ops = [["set", "tasks/" + id, { ...v0, ...w, ...extra, due: x ? x.getTime() : null, ...(times > 1 ? { sid: sid + emp, nth: i + 1, of: times } : {}), ...(i ? { showAt: day0(x) } : {}), by: S.me.id, byName: S.me.name, status: "new", statusAt: at, createdAt: at + i, open: true, afterId: null, closedAt: null, closedMonth: null }], ["set", `tasks/${id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "created" }]];
+      const ops = [["set", "tasks/" + id, { ...v0, ...w, ...extra, due: x ? x.getTime() : null, ...(times > 1 ? { sid: sid + emp, nth: i + 1, of: times } : {}), ...(i ? { showAt: day0(x) } : {}), ...(isQ() ? { rfq: sid } : {}), by: S.me.id, byName: S.me.name, status: "new", statusAt: at, createdAt: at + i, open: true, afterId: null, closedAt: null, closedMonth: null }], ["set", `tasks/${id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "created" }]];
       if (!i) ops.push(["set", "outbox/" + be.newId(), { task: id, ev: "created", by: S.me.id, at }]);
       if (total > 1) $("#wait").textContent = `جاري التكليف ${saved.size + 1} من ${total}`;
       ok = await send(ops, total > 1 ? `تمت، ${tasksTxt(total)}` : `تكلف ${w.empName} بالمهمة`); if (!ok) break; saved.add(key);
@@ -502,16 +586,16 @@ function taskSheet(t) {
   });
   s.classList.add("tf");
   const text = (q, v, e) => { const x = $(q); if (x) { x.textContent = v || e; x.classList.toggle("e", !v); } };
-  const kd = () => { $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.kind)); $("#pw1").hidden = isD(); $("#pw2").hidden = !isD(); $("#when").style.display = isO() ? "none" : "flex"; $("#pll").textContent = isO() ? "المكان (اختياري)" : "المكان (واحد أو أكثر)"; if ($("#rp")) { $("#rp").hidden = isO(); $$("#rpk button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.r === f.rep)); $("#rnw").style.display = f.rep ? "flex" : "none"; $("#rnl").textContent = f.rep === 7 ? "كم أسبوع" : "كم يوم"; } };
-  const show = () => { text("#pl", f.pl.map(id => S.places.find(p => p.id === id)?.name).join(" + "), "اختر المكان"); text("#em1", f.em.map(id => emps.find(x => x[0] === id)?.[1] || t?.empName).join("، "), mg && !t ? "اختر المكلف" : "اختر الموظف"); text("#ap", f.apv.map(nameOf).filter(Boolean).join("، "), "المدراء فقط"); text("#fl", f.file?.name, "صورة أو PDF حتى 3 ميجا"); if ($("#flx")) $("#flx").hidden = !f.file; };
+  const kd = () => { $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.kind)); $("#pw1").hidden = isD(); $("#pw2").hidden = !isD(); $("#when").style.display = isO() ? "none" : "flex"; $("#pll").textContent = isO() || isQ() ? "المكان (اختياري)" : "المكان (واحد أو أكثر)"; if ($("#rp")) { $("#rp").hidden = isO() || isQ(); $$("#rpk button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.r === f.rep)); $("#rnw").style.display = f.rep ? "flex" : "none"; $("#rnl").textContent = f.rep === 7 ? "كم أسبوع" : "كم يوم"; } };
+  const show = () => { text("#pl", f.pl.map(id => S.places.find(p => p.id === id)?.name).join(" + "), "اختر المكان"); text("#em1", f.em.map(id => emps.find(x => x[0] === id)?.[1] || nameOf(id) || t?.empName).join("، "), mg && !t ? "اختر المكلف" : "اختر الموظف"); text("#ap", f.apv.map(nameOf).filter(Boolean).join("، "), "المدراء فقط"); text("#fl", f.file?.name, "صورة أو PDF حتى 3 ميجا"); if ($("#flx")) $("#flx").hidden = !f.file; };
   $("#kd").onclick = e => { const k = e.target.dataset.k; if (k) { f.kind = k; kd(); } }; if (mg) $("#op").onchange = kd; if ($("#rpk")) $("#rpk").onclick = e => { const b = e.target.closest("button"); if (b) { f.rep = +b.dataset.r; kd(); } };
-  $("#pl").onclick = () => pickPage("اختر المكان", pls, f.pl, true, v => { f.pl = v; show(); }); $("#em1").onclick = () => pickPage(mg && !t ? "اختر المكلف (واحد أو أكثر)" : "اختر الموظف", emps, f.em, mg && !t, v => { f.em = v; show(); });
+  $("#pl").onclick = () => pickPage("اختر المكان", pls, f.pl, true, v => { f.pl = v; show(); }); $("#em1").onclick = () => t?.rfq ? toast("الموظفين ما يتغيرون بعد إرسال طلب التسعير") : pickPage(mg && !t ? "اختر المكلف (واحد أو أكثر)" : "اختر الموظف", emps, f.em, mg && !t, v => { f.em = v; show(); });
   if (mg) { $("#ap").onclick = () => oks.length ? pickPage("مين يعتمدها؟", oks, f.apv, true, v => { f.apv = v; show(); }) : toast("ما فيه مدراء أو مشرفين تختار منهم"); $("#flx").onclick = () => { f.file = null; upFile = null; show(); }; $("#fl").onclick = () => { const i = $("#att"); i.value = ""; i.onchange = async () => { const x = i.files[0]; if (!x) return; try { f.file = await readFile(x); upFile = null; show(); } catch (e) { toast(e.message === "big" ? "الملف أكبر من 3 ميجا" : e.message === "type" ? "اختر صورة أو ملف PDF" : "ما قدرنا نقرأ الملف", 5000); } }; i.click(); }; }
   kd(); show();
   $$("[data-d]", s).forEach(b => b.onclick = () => { $("#dd").value = ymd(addDay(+b.dataset.d)); $("#dt").value = ""; });
   $$("[data-h]", s).forEach(b => b.onclick = () => { const x = new Date(Date.now() + b.dataset.h * 3600e3); $("#dd").value = ymd(x); $("#dt").value = pad(x.getHours()) + ":" + pad(x.getMinutes()); });
-  if (t) $("#cx").onclick = () => ask("إلغاء المهمة", "تنتقل للملغية ويوصل الموظف إشعار.", "إلغاء المهمة", true, x => act("cancelled", { text: x }), "d");
-  if ($("#cxa")) $("#cxa").onclick = () => { const l = S.open.filter(x => x.sid === t.sid && x.status === "new"); ask("إلغاء التكرارات", l.length ? `تنلغي ${tasksTxt(l.length)} ما بدأ فيها ${esc(t.empName)}. اللي بدأها أو أرسلها تبقى.` : "كل التكرارات بدأ فيها أو خلصت.", l.length ? "إلغاء الكل" : "تمام", l.length ? true : null, async why => { for (const x of l) { const at = Date.now(); if (!await send([["update", "tasks/" + x.id, { status: "cancelled", statusAt: at, updatedAt: at, open: false, closedAt: at, closedMonth: ym(at), purgeAt: at + KEEP_DAYS * 864e5 }], ["set", `tasks/${x.id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "cancelled", text: why }]], "انلغت التكرارات")) return false; } return true; }, "d"); };
+  if (t?.rfq) $("#cx").remove(); else if (t) $("#cx").onclick = () => ask("إلغاء المهمة", "تنتقل للملغية ويوصل الموظف إشعار.", "إلغاء المهمة", true, x => act("cancelled", { text: x }), "d");
+  if ($("#cxa")) $("#cxa").onclick = () => { const l = S.open.filter(x => x.sid === t.sid && x.status === "new"); ask("إلغاء التكرارات", l.length ? `تنلغي ${tasksTxt(l.length)} ما بدأ فيها ${esc(t.empName)}. اللي بدأها أو أرسلها تبقى.` : "كل التكرارات بدأ فيها أو خلصت.", l.length ? "إلغاء الكل" : "تمام", l.length ? true : null, why => l.length ? cancelAll(l, why) : true, "d"); };
 }
 // حذف نهائي إذا ما عليه مهام، وإلا نعرض الإخفاء
 async function removeItem(path, name, item, queries, after) {
@@ -520,11 +604,11 @@ async function removeItem(path, name, item, queries, after) {
   ask("حذف", `ينحذف "${esc(name)}" نهائيا.`, "حذف", null, async () => { const k = await send([["del", path]], "انحذف"); if (k) setTimeout(after, 50); return k; }, "d");
 }
 function kindsSheet() {
-  sheet(`<h2 id="kl">أنواع المهام</h2>${kinds().map(k => `<button type="button" class="task" style="background:var(--pale)" data-a="kind" data-id="${esc(k.id)}"><span class="g1"><b>${esc(k.name)}</b><span class="sm">${k.dest ? "وجهة مكتوبة" : "مكان من القائمة"}</span></span>${k.active ? ic("edit") : '<span class="st cancelled">مخفي</span>'}</button>`).join("")}<button type="button" class="b" data-a="kind">${ic("plus")} نوع جديد</button><button type="button" class="b l" data-a="close">رجوع</button>`, async () => false);
+  sheet(`<h2 id="kl">أنواع المهام</h2>${kinds().map(k => `<button type="button" class="task" style="background:var(--pale)" data-a="kind" data-id="${esc(k.id)}"><span class="g1"><b>${esc(k.name)}</b><span class="sm">${k.quote ? "مقارنة أسعار" : k.dest ? "وجهة مكتوبة" : "مكان من القائمة"}</span></span>${k.active ? ic("edit") : '<span class="st cancelled">مخفي</span>'}</button>`).join("")}<button type="button" class="b" data-a="kind">${ic("plus")} نوع جديد</button><button type="button" class="b l" data-a="close">رجوع</button>`, async () => false);
 }
 function kindSheet(k) {
   const f = { dest: k?.dest || false };
-  sheet(`<h2>${k ? "تعديل النوع" : "نوع جديد"}</h2><label>الاسم<input id="kn" maxlength="24" value="${esc(k?.name)}"></label><div><div class="lab">وين تكون المهمة</div><div class="seg" id="kd" style="margin-top:4px"><button type="button" data-k="">مكان من القائمة</button><button type="button" data-k="1">وجهة مكتوبة</button></div></div>${k ? `<label class="ck"><input type="checkbox" id="ka" ${k.active ? "checked" : ""}>يظهر عند إضافة المهام</label><p class="sm">الاسم الجديد يظهر في المهام القديمة كمان.</p>${KIND0[k.id] ? "" : `<button type="button" class="b d" id="rm">حذف النوع</button>`}` : ""}${foot("حفظ")}`, async bad => {
+  sheet(`<h2>${k ? "تعديل النوع" : "نوع جديد"}</h2><label>الاسم<input id="kn" maxlength="24" value="${esc(k?.name)}"></label><div ${k?.quote ? "hidden" : ""}><div class="lab">وين تكون المهمة</div><div class="seg" id="kd" style="margin-top:4px"><button type="button" data-k="">مكان من القائمة</button><button type="button" data-k="1">وجهة مكتوبة</button></div></div>${k ? `<label class="ck"><input type="checkbox" id="ka" ${k.active ? "checked" : ""}>يظهر عند إضافة المهام</label><p class="sm">الاسم الجديد يظهر في المهام القديمة كمان.</p>${KIND0[k.id] ? "" : `<button type="button" class="b d" id="rm">حذف النوع</button>`}` : ""}${foot("حفظ")}`, async bad => {
     const name = $("#kn").value.trim(), active = k ? $("#ka").checked : true; if (!name) return bad("اكتب الاسم");
     if (kinds().some(x => x.name === name && x.id !== k?.id)) return bad("فيه نوع بنفس الاسم");
     if (!active && !kinds().some(x => x.active && x.id !== k.id)) return bad("لازم يبقى نوع واحد ظاهر على الأقل");
@@ -596,10 +680,13 @@ const doA = {
   mypin: () => sheet(`<h2>تغيير رقمي السري</h2>${pinFields}<div class="sm">8 أرقام أو أكثر. لا تختار رقم جوالك أو تاريخ ميلادك.</div>${foot("حفظ")}`, async bad => { const k = await savePin(bad); if (k) { toast("تغير رقمك السري"); setTimeout(() => be.demo ? be.get("members/" + S.me.id).then(enter) : location.reload(), 900); } return k; }),
   push: pushOn, out: async () => { if (!be.demo) await pushOff(); be.logout(); },
   before: () => pick("before"), after: () => pick("after"), extra: () => pick("extra", "#alb"), start: () => act("start"),
-  review: () => !taskOf(chat.id)?.afterId ? toast(taskOf(chat.id)?.placeId === "errand" ? "صور التسليم أو الاستلام أول، بعدها أرسلها" : "صور صورة وحدة أول، بعدها أرسلها للاعتماد", 4000) : ask("إرسال للاعتماد", "", "أرسل", false, x => act("review", { text: x })), blocked: () => ask("ما قدرت تنفذها؟", "", "أرسل السبب", true, x => act("blocked", { text: x }), "d"),
+  review: () => !taskOf(chat.id)?.afterId ? toast(taskOf(chat.id)?.rfq ? "أضف تسعيرة فيها القيمة والمرفق أول" : taskOf(chat.id)?.placeId === "errand" ? "صور التسليم أو الاستلام أول، بعدها أرسلها" : "صور صورة وحدة أول، بعدها أرسلها للاعتماد", 4000) : ask("إرسال للاعتماد", "", "أرسل", false, x => act("review", { text: x })), blocked: () => ask("ما قدرت تنفذها؟", "", "أرسل السبب", true, x => act("blocked", { text: x }), "d"),
   approved: () => ask("اعتماد المهمة", `بعد الاعتماد تنقفل المهمة، وتنحذف صورها بعد 3 شهور.`, "اعتماد", false, x => act("approved", { text: x })), rejected: () => ask("رفض", "ترجع للموظف ولازم يصور من جديد.", "رفض", true, x => act("rejected", { text: x }), "d"),
   returned: () => ask("ترجع للموظف", "", "رجعها", true, x => act("returned", { text: x })), cancelled: () => ask("إلغاء المهمة", "", "إلغاء المهمة", true, x => act("cancelled", { text: x }), "d"),
-  del: () => { const t = taskOf(chat.id); ask("حذف نهائي", `تنحذف "${esc(t.title)}" بمحادثتها وصورها وما ترجع.`, "حذف نهائي", null, async () => { let a, b; try { [a, b] = await Promise.all(["msgs", "photos"].map(c => be.list(`tasks/${t.id}/${c}`))); } catch (e) { fail(e); return false; } const ops = [...a.map(x => ["del", `tasks/${t.id}/msgs/${x.id}`]), ...b.map(x => ["del", `tasks/${t.id}/photos/${x.id}`])]; for (let i = 0; i < ops.length; i += 400) if (!await send(ops.slice(i, i + 400), "جاري الحذف")) return false; const k = await send([["del", "tasks/" + t.id]], "انحذفت المهمة"); if (k) { if (t.file) dropFile(t.file).catch(console.error); setTimeout(back); } return k; }, "d"); },
+  del: () => { const t = taskOf(chat.id); ask("حذف نهائي", `تنحذف "${esc(t.title)}" بمحادثتها وصورها وما ترجع.`, "حذف نهائي", null, async () => { const k = await wipe([t]); if (k) setTimeout(back); return k; }, "d"); },
+  rfq: d => go({ rfq: d.id }), rfqfile: () => openFile(copiesOf(rq.id)[0].file), rfqedit: () => taskSheet(copiesOf(rq.id).find(t => t.open)), qfile: d => openFile(findQ(d)[1].file), qok: quoteOk, qno: quoteNo, qadd: quoteSheet, qdel: quoteDel,
+  rfqcancel: () => { const l = copiesOf(rq.id).filter(t => t.open); ask("إلغاء طلب التسعير", "ينلغي عند كل الموظفين ويوصلهم إشعار.", "إلغاء الطلب", true, x => cancelAll(l, x), "d"); },
+  rfqdel: () => { const l = copiesOf(rq.id); ask("حذف نهائي", `ينحذف "${esc(l[0].title)}" بكل تسعيراته ومرفقاته وما يرجع.`, "حذف نهائي", null, async () => { const k = await wipe(l); if (k) setTimeout(back); return k; }, "d"); },
   ph: d => { const s = photos.get(d.id); if (s) { $("#full img").src = s; $("#full").classList.add("on"); } }
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) doA[b.dataset.a]?.(b.dataset); });
