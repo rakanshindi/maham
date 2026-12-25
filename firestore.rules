@@ -13,9 +13,12 @@ service cloud.firestore {
     function pid() { return admin() ? 'admin' : ses().pid; }
     function boss() { return admin() || (live() && me().role == 'manager'); }
     function sup() { return live() && me().role == 'supervisor'; }
-    function emp() { return live() && me().role == 'employee'; }
+    // المكلف بالمهمة موظف أو مشرف، وما يعامل كمسؤول على مهمته
+    function isMine(t) { return live() && t.emp == ses().pid; }
     function staffOf(t) { return boss() || (sup() && ses().pid in t.sups); }
-    function sees(t) { return staffOf(t) || (emp() && t.emp == ses().pid); }
+    function sees(t) { return staffOf(t) || isMine(t); }
+    // إذا تحدد معتمدين ما يعتمد غيرهم إلا المدير الأساسي
+    function canOk(t) { return admin() || (!isMine(t) && (t.get('apv', []).size() > 0 ? (staffOf(t) && ses().pid in t.apv) : staffOf(t))); }
 
     // المفتاح هو ناتج تشفير الرقم السري. المدير ينشئ أرقام مؤقتة فقط، والرقم الدائم ينشئه صاحبه
     match /codes/{code} {
@@ -64,26 +67,36 @@ service cloud.firestore {
       allow delete: if boss();
     }
 
-    // الموظف ما يكتب ولا يصور بعد الإرسال أو الاعتذار لين ترجع له المهمة
-    function empOpen(id) { return admin() || me().role != 'employee' || get(/databases/$(db)/documents/tasks/$(id)).data.status in ['new', 'doing', 'rejected']; }
+    // المكلف ما يكتب ولا يصور بعد الإرسال أو الاعتذار لين ترجع له المهمة
+    function empOpen(id) { return admin() || getAfter(/databases/$(db)/documents/tasks/$(id)).data.emp != ses().pid || get(/databases/$(db)/documents/tasks/$(id)).data.status in ['new', 'doing', 'rejected']; }
 
+    // المرفق ينحفظ أجزاء مرة وحدة وتشترك فيه المهام. ينفتح برقمه فقط وما ينسرد
+    match /files/{f}/parts/{n} {
+      allow get: if admin() || live();
+      allow create: if boss() && request.resource.data.data is string && request.resource.data.data.size() < 800000;
+      allow delete: if boss();
+    }
     match /tasks/{id} {
       allow read: if sees(resource.data);
       allow delete: if admin();
       allow create: if staffOf(request.resource.data)
         && request.resource.data.by == pid() && request.resource.data.status == 'new' && request.resource.data.open == true
-        && request.resource.data.sups == mem(request.resource.data.emp).sups;
-      allow update: if (staffOf(resource.data) && staffChange()) || (emp() && resource.data.emp == ses().pid && empChange(id));
+        && (boss() || (request.resource.data.sups == mem(request.resource.data.emp).sups
+          && request.resource.data.emp != ses().pid
+          && request.resource.data.get('mgr', false) == false && request.resource.data.get('apv', []).size() == 0));
+      allow update: if (staffOf(resource.data) && (admin() || !isMine(resource.data)) && staffChange()) || (isMine(resource.data) && empChange(id));
 
       function staffChange() {
         let o = resource.data; let n = request.resource.data;
         return o.open == true && n.by == o.by && n.createdAt == o.createdAt
-          && (n.emp == o.emp && n.sups == o.sups || n.sups == mem(n.emp).sups && staffOf(n))
+          && (boss() || (n.get('mgr', false) == o.get('mgr', false) && n.get('apv', []) == o.get('apv', [])
+            && (n.emp == o.emp && n.sups == o.sups || n.sups == mem(n.emp).sups && staffOf(n))
+            && (o.get('mgr', false) == false || n.diff(o).affectedKeys().hasOnly(['status', 'statusAt', 'updatedAt', 'afterId', 'open', 'closedAt', 'closedMonth', 'purgeAt']))))
           && (n.status == o.status
-            || (n.status == 'approved' && o.status == 'review' && n.open == false)
-            || (n.status == 'rejected' && o.status == 'review')
-            || (n.status == 'new')
-            || (n.status == 'cancelled' && n.open == false));
+            || (n.status == 'approved' && o.status == 'review' && n.open == false && canOk(o))
+            || (n.status == 'rejected' && o.status == 'review' && canOk(o))
+            || (n.status == 'new' && (boss() || canOk(o)))
+            || (n.status == 'cancelled' && n.open == false && (boss() || canOk(o))));
       }
       function empChange(id) {
         let o = resource.data; let n = request.resource.data;
@@ -108,7 +121,7 @@ service cloud.firestore {
           && (admin() || request.resource.data.byName == me().name)
           && (!('text' in request.resource.data) || request.resource.data.text.size() <= 1000)
           && (request.resource.data.kind in ['text', 'photo']
-            || (request.resource.data.kind == 'event' && (admin() || me().role != 'employee' || request.resource.data.ev in ['started', 'review', 'blocked'])));
+            || (request.resource.data.kind == 'event' && (admin() || getAfter(/databases/$(db)/documents/tasks/$(id)).data.emp != ses().pid || request.resource.data.ev in ['started', 'review', 'blocked'])));
       }
       match /photos/{p} {
         allow read: if sees(get(/databases/$(db)/documents/tasks/$(id)).data);

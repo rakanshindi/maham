@@ -83,7 +83,7 @@ label,.lab{font-size:14px;font-weight:500;display:block}label>input,label>textar
 #pk{position:fixed;left:0;right:0;top:var(--vt,0);height:var(--vh,100dvh);z-index:25;background:var(--bg);display:none;flex-direction:column}#pk.on{display:flex}#pk header{background:var(--deep);color:#fff;padding:12px 16px;display:flex;flex-direction:column;gap:8px}#pk header button{color:#fff;padding:0 12px}#pk header input{color:var(--ink);border:0;min-height:42px}
 #pk .gr{flex:1;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start;width:100%;max-width:760px;margin:0 auto}#pk .o{background:#fff;min-height:58px;padding:8px 6px;font-size:14px;line-height:1.35;font-weight:500;overflow-wrap:anywhere;position:relative;border:2px solid transparent}#pk .o[aria-pressed=true]{background:var(--teal);color:#fff}#pk .o[aria-pressed=true]::after{content:"✓";position:absolute;top:2px;inset-inline-end:8px;font-weight:700}#pk .gr .empty{grid-column:1/-1}
 #pk footer{padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:#fff}
-.tf{gap:8px;padding-top:14px}.tf input:not([type=checkbox]){min-height:42px;padding:6px 10px}.tf label,.tf .lab{font-size:13px}.tf label>input{margin-top:2px}.tf .seg{flex-wrap:wrap}.tf .seg button,.tf .q button{min-height:38px;padding:4px 8px;font-size:14px}.tf .pk2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:relative}.tf .q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tf .q .h{grid-column:span 2}.tf .ln{display:flex;align-items:center;gap:8px}.tf .ln span{width:52px;flex:none}.tf .ln input{margin:0}.tf .ck{min-height:32px;font-size:15px}.tf summary{min-height:32px;font-size:14px;font-weight:500;color:var(--teal);cursor:pointer}.err:empty{display:none}
+.tf{gap:8px;padding-top:14px}.tf input:not([type=checkbox]){min-height:42px;padding:6px 10px}.tf label,.tf .lab{font-size:13px}.tf label>input{margin-top:2px}.tf .seg{flex-wrap:wrap}.tf .seg button,.tf .q button{min-height:38px;padding:4px 8px;font-size:14px}.tf .pk2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:relative}.tf .q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tf .q .h{grid-column:span 2}.tf .ln{display:flex;align-items:center;gap:8px}.tf .ln span{width:52px;flex:none}.tf .ln input{margin:0}.tf .q3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tf .q3 button{min-height:38px;padding:4px;font-size:14px;background:var(--pale)}.tf .q3 button[aria-pressed=true]{background:var(--teal);color:#fff;font-weight:700}.tf details>*+*{margin-top:8px}.tf .ck{min-height:32px;font-size:15px}.tf summary{min-height:32px;font-size:14px;font-weight:500;color:var(--teal);cursor:pointer}.err:empty{display:none}
 .ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:400}.ck input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--teal);flex:none}
 .box{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-top:4px}
 #full{position:fixed;inset:0;background:#02211b;z-index:30;display:none;place-items:center}#full.on{display:grid}#full img{max-width:100vw;max-height:100dvh}#full button{position:absolute;top:12px;right:12px;background:#fff;padding:0 18px;font-weight:700}
@@ -98,6 +98,7 @@ label,.lab{font-size:14px;font-weight:500;display:block}label>input,label>textar
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
 <input type="file" id="alb" accept="image/*" hidden>
+<input type="file" id="att" accept="image/*,application/pdf" hidden>
 
 <script type="module">
 // إعدادات Firebase: بيانات عامة للربط وليست سرية، والحماية في firestore.rules. إذا صارت null يشتغل الموقع كنسخة تجربة
@@ -128,11 +129,15 @@ const day0 = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDa
 const pad = n => String(n).padStart(2, "0"), ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, ym = t => ymd(new Date(t)).slice(0, 7);
 const addDay = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
 const dayName = t => { const k = ymd(new Date(t)); return k === ymd(new Date()) ? "اليوم" : k === ymd(addDay(1)) ? "بكرة" : k === ymd(addDay(-1)) ? "أمس" : fD.format(t); };
-const dueTxt = t => dayName(t.due) + (t.dueTime ? "، " + fT.format(t.due) : "");
+const dueTxt = t => !t.due ? "مفتوحة، بدون موعد" : dayName(t.due) + (t.dueTime ? "، " + fT.format(t.due) : "");
 const cnt = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? `${n} ${few}` : `${n} ${many}`;
 const tasksTxt = n => n ? cnt(n, "مهمة وحدة", "مهمتين", "مهام", "مهمة") : "ما فيه مهام";
-const isLate = t => ["new", "doing", "rejected"].includes(t.status) && t.due < Date.now();
+const isLate = t => ["new", "doing", "rejected"].includes(t.status) && !!t.due && t.due < Date.now();
 const waits = t => t.status === "review" || t.status === "blocked";
+// من يعتمد: المدير الأساسي دائما، أو المحددين في المهمة، وإذا ما تحدد أحد فالمدراء (والمشرف في مهامه هو)
+const canOk = t => S.me.id !== t.emp && (S.me.role === "admin" || (t.apv?.length ? t.apv.includes(S.me.id) : staff()));
+const waitsMe = t => waits(t) && canOk(t);
+const HIDE_H = 48;
 // الآيفون يغطي الصفحة بلوحة المفاتيح بدون ما يصغرها، فنتبع المساحة الظاهرة فعلا
 const vv = window.visualViewport;
 function fit() { if (!vv || vv.scale > 1.05) return; const d = document.documentElement; d.style.setProperty("--vh", vv.height + "px"); d.style.setProperty("--vt", Math.max(0, vv.offsetTop) + "px"); d.classList.toggle("kb", innerHeight - vv.height > 120); }
@@ -219,8 +224,12 @@ const S = { me: null, members: [], places: [], kinds: [], open: [], closed: {}, 
 const stack = [{}]; let be, subs = [], chat = null, busy = false;
 const cur = () => stack[stack.length - 1];
 const staff = () => S.me.role !== "employee", boss = () => S.me.role === "admin" || S.me.role === "manager";
-const scope = () => S.me.role === "employee" ? [["emp", "==", S.me.id]] : S.me.role === "supervisor" ? [["sups", "array-contains", S.me.id]] : [];
-const all = () => [...S.open, ...Object.values(S.closed).flat()];
+const scopes = () => { const mineW = [["emp", "==", S.me.id]]; return S.me.role === "employee" ? [mineW] : S.me.role === "supervisor" ? [[["sups", "array-contains", S.me.id]], mineW] : [[]]; };
+const uniq = parts => [...new Map(parts.flat().map(t => [t.id, t])).values()];
+function watchTasks(w, cb) { const parts = scopes().map(() => null); scopes().forEach((x, i) => subs.push(be.watch("tasks", [w, ...x], r => { parts[i] = r; cb(uniq(parts.filter(Boolean)), parts.every(Boolean)); }, fail))); }
+const all = () => uniq([Object.values(S.closed).flat(), S.open]);
+// المكلف بها أنا تطلع في "مهامي" فقط، وباقي الشاشات لمهام الناس
+const others = l => l.filter(t => t.emp !== S.me.id);
 const taskOf = id => all().find(t => t.id === id);
 function go(v) { closeChat(); stack.push(v); try { history.pushState({ n: stack.length }, ""); } catch {} render(); }
 function tab(v) { closeChat(); stack.splice(0, stack.length, v); render(); }
@@ -228,12 +237,12 @@ const back = () => { if (stack.length > 1) history.back(); };
 addEventListener("popstate", () => { if ($("#full").classList.contains("on")) { $("#full").classList.remove("on"); } $("#pk").classList.remove("on"); if ($("#ov").classList.contains("on")) closeSheet(); if (stack.length > 1) { closeChat(); stack.pop(); render(); } });
 function stopAll() { subs.forEach(u => u()); subs = []; closeChat(); S.members = []; S.places = []; S.kinds = []; S.open = []; S.closed = {}; S.months = new Set(); S.f = {}; S.seg = "now"; S.showF = false; S.ready = false; closeSheet(); }
 const fail = e => { console.error(e); if (S.me) toast("تعذر تحميل البيانات. تأكد من النت وافتح الموقع مرة ثانية"); };
-function month(m) { if (S.months.has(m)) return; S.months.add(m); subs.push(be.watch("tasks", [["closedMonth", "==", m], ...scope()], r => { S.closed[m] = r; refresh(); }, fail)); }
+function month(m) { if (S.months.has(m)) return; S.months.add(m); watchTasks(["closedMonth", "==", m], r => { S.closed[m] = r; refresh(); }); }
 function enter(me) {
   stopAll(); S.me = me; stack.splice(0, stack.length, {});
   if (me.temp) return pinPage();
   subs.push(be.watchDoc("members/" + me.id, m => { if (!S.me || !m) return; if (!m.active || m.role !== S.me.role) { toast("تغيرت صلاحية حسابك، سجل دخولك من جديد"); setTimeout(() => be.logout(), 1500); } else S.me = m; }, () => be.logout()));
-  subs.push(be.watch("tasks", [["open", "==", true], ...scope()], r => { S.open = r; S.ready = true; refresh(); deep(); }, fail)); month(ym(Date.now()));
+  watchTasks(["open", "==", true], (r, full) => { S.open = r; if (full) S.ready = true; refresh(); if (full) deep(); }); month(ym(Date.now())); month(ym(Date.now() - HIDE_H * 3600e3));
   subs.push(be.watch("kinds", [], r => { S.kinds = r; refresh(); if ($("#kl")) kindsSheet(); }, fail));
   if (staff()) { subs.push(be.watch("places", [], r => { S.places = r.sort((a, b) => a.name.localeCompare(b.name, "ar", { numeric: true })); refresh(); }, fail)); subs.push(be.watch("members", boss() ? [] : [["sups", "array-contains", me.id]], r => { S.members = r.sort((a, b) => a.name.localeCompare(b.name, "ar")); refresh(); }, fail)); }
   render();
@@ -251,18 +260,18 @@ const top = (t, s, r = "") => `${demoBar()}<header class="top">${cur().task ? ""
 const addB = () => `<button type="button" class="b w" data-a="add">${ic("plus")} مهمة</button>`;
 const accB = () => `<button type="button" class="ib" data-a="acc" aria-label="حسابي">${ic("user")}</button>`;
 const stTag = t => isLate(t) ? `<span class="st late">متأخرة</span>` : `<span class="st ${t.status}">${ST[t.status]}</span>`;
-const card = t => `<button type="button" class="task" data-a="task" data-id="${esc(t.id)}">${kindIc(t)}<span class="g1"><b>${esc(t.title)}</b><span class="sm">${t.urgent && t.open ? '<b class="red" style="display:inline">عاجل</b>، ' : ""}${esc(t.placeName)}${staff() ? "، " + esc(t.empName) : ""}<br>${t.open ? esc(dueTxt(t)) : "انتهت " + esc(dayName(t.closedAt))}</span></span>${stTag(t)}</button>`;
+const card = t => `<button type="button" class="task" data-a="task" data-id="${esc(t.id)}">${kindIc(t)}<span class="g1"><b>${esc(t.title)}</b><span class="sm">${t.urgent && t.open ? '<b class="red" style="display:inline">عاجل</b>، ' : ""}${esc([t.placeName, staff() ? t.empName : ""].filter(Boolean).join("، ") || kindOf(t.kind).name)}<br>${t.open ? esc(dueTxt(t)) : "انتهت " + esc(dayName(t.closedAt))}</span></span>${stTag(t)}</button>`;
 // المهمة ممكن تكون على مكان واحد أو أكثر
-const inPlace = (t, id) => (t.places || [t.placeId]).includes(id);
-const order = (a, b) => (b.open - a.open) || (a.open ? (waits(b) - waits(a)) * (staff() ? 1 : -1) || (b.urgent - a.urgent) || a.due - b.due : b.closedAt - a.closedAt);
-const nav = v => !staff() ? "" : `<nav>${[["home", "home", "الأماكن"], ["list", "list", "المهام"], ["people", "people", "الموظفين"]].map(([k, i, n]) => `<button type="button" data-a="tab" data-v="${k}" ${v === k ? 'aria-current="page"' : ""}>${ic(i)}${n}</button>`).join("")}</nav>`;
+const inPlace = (t, id) => (t.places?.length ? t.places : [t.placeId || "none"]).includes(id);
+const order = (a, b) => (b.open - a.open) || (a.open ? (waits(b) - waits(a)) * (staff() ? 1 : -1) || (b.urgent - a.urgent) || (a.due || Infinity) - (b.due || Infinity) || b.createdAt - a.createdAt : b.closedAt - a.closedAt);
+const nav = v => !staff() ? "" : `<nav>${[["home", "home", "الأماكن"], ["list", "list", "المهام"], ["people", "people", "الموظفين"], ...(S.me.role === "supervisor" ? [["mine", "user", "مهامي"]] : [])].map(([k, i, n]) => `<button type="button" data-a="tab" data-v="${k}" ${v === k ? 'aria-current="page"' : ""}>${ic(i)}${n}</button>`).join("")}</nav>`;
 
 function render() {
   const app = $("#app"), v = cur(), keep = $("main")?.scrollTop || 0, same = app.dataset.v === JSON.stringify(v);
   app.dataset.v = JSON.stringify(v);
   if (!S.me) return login();
   if (v.task) return openTask(v.task);
-  app.innerHTML = !staff() ? mine() : v.tab === "list" || v.place ? listV(v) : v.tab === "people" ? people() : home();
+  app.innerHTML = !staff() || v.tab === "mine" ? mine() : v.tab === "list" || v.place ? listV(v) : v.tab === "people" ? people() : home();
   if (same && $("main")) $("main").scrollTop = keep;
 }
 function login(admin) {
@@ -289,36 +298,36 @@ function pinPage() {
   $("#pf").onsubmit = async e => { e.preventDefault(); const b = $("#pf .b"), er = $("#pf .err"); er.textContent = ""; b.disabled = true; if (await savePin(m => { er.textContent = m; return false; })) { toast("انحفظ رقمك السري"); enter({ ...S.me, temp: false, cv: S.me.cv + 1, pinAt: Date.now() }); } else b.disabled = false; };
 }
 function home() {
-  const o = S.open, late = o.filter(isLate).length, w = o.filter(waits).length, d = day0(), done = all().filter(t => t.status === "approved" && t.closedAt >= d).length;
-  const groups = [...S.places.filter(p => p.active || boss() || o.some(t => inPlace(t, p.id))), ...(o.some(t => t.placeId === "errand") || S.me.role !== "supervisor" ? [{ id: "errand", name: destName(), type: "errand" }] : [])].map(p => { const ts = o.filter(t => inPlace(t, p.id)); return { ...p, n: ts.length, l: ts.filter(isLate).length, w: ts.filter(waits).length }; }).sort((a, b) => (a.active === false) - (b.active === false) || (b.l + b.w) - (a.l + a.w) || b.n - a.n);
+  const o = others(S.open), late = o.filter(isLate).length, w = o.filter(waitsMe).length, d = day0(), done = others(all()).filter(t => t.status === "approved" && t.closedAt >= d).length;
+  const groups = [...S.places.filter(p => p.active || boss() || o.some(t => inPlace(t, p.id))), ...(o.some(t => t.placeId === "errand") || S.me.role !== "supervisor" ? [{ id: "errand", name: destName(), type: "errand" }] : []), ...(o.some(t => inPlace(t, "none")) ? [{ id: "none", name: "بدون مكان", type: "list" }] : [])].map(p => { const ts = o.filter(t => inPlace(t, p.id)); return { ...p, n: ts.length, l: ts.filter(isLate).length, w: ts.filter(waitsMe).length }; }).sort((a, b) => (a.active === false) - (b.active === false) || (b.l + b.w) - (a.l + a.w) || b.n - a.n);
   return top("الأماكن", S.me.name, addB() + accB()) + `<main><div class="sum"><button type="button" data-a="quick" data-v="late" class="${late ? "on1" : ""}"><b>${late}</b>متأخرة</button><button type="button" data-a="quick" data-v="wait" class="${w ? "on2" : ""}"><b>${w}</b>تنتظر الاعتماد</button><button type="button" data-a="quick" data-v="done"><b>${done}</b>خلصت اليوم</button></div>
   <div class="places">${groups.map(p => `<button type="button" class="pl" data-a="place" data-id="${esc(p.id)}">${ic(p.type)}<b>${esc(p.name)}</b>${p.active === false ? `<span class="sm">مخفي</span>` : ""}${p.n ? `<span class="sm">${tasksTxt(p.n)}</span>` : ""}${p.l ? `<i class="bl" aria-label="${p.l} متأخرة">${p.l}</i>` : ""}${p.w ? `<i class="bw" aria-label="${p.w} تنتظر الاعتماد">${p.w}</i>` : ""}</button>`).join("")}</div>
   ${boss() ? `<div class="r"><button type="button" class="b l g1" data-a="newplace">${ic("plus")} مكان جديد</button><button type="button" class="b l g1" data-a="kinds">أنواع المهام</button></div>` : ""}</main>` + nav("home");
 }
 function filtered() {
-  const f = S.f, d = day0(); let r = all();
+  const f = S.f, d = day0(); let r = others(all());
   if (f.place) r = r.filter(t => inPlace(t, f.place)); if (f.emp) r = r.filter(t => t.emp === f.emp); if (f.kind) r = r.filter(t => t.kind === f.kind);
-  if (f.from || f.to) { const a = f.from ? new Date(f.from + "T00:00").getTime() : 0, b = f.to ? new Date(f.to + "T23:59:59").getTime() : Infinity; r = r.filter(t => { const x = t.open ? t.due : t.closedAt; return x >= a && x <= b; }); }
+  if (f.from || f.to) { const a = f.from ? new Date(f.from + "T00:00").getTime() : 0, b = f.to ? new Date(f.to + "T23:59:59").getTime() : Infinity; r = r.filter(t => { const x = t.open ? t.due : t.closedAt; return !!x && x >= a && x <= b; }); }
   const s = f.st || "open";
-  r = r.filter(t => s === "open" ? t.open : s === "all" ? true : s === "late" ? isLate(t) : s === "wait" ? waits(t) : s === "done" ? t.status === "approved" && t.closedAt >= d : t.status === s);
+  r = r.filter(t => s === "open" ? t.open : s === "all" ? true : s === "late" ? isLate(t) : s === "wait" ? waitsMe(t) : s === "done" ? t.status === "approved" && t.closedAt >= d : t.status === s);
   return r.sort(order);
 }
 function listV(v) {
-  const f = S.f, r = filtered(), pl = v.place && (v.place === "errand" ? { name: destName(), id: "errand" } : S.places.find(p => p.id === v.place) || { name: "" }), op = (o, x) => o.map(([k, n]) => `<option value="${esc(k)}" ${x === k ? "selected" : ""}>${esc(n)}</option>`).join("");
-  const n = ["emp", "kind", "from", "to"].filter(k => f[k]).length + (!v.place && f.place ? 1 : 0), pb = pl && boss() && pl.id !== "errand" ? `<button type="button" class="ib" data-a="editplace" data-id="${esc(pl.id)}" aria-label="تعديل المكان">${ic("edit")}</button>` : "";
+  const f = S.f, r = filtered(), pl = v.place && (v.place === "errand" ? { name: destName(), id: "errand" } : v.place === "none" ? { name: "بدون مكان", id: "none" } : S.places.find(p => p.id === v.place) || { name: "" }), op = (o, x) => o.map(([k, n]) => `<option value="${esc(k)}" ${x === k ? "selected" : ""}>${esc(n)}</option>`).join("");
+  const n = ["emp", "kind", "from", "to"].filter(k => f[k]).length + (!v.place && f.place ? 1 : 0), pb = pl && boss() && !["errand", "none"].includes(pl.id) ? `<button type="button" class="ib" data-a="editplace" data-id="${esc(pl.id)}" aria-label="تعديل المكان">${ic("edit")}</button>` : "";
   return top(pl ? pl.name : "المهام", tasksTxt(r.length), addB() + pb) + `<main><div class="seg">${[["open", "المفتوحة"], ["late", "المتأخرة"], ["wait", "تنتظر"], ["done", "اليوم"], ["all", "الكل"]].map(([k, x]) => `<button type="button" data-a="st" data-v="${k}" aria-pressed="${(f.st || "open") === k}">${x}</button>`).join("")}</div>
   <button type="button" class="b l" data-a="flt" aria-expanded="${!!S.showF}">${S.showF ? "إخفاء الفلاتر" : "فلاتر" + (n ? ` (${n})` : "")}</button>
-  ${S.showF ? `<div class="fl"><label>الموظف<select id="f-emp">${op([["", "الكل"], ...S.members.filter(m => m.role === "employee").map(m => [m.id, m.name])], f.emp || "")}</select></label>${v.place ? "" : `<label>المكان<select id="f-place">${op([["", "الكل"], ...S.places.map(p => [p.id, p.name]), ["errand", destName()]], f.place || "")}</select></label>`}<label>النوع<select id="f-kind">${op([["", "الكل"], ...kinds().map(k => [k.id, k.name])], f.kind || "")}</select></label><label>الحالة<select id="f-st">${op([["open", "المفتوحة"], ["late", "المتأخرة"], ["wait", "تنتظر الاعتماد أو متعذرة"], ["done", "خلصت اليوم"], ["all", "الكل"], ...Object.entries(ST)], f.st || "open")}</select></label><label class="wd">من تاريخ<input type="date" id="f-from" value="${esc(f.from || "")}"></label><label class="wd">إلى تاريخ<input type="date" id="f-to" value="${esc(f.to || "")}"></label><button type="button" class="b l cl" data-a="clr">مسح الفلاتر</button></div>` : ""}
+  ${S.showF ? `<div class="fl"><label>الموظف<select id="f-emp">${op([["", "الكل"], ...S.members.filter(m => m.role === "employee" || (boss() && m.role === "supervisor")).map(m => [m.id, m.name])], f.emp || "")}</select></label>${v.place ? "" : `<label>المكان<select id="f-place">${op([["", "الكل"], ...S.places.map(p => [p.id, p.name]), ["errand", destName()], ["none", "بدون مكان"]], f.place || "")}</select></label>`}<label>النوع<select id="f-kind">${op([["", "الكل"], ...kinds().map(k => [k.id, k.name])], f.kind || "")}</select></label><label>الحالة<select id="f-st">${op([["open", "المفتوحة"], ["late", "المتأخرة"], ["wait", "تنتظر الاعتماد أو متعذرة"], ["done", "خلصت اليوم"], ["all", "الكل"], ...Object.entries(ST)], f.st || "open")}</select></label><label class="wd">من تاريخ<input type="date" id="f-from" value="${esc(f.from || "")}"></label><label class="wd">إلى تاريخ<input type="date" id="f-to" value="${esc(f.to || "")}"></label><button type="button" class="b l cl" data-a="clr">مسح الفلاتر</button></div>` : ""}
   ${r.map(card).join("") || `<div class="empty">${S.ready ? "ما فيه مهام بهذا الاختيار" : "جاري التحميل…"}</div>`}
   ${["all", "approved", "cancelled"].includes(f.st) && !f.from ? `<p class="sm" style="text-align:center">المنتهية هنا من هذا الشهر. للأقدم، اختر "من تاريخ" من الفلاتر.</p>` : ""}</main>` + nav("list");
 }
 function mine() {
-  const o = S.open, c = all().filter(t => !t.open), g = { now: o.filter(t => !waits(t)), wait: o.filter(waits), end: c }, r = g[S.seg].sort(order);
-  return top("مهامي", S.me.name, accB()) + `<main><div class="seg">${[["now", "الحالية"], ["wait", "تنتظر الاعتماد"], ["end", "خلصت"]].map(([k, n]) => `<button type="button" data-a="seg" data-v="${k}" aria-pressed="${S.seg === k}">${n}${k !== "end" && g[k].length ? ` (${g[k].length})` : ""}</button>`).join("")}</div>${r.map(card).join("") || `<div class="empty">${!S.ready ? "جاري التحميل…" : S.seg === "now" ? "ما عليك مهام الحين" : "ما فيه شيء هنا"}</div>`}</main>`;
+  const my = all().filter(t => t.emp === S.me.id), o = my.filter(t => t.open && !(t.showAt > Date.now())), c = my.filter(t => !t.open && t.closedAt > Date.now() - HIDE_H * 3600e3), g = { now: o.filter(t => !waits(t)), wait: o.filter(waits), end: c }, r = g[S.seg].sort(order);
+  return top("مهامي", S.me.name, accB()) + `<main><div class="seg">${[["now", "الحالية"], ["wait", "تنتظر الاعتماد"], ["end", "خلصت"]].map(([k, n]) => `<button type="button" data-a="seg" data-v="${k}" aria-pressed="${S.seg === k}">${n}${k !== "end" && g[k].length ? ` (${g[k].length})` : ""}</button>`).join("")}</div>${r.map(card).join("") || `<div class="empty">${!S.ready ? "جاري التحميل…" : S.seg === "now" ? "ما عليك مهام الحين" : "ما فيه شيء هنا"}</div>`}${S.seg === "end" && r.length ? `<p class="sm" style="text-align:center">المنتهية تختفي من هنا بعد يومين</p>` : ""}</main>` + (staff() ? nav("mine") : "");
 }
 function people() {
   const ad = S.me.role === "admin", ms = S.members.filter(m => m.role !== "admin"), rank = { manager: 0, supervisor: 1, employee: 2 };
-  return top("الموظفين", cnt(ms.length, "حساب واحد", "حسابين", "حسابات", "حساب"), ad ? `<button type="button" class="b w" data-a="newmem">${ic("plus")} حساب</button>` : "") + `<main>${ms.sort((a, b) => b.active - a.active || rank[a.role] - rank[b.role]).map(m => { const ts = S.open.filter(t => t.emp === m.id), l = ts.filter(isLate).length; return `<button type="button" class="task" data-a="${ad ? "mem" : "memt"}" data-id="${esc(m.id)}">${ic("user")}<span class="g1"><b>${esc(m.name)}</b><span class="sm">${ROLE[m.role]}${m.role === "employee" ? "، " + tasksTxt(ts.length) : ""}${l ? `، <span class="red">${l} متأخرة</span>` : ""}</span></span>${m.active ? "" : '<span class="st cancelled">موقوف</span>'}</button>`; }).join("") || `<div class="empty">ما فيه حسابات للحين</div>`}</main>` + nav("people");
+  return top("الموظفين", cnt(ms.length, "حساب واحد", "حسابين", "حسابات", "حساب"), ad ? `<button type="button" class="b w" data-a="newmem">${ic("plus")} حساب</button>` : "") + `<main>${ms.sort((a, b) => b.active - a.active || rank[a.role] - rank[b.role]).map(m => { const ts = S.open.filter(t => t.emp === m.id), l = ts.filter(isLate).length; return `<button type="button" class="task" data-a="${ad ? "mem" : "memt"}" data-id="${esc(m.id)}">${ic("user")}<span class="g1"><b>${esc(m.name)}</b><span class="sm">${ROLE[m.role]}${m.role === "employee" || ts.length ? "، " + tasksTxt(ts.length) : ""}${l ? `، <span class="red">${l} متأخرة</span>` : ""}</span></span>${m.active ? "" : '<span class="st cancelled">موقوف</span>'}</button>`; }).join("") || `<div class="empty">ما فيه حسابات للحين</div>`}</main>` + nav("people");
 }
 
 /* ---------- المهمة كمحادثة ---------- */
@@ -337,9 +346,9 @@ function paintTask(scroll) {
   const t = taskOf(chat?.id); if (!chat || !$("#th")) return;
   if (!t) { $("#th").innerHTML = top("المهمة", ""); $("#msgs").innerHTML = `<div class="empty">${S.ready ? "هذه المهمة ما عادت موجودة عندك" : "جاري التحميل…"}</div>`; $("#act").style.display = "none"; return; }
   $("#act").style.display = t.open ? "" : "none"; $("#cmp").hidden = lockedFor(t);
-  $("#th").innerHTML = top(t.title, `${t.placeName}، ${t.empName}`, staff() && t.open ? `<button type="button" class="ib" data-a="edit" aria-label="تعديل المهمة">${ic("edit")}</button>` : "");
+  $("#th").innerHTML = top(t.title, [t.placeName, t.empName].filter(Boolean).join("، "), canEdit(t) ? `<button type="button" class="ib" data-a="edit" aria-label="تعديل المهمة">${ic("edit")}</button>` : "");
   const box = $("#msgs"), low = scroll || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-  box.innerHTML = `<div class="info"><div class="r"><span class="g1 sm">${esc(kindOf(t.kind).name)}${t.urgent ? '، <b class="red">عاجل</b>' : ""}</span>${stTag(t)}</div>${t.desc ? `<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.desc)}</div>` : ""}<div class="sm ${isLate(t) ? "red" : ""}">الموعد: ${esc(dueTxt(t))}</div>${S.me.role === "admin" ? `<button type="button" class="b d" data-a="del">حذف المهمة نهائيا</button>` : ""}</div>` + chat.msgs.map(m => {
+  box.innerHTML = `<div class="info"><div class="r"><span class="g1 sm">${esc(kindOf(t.kind).name)}${t.urgent ? '، <b class="red">عاجل</b>' : ""}</span>${stTag(t)}</div>${t.desc ? `<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.desc)}</div>` : ""}<div class="sm ${isLate(t) ? "red" : ""}">الموعد: ${esc(dueTxt(t))}${t.of ? `، تكرار ${t.nth} من ${t.of}` : ""}</div>${t.apvNames?.length ? `<div class="sm">يعتمدها: ${esc(t.apvNames.join("، "))}</div>` : ""}${t.file ? `<button type="button" class="b l" data-a="file">المرفق: ${esc(t.file.name)}</button>` : ""}${S.me.role === "admin" ? `<button type="button" class="b d" data-a="del">حذف المهمة نهائيا</button>` : ""}</div>` + chat.msgs.map(m => {
     const w = `<time>${esc(dayName(m.at))}، ${fT.format(m.at)}${m._p ? "، بانتظار النت" : ""}</time>`;
     if (m.kind === "event") return `<div class="ev ${esc(m.ev)}"><b>${esc(m.byName)}</b> ${EV[m.ev] || ""}${m.text ? ": " + esc(m.text) : ""}${w}</div>`;
     return `<div class="m ${m.by === S.me.id ? "me" : ""}"><span class="who">${esc(m.byName)}</span>${m.kind === "photo" ? `<button type="button" class="ph" data-a="ph" data-id="${esc(m.photoId)}">${photos.get(m.photoId) ? `<img alt="صورة ${m.phase === "before" ? "قبل" : m.phase === "after" ? "بعد" : "مرفقة"}" src="${esc(photos.get(m.photoId))}">` : photos.has(m.photoId) ? "انحذفت الصورة لتوفير المساحة" : "جاري تحميل الصورة…"}${m.phase === "extra" ? "" : `<span>${m.phase === "before" ? "قبل" : "بعد"}</span>`}</button>` : esc(m.text)}${w}</div>`;
@@ -352,6 +361,7 @@ async function loadPhotos(id) {
 }
 // الموظف يكتب ويصور فقط والمهمة عنده
 const mineOpen = t => ["new", "doing", "rejected"].includes(t.status);
+const canEdit = t => t.open && t.emp !== S.me.id && (boss() || (staff() && !t.mgr));
 const lockedFor = t => S.me.id === t.emp && !mineOpen(t);
 function buttons(t) {
   const b = (a, x, c = "", i = "") => `<button type="button" class="b ${c}" data-a="${a}">${i ? ic(i) : ""}${x}</button>`, two = (...x) => `<div class="two">${x.join("")}</div>`;
@@ -361,6 +371,7 @@ function buttons(t) {
     return `<div class="sm" style="text-align:center">${t.status === "review" ? "أرسلتها، بانتظار الاعتماد. ما تقدر تكتب أو تصور لين ترجع لك" : "اعتذرت عن المهمة، بانتظار رد المدير أو المشرف"}</div>`;
   }
   if (!staff()) return "";
+  if (waits(t) && !canOk(t)) return `<div class="sm" style="text-align:center">بانتظار: ${esc((t.apvNames || []).join("، ") || "المدير")}</div>`;
   if (t.status === "review") return two(b("approved", "اعتماد", "", "check"), b("rejected", "رفض", "d"));
   if (t.status === "blocked") return two(b("returned", "رجعها للموظف", ""), b("cancelled", "إلغاء المهمة", "d"));
   return "";
@@ -417,38 +428,90 @@ function pickPage(title, items, sel, multi, done) {
   $("#pkq").oninput = ev => { q = ev.target.value.trim(); draw(); }; $("#pkx").onclick = close; if (multi) $("#pkd").onclick = () => { close(); done([...on]); };
   document.activeElement?.blur(); draw(); e.classList.add("on");
 }
+/* المرفق: ينحفظ أجزاء لأن حد المستند في Firestore واحد ميجا */
+const FILE_MAX = 3 * 1048576, PART = 700000;
+const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("slow")), ms))]);
+async function readFile(f) {
+  if (f.type.startsWith("image/")) return { name: f.name || "صورة", type: "image/jpeg", data: await shrink(f) };
+  if (f.type !== "application/pdf") throw new Error("type"); if (f.size > FILE_MAX) throw new Error("big");
+  return { name: f.name, type: "application/pdf", data: await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); }) };
+}
+async function saveFile(x) {
+  const id = be.newId() + be.newId(), n = Math.ceil(x.data.length / PART);
+  for (let i = 0; i < n; i++) { $("#wait").textContent = `جاري رفع المرفق ${i + 1} من ${n}`; await within(be.commit([["set", `files/${id}/parts/${i}`, { data: x.data.slice(i * PART, (i + 1) * PART) }]]), 60000); }
+  return { id, n, name: x.name.slice(0, 80), type: x.type };
+}
+async function dropFile(file) { if ((await be.list("tasks", [["fileId", "==", file.id]])).length) return; await be.commit(Array.from({ length: file.n }, (_, i) => ["del", `files/${file.id}/parts/${i}`])); }
+async function openFile(file) {
+  if (busy) return; busy = true; $("#wait").textContent = "جاري فتح المرفق…"; $("#wait").classList.add("on"); let blob;
+  try { const ps = await within(Promise.all(Array.from({ length: file.n }, (_, i) => be.get(`files/${file.id}/parts/${i}`))), 60000); if (ps.some(p => !p)) throw new Error("gone"); const d = ps.map(p => p.data).join(""); if (file.type === "image/jpeg") { $("#full img").src = d; $("#full").classList.add("on"); return; } blob = new Blob([Uint8Array.from(atob(d.slice(d.indexOf(",") + 1)), c => c.charCodeAt(0))], { type: "application/pdf" }); }
+  catch (e) { console.error(e); return toast("ما قدرنا نفتح المرفق، تأكد من النت"); }
+  finally { busy = false; $("#wait").classList.remove("on"); $("#wait").textContent = "جاري الإرسال…"; }
+  const url = URL.createObjectURL(blob), up = new File([blob], file.name.endsWith(".pdf") ? file.name : file.name + ".pdf", { type: blob.type }), share = navigator.canShare?.({ files: [up] });
+  sheet(`<h2 style="overflow-wrap:anywhere">${esc(file.name)}</h2><a class="b f" href="${url}" target="_blank" rel="noopener">فتح الملف</a>${share ? `<button type="button" class="b l" id="shf">حفظ أو مشاركة</button>` : ""}<button type="button" class="b l" data-a="close">رجوع</button>`, async () => false);
+  if (share) $("#shf").onclick = () => navigator.share({ files: [up] }).catch(() => {});
+}
 function taskSheet(t) {
-  const emps = S.members.filter(m => m.role === "employee" && m.active).map(m => [m.id, m.name]), ks = kinds().filter(k => k.active || k.id === t?.kind), want = cur().place === "errand" ? ks.find(k => k.dest) : S.places.find(p => p.id === cur().place)?.type === "project" ? ks.find(k => k.id === "project") : null, f = { kind: t?.kind || (want || ks[0]).id }, isD = () => kindOf(f.kind).dest;
+  const mg = boss(), emps = S.members.filter(m => m.active && (m.role === "employee" || (mg && m.role === "supervisor"))).map(m => [m.id, m.name + (m.role === "supervisor" ? " (مشرف)" : "")]), oks = S.members.filter(m => m.active && ["manager", "supervisor"].includes(m.role)).map(m => [m.id, `${m.name} (${ROLE[m.role]})`]);
+  const ks = kinds().filter(k => k.active || k.id === t?.kind), want = cur().place === "errand" ? ks.find(k => k.dest) : S.places.find(p => p.id === cur().place)?.type === "project" ? ks.find(k => k.id === "project") : null, f = { kind: t?.kind || (want || ks[0]).id, rep: 0, file: t?.file || null, apv: t?.apv || [] }, isD = () => kindOf(f.kind).dest, isO = () => !!$("#op")?.checked;
   if (!emps.length) return ask("ما فيه موظفين", S.me.role === "admin" ? "أضف حساب موظف أول من صفحة الموظفين، بعدها كلفه بالمهام." : "ما فيه موظفين مرتبطين فيك. كلم المدير الأساسي يربطهم.", "تمام", null, () => true);
-  const pls = S.places.filter(p => p.active || (t && inPlace(t, p.id))).map(p => [p.id, p.name]), d = t && new Date(t.due);
-  f.pl = (t ? t.places || [t.placeId] : [cur().place]).filter(id => S.places.some(p => p.id === id));
-  const s = sheet(`<div class="r"><h2 class="g1">${t ? "تعديل المهمة" : "مهمة جديدة"}</h2><label class="ck"><input type="checkbox" id="ur" ${t?.urgent ? "checked" : ""}>عاجلة</label></div>
+  const pls = S.places.filter(p => p.active || (t && inPlace(t, p.id))).map(p => [p.id, p.name]), d = t?.due && new Date(t.due), nameOf = id => S.members.find(m => m.id === id)?.name || "";
+  f.pl = (t ? t.places || [t.placeId] : [cur().place]).filter(id => S.places.some(p => p.id === id)); f.em = t ? [t.emp] : [];
+  // اللي انحفظ قبل ما ينقطع النت ما يتكرر عند إعادة المحاولة
+  const saved = new Set(), sid = be.newId(); let upFile = null;
+  const s = sheet(`<div class="r"><h2 class="g1">${t ? "تعديل المهمة" : "مهمة جديدة"}</h2>${mg ? `<label class="ck"><input type="checkbox" id="op" ${t && !t.due ? "checked" : ""}>مفتوحة</label>` : ""}<label class="ck"><input type="checkbox" id="ur" ${t?.urgent ? "checked" : ""}>عاجلة</label></div>
   <div class="seg" id="kd">${ks.map(k => `<button type="button" data-k="${esc(k.id)}">${esc(k.name)}</button>`).join("")}</div>
   <label>المطلوب<input id="ti" maxlength="120" value="${esc(t?.title)}"></label>
-  <div class="pk2"><div id="pw1"><div class="lab">المكان (واحد أو أكثر)</div><button type="button" class="fld" id="pl"></button></div><label id="pw2">الوجهة (اختياري)<input id="wh" maxlength="80" value="${t?.placeId === "errand" && t.placeName !== kindOf(t.kind).name ? esc(t.placeName) : ""}"></label><div><div class="lab">الموظف</div><button type="button" class="fld" id="em1"></button></div></div>
-  <div class="lab">الموعد</div>
+  <div class="pk2"><div id="pw1"><div class="lab" id="pll">المكان (واحد أو أكثر)</div><button type="button" class="fld" id="pl"></button></div><label id="pw2">الوجهة (اختياري)<input id="wh" maxlength="80" value="${t?.placeId === "errand" && t.placeName !== kindOf(t.kind).name ? esc(t.placeName) : ""}"></label><div><div class="lab">${mg && !t ? "المكلف (واحد أو أكثر)" : "الموظف"}</div><button type="button" class="fld" id="em1"></button></div></div>
+  <div id="when" style="display:flex;flex-direction:column;gap:8px"><div class="lab">الموعد</div>
   <div class="q">${[["1", "بعد ساعة"], ["2", "ساعتين"], ["3", "3 ساعات"], ["4", "4 ساعات"]].map(([h, n]) => `<button type="button" class="b l" data-h="${h}">${n}</button>`).join("")}<button type="button" class="b l h" data-d="0">اليوم</button><button type="button" class="b l h" data-d="1">بكرة</button></div>
-  <label class="ln"><span>التاريخ</span><input type="date" id="dd" value="${d ? ymd(d) : ""}"></label><label class="ln"><span>الساعة</span><input type="time" id="dt" aria-label="الساعة (اختياري)" value="${t?.dueTime ? pad(d.getHours()) + ":" + pad(d.getMinutes()) : ""}"></label>
-  <details ${t?.desc ? "open" : ""}><summary>تفاصيل (اختياري)</summary><textarea id="ds" maxlength="1000" aria-label="التفاصيل">${esc(t?.desc)}</textarea></details>${foot(t ? "حفظ التعديل" : "تكليف")}${t ? `<button type="button" class="b d" id="cx">إلغاء المهمة</button>` : ""}`, async bad => {
-    const title = $("#ti").value.trim(), er = isD(), pid = er ? "errand" : f.pl[0], emp = f.em, dd = $("#dd").value, dt = $("#dt").value;
-    if (!title) return bad("اكتب المطلوب"); if (!pid) return bad("اختر المكان"); if (!emp) return bad("اختر الموظف"); if (!dd) return bad("حدد تاريخ الموعد");
-    const m = S.members.find(x => x.id === emp) || { name: t?.empName, sups: t?.sups || [] }, at = Date.now(), id = t?.id || be.newId(), due = new Date(dd + "T" + (dt || "23:59")).getTime();
-    if (!t && due < at) return bad("الموعد فات، اختر وقت جاي");
-    const v = { title, desc: $("#ds").value.trim(), kind: f.kind, placeId: pid, places: er ? ["errand"] : [...f.pl], placeName: er ? $("#wh").value.trim() || kindOf(f.kind).name : f.pl.map(id => S.places.find(p => p.id === id).name).join(" + "), emp, empName: m.name, sups: m.sups || [], due, dueTime: !!dt, urgent: $("#ur").checked, updatedAt: at };
-    if (t && t.emp !== emp) Object.assign(v, { status: "new", statusAt: at, afterId: null });
-    if (t && t.due !== due) Object.assign(v, { soonAt: null, lateAt: null });
-    const ops = [t ? ["update", "tasks/" + id, v] : ["set", "tasks/" + id, { ...v, by: S.me.id, byName: S.me.name, status: "new", statusAt: at, createdAt: at, open: true, afterId: null, closedAt: null, closedMonth: null }]];
-    ops.push(["set", `tasks/${id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: t ? "edited" : "created", ...(t && t.emp !== emp ? { text: "صارت على " + m.name } : {}) }], ["set", "outbox/" + be.newId(), { task: id, ev: t && t.emp === emp ? "edited" : "created", by: S.me.id, at }]);
-    return send(ops, t ? "انحفظ التعديل" : `تكلف ${m.name} بالمهمة`);
+  <label class="ln"><span>التاريخ</span><input type="date" id="dd" value="${d ? ymd(d) : ""}"></label><label class="ln"><span>الساعة</span><input type="time" id="dt" aria-label="الساعة (اختياري)" value="${t?.dueTime ? pad(d.getHours()) + ":" + pad(d.getMinutes()) : ""}"></label></div>
+  <details ${t && (t.desc || t.file || t.apv?.length) ? "open" : ""}><summary>${mg ? "خيارات أكثر" : "تفاصيل (اختياري)"}</summary>
+  ${mg && !t ? `<div id="rp"><div class="lab">التكرار</div><div class="q3" id="rpk"><button type="button" data-r="0">مرة وحدة</button><button type="button" data-r="1">كل يوم</button><button type="button" data-r="7">كل أسبوع</button></div><label class="ln" id="rnw" style="margin-top:6px"><span id="rnl">كم يوم</span><input id="rn" type="number" inputmode="numeric" min="2" max="30" value="3"></label></div>` : ""}
+  ${mg ? `<div><div class="lab">المعتمدين (اختياري)</div><button type="button" class="fld" id="ap"></button></div><div><div class="lab">مرفق (اختياري)</div><div class="r"><button type="button" class="fld g1" id="fl" style="margin:0"></button><button type="button" class="b d" id="flx">شيله</button></div></div>` : ""}
+  <label>التفاصيل<textarea id="ds" maxlength="1000">${esc(t?.desc)}</textarea></label></details>
+  ${t ? `<button type="button" class="b d" id="cx">إلغاء المهمة</button>${t.sid && mg ? `<button type="button" class="b d" id="cxa">إلغاء كل التكرارات الباقية</button>` : ""}` : ""}${foot(t ? "حفظ التعديل" : "تكليف")}`, async bad => {
+    const title = $("#ti").value.trim(), op = isO(), er = isD(), pid = er ? "errand" : f.pl[0] || (op ? "none" : ""), dd = $("#dd").value, dt = $("#dt").value, rep = op ? 0 : f.rep, times = rep ? Math.floor(+digits($("#rn").value)) : 1;
+    if (!title) return bad("اكتب المطلوب"); if (!pid) return bad("اختر المكان"); if (!f.em.length) return bad("اختر المكلف بالمهمة"); if (!op && !dd) return bad("حدد تاريخ الموعد");
+    if (rep && !(times >= 2 && times <= 30)) return bad("عدد التكرار من 2 إلى 30"); if (times * f.em.length > 60) return bad("العدد كبير، قلل الأشخاص أو التكرار (الحد 60 مهمة مرة وحدة)");
+    const base = op ? null : new Date(dd + "T" + (dt || "23:59")); if (!t && !op && base.getTime() < Date.now()) return bad("الموعد فات، اختر وقت جاي");
+    const at = Date.now(), v0 = { title, desc: $("#ds").value.trim(), kind: f.kind, placeId: pid, places: er ? ["errand"] : [...f.pl], placeName: er ? $("#wh").value.trim() || kindOf(f.kind).name : f.pl.map(id => S.places.find(p => p.id === id).name).join(" + "), dueTime: !op && !!dt, urgent: $("#ur").checked, updatedAt: at };
+    if (mg && f.file?.data) {
+      if (busy) return false; if (!navigator.onLine) return bad("ما فيه نت، والمرفق يحتاج نت"); busy = true; $("#wait").classList.add("on");
+      try { upFile ||= await saveFile(f.file); } catch (e) { console.error(e); return bad("ما انرفع المرفق، تأكد من النت وجرب مرة ثانية"); } finally { busy = false; $("#wait").classList.remove("on"); $("#wait").textContent = "جاري الإرسال…"; }
+    }
+    const file = upFile || (f.file?.id ? f.file : null);
+    // من يشوفها ويعتمدها
+    const who = emp => { const m = S.members.find(x => x.id === emp) || { name: t?.empName, sups: t?.sups || [] }, keep = t && !t.mgr && !f.apv.length; if (!mg || keep) return { emp, empName: m.name, sups: m.sups || [] }; const apv = f.apv.filter(x => x !== emp && nameOf(x)); return { emp, empName: m.name, mgr: true, apv, apvNames: apv.map(nameOf), sups: apv.filter(x => S.members.find(y => y.id === x)?.role === "supervisor") }; };
+    const extra = mg ? { file, fileId: file?.id || null } : {};
+    if (t) {
+      const emp = f.em[0], w = who(emp), due = base ? base.getTime() : null, moved = t.emp !== emp, v = { ...v0, ...w, ...extra, due };
+      if (moved) Object.assign(v, { status: "new", statusAt: at, afterId: null }); if (t.due !== due) Object.assign(v, { soonAt: null, lateAt: null });
+      const k = await send([["update", "tasks/" + t.id, v], ["set", `tasks/${t.id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "edited", ...(moved ? { text: "صارت على " + w.empName } : {}) }], ["set", "outbox/" + be.newId(), { task: t.id, ev: moved ? "created" : "edited", by: S.me.id, at }]], "انحفظ التعديل");
+      if (k && t.file && t.file.id !== file?.id) dropFile(t.file).catch(console.error); return k;
+    }
+    const total = times * f.em.length; let ok = true;
+    for (let i = 0; i < times && ok; i++) for (const emp of f.em) {
+      const key = emp + "|" + i; if (saved.has(key)) continue; const id = be.newId(), w = who(emp), x = base && new Date(base); if (x) x.setDate(x.getDate() + i * rep);
+      const ops = [["set", "tasks/" + id, { ...v0, ...w, ...extra, due: x ? x.getTime() : null, ...(times > 1 ? { sid: sid + emp, nth: i + 1, of: times } : {}), ...(i ? { showAt: day0(x) } : {}), by: S.me.id, byName: S.me.name, status: "new", statusAt: at, createdAt: at + i, open: true, afterId: null, closedAt: null, closedMonth: null }], ["set", `tasks/${id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "created" }]];
+      if (!i) ops.push(["set", "outbox/" + be.newId(), { task: id, ev: "created", by: S.me.id, at }]);
+      if (total > 1) $("#wait").textContent = `جاري التكليف ${saved.size + 1} من ${total}`;
+      ok = await send(ops, total > 1 ? `تمت، ${tasksTxt(total)}` : `تكلف ${w.empName} بالمهمة`); if (!ok) break; saved.add(key);
+    }
+    $("#wait").textContent = "جاري الإرسال…"; if (!ok && saved.size) return bad(`انحفظ ${saved.size} من ${total}. اضغط تكليف مرة ثانية ويكمل الباقي بدون تكرار`); return ok;
   });
-  const kd = () => { $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.kind)); $("#pw1").hidden = isD(); $("#pw2").hidden = !isD(); }; s.classList.add("tf");
-  $("#kd").onclick = e => { const k = e.target.dataset.k; if (k) { f.kind = k; kd(); } }; kd();
-  f.em = t?.emp || "";
-  const show = () => { const n = f.pl.map(id => S.places.find(p => p.id === id)?.name).join(" + "), m = emps.find(x => x[0] === f.em)?.[1] || (f.em ? t.empName : ""); $("#pl").textContent = n || "اختر المكان"; $("#pl").classList.toggle("e", !n); $("#em1").textContent = m || "اختر الموظف"; $("#em1").classList.toggle("e", !m); };
-  $("#pl").onclick = () => pickPage("اختر المكان", pls, f.pl, true, v => { f.pl = v; show(); }); $("#em1").onclick = () => pickPage("اختر الموظف", emps, [f.em], false, v => { f.em = v[0]; show(); }); show();
+  s.classList.add("tf");
+  const text = (q, v, e) => { const x = $(q); if (x) { x.textContent = v || e; x.classList.toggle("e", !v); } };
+  const kd = () => { $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.kind)); $("#pw1").hidden = isD(); $("#pw2").hidden = !isD(); $("#when").style.display = isO() ? "none" : "flex"; $("#pll").textContent = isO() ? "المكان (اختياري)" : "المكان (واحد أو أكثر)"; if ($("#rp")) { $("#rp").hidden = isO(); $$("#rpk button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.r === f.rep)); $("#rnw").style.display = f.rep ? "flex" : "none"; $("#rnl").textContent = f.rep === 7 ? "كم أسبوع" : "كم يوم"; } };
+  const show = () => { text("#pl", f.pl.map(id => S.places.find(p => p.id === id)?.name).join(" + "), "اختر المكان"); text("#em1", f.em.map(id => emps.find(x => x[0] === id)?.[1] || t?.empName).join("، "), mg && !t ? "اختر المكلف" : "اختر الموظف"); text("#ap", f.apv.map(nameOf).filter(Boolean).join("، "), "المدراء فقط"); text("#fl", f.file?.name, "صورة أو PDF حتى 3 ميجا"); if ($("#flx")) $("#flx").hidden = !f.file; };
+  $("#kd").onclick = e => { const k = e.target.dataset.k; if (k) { f.kind = k; kd(); } }; if (mg) $("#op").onchange = kd; if ($("#rpk")) $("#rpk").onclick = e => { const b = e.target.closest("button"); if (b) { f.rep = +b.dataset.r; kd(); } };
+  $("#pl").onclick = () => pickPage("اختر المكان", pls, f.pl, true, v => { f.pl = v; show(); }); $("#em1").onclick = () => pickPage(mg && !t ? "اختر المكلف (واحد أو أكثر)" : "اختر الموظف", emps, f.em, mg && !t, v => { f.em = v; show(); });
+  if (mg) { $("#ap").onclick = () => oks.length ? pickPage("مين يعتمدها؟", oks, f.apv, true, v => { f.apv = v; show(); }) : toast("ما فيه مدراء أو مشرفين تختار منهم"); $("#flx").onclick = () => { f.file = null; upFile = null; show(); }; $("#fl").onclick = () => { const i = $("#att"); i.value = ""; i.onchange = async () => { const x = i.files[0]; if (!x) return; try { f.file = await readFile(x); upFile = null; show(); } catch (e) { toast(e.message === "big" ? "الملف أكبر من 3 ميجا" : e.message === "type" ? "اختر صورة أو ملف PDF" : "ما قدرنا نقرأ الملف", 5000); } }; i.click(); }; }
+  kd(); show();
   $$("[data-d]", s).forEach(b => b.onclick = () => { $("#dd").value = ymd(addDay(+b.dataset.d)); $("#dt").value = ""; });
   $$("[data-h]", s).forEach(b => b.onclick = () => { const x = new Date(Date.now() + b.dataset.h * 3600e3); $("#dd").value = ymd(x); $("#dt").value = pad(x.getHours()) + ":" + pad(x.getMinutes()); });
   if (t) $("#cx").onclick = () => ask("إلغاء المهمة", "تنتقل للملغية ويوصل الموظف إشعار.", "إلغاء المهمة", true, x => act("cancelled", { text: x }), "d");
+  if ($("#cxa")) $("#cxa").onclick = () => { const l = S.open.filter(x => x.sid === t.sid && x.status === "new"); ask("إلغاء التكرارات", l.length ? `تنلغي ${tasksTxt(l.length)} ما بدأ فيها ${esc(t.empName)}. اللي بدأها أو أرسلها تبقى.` : "كل التكرارات بدأ فيها أو خلصت.", l.length ? "إلغاء الكل" : "تمام", l.length ? true : null, async why => { for (const x of l) { const at = Date.now(); if (!await send([["update", "tasks/" + x.id, { status: "cancelled", statusAt: at, updatedAt: at, open: false, closedAt: at, closedMonth: ym(at), purgeAt: at + KEEP_DAYS * 864e5 }], ["set", `tasks/${x.id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "cancelled", text: why }]], "انلغت التكرارات")) return false; } return true; }, "d"); };
 }
 // حذف نهائي إذا ما عليه مهام، وإلا نعرض الإخفاء
 async function removeItem(path, name, item, queries, after) {
@@ -492,14 +555,14 @@ function memSheet(m) {
   <label>الجوال (اختياري)<input id="mp" inputmode="tel" dir="ltr" maxlength="20" value="${esc(m?.phone)}"></label>
   ${m ? `<div><div class="lab">الرقم السري</div><div class="sm">${m.temp ? "للحين على الرقم المؤقت، ما اختار رقمه" : m.pinAt ? "اختار رقمه بنفسه: " + esc(when(m.pinAt)) : "رقمه قديم، سو له رقم مؤقت جديد"}</div><button type="button" class="b l f" id="gen" style="margin-top:6px">رقم مؤقت جديد</button></div><label class="ck"><input type="checkbox" id="ma" ${m.active ? "checked" : ""}>الحساب شغال</label>` : `<p class="sm">بعد الحفظ يطلع لك رقم مؤقت ترسله له، وهو يختار رقمه السري بنفسه.</p>`}${foot("حفظ")}${m?.role === "employee" ? `<button type="button" class="b l" data-a="memt" data-id="${esc(m.id)}">عرض مهامه</button>` : ""}`, async bad => {
     const name = $("#mn").value.trim(), id = m?.id || be.newId(); if (!name) return bad("اكتب الاسم");
-    if (m?.role === "employee" && f.role !== "employee" && S.open.some(t => t.emp === m.id)) return bad("عنده مهام مفتوحة، انقلها لغيره قبل تغيير دوره");
+    if (m && m.role !== "manager" && f.role !== m.role && S.open.some(t => t.emp === m.id)) return bad("عنده مهام مفتوحة، انقلها لغيره قبل تغيير دوره");
     const sups = f.role === "employee" ? $$("#sw input:checked").map(x => x.value) : [], v = { name, role: f.role, sups, phone: $("#mp").value.trim(), active: m ? $("#ma").checked : true };
     if (!m) {
       let c, h; try { [c, h] = await tempCode(); } catch (e) { fail(e); return false; }
       const k = await send([["set", "members/" + id, { ...v, cv: 1, temp: true, pinLog: [] }], ["set", "codes/" + h, { pid: id, cv: 1, temp: true }]], "انحفظ الحساب"); if (k) setTimeout(() => showTemp(name, c)); return k;
     }
     const ops = [["update", "members/" + id, v]];
-    S.open.filter(t => t.emp === id).forEach(t => ops.push(["update", "tasks/" + t.id, { sups, empName: name }]));
+    S.open.filter(t => t.emp === id).forEach(t => ops.push(["update", "tasks/" + t.id, t.mgr ? { empName: name } : { sups, empName: name }]));
     if (m.role === "supervisor" && f.role !== "supervisor") S.members.filter(x => x.sups?.includes(id)).forEach(x => ops.push(["update", "members/" + x.id, { sups: x.sups.filter(y => y !== id) }]));
     return send(ops, "انحفظ الحساب");
   });
@@ -527,7 +590,7 @@ const doA = {
   back, tab: d => { S.f = {}; S.showF = false; tab(d.v === "home" ? {} : { tab: d.v }); }, add: () => taskSheet(), edit: () => taskSheet(taskOf(chat.id)), close: closeSheet,
   task: d => go({ task: d.id }), place: d => { S.f = { place: d.id }; S.showF = false; go({ place: d.id }); }, quick: d => { S.f = { st: d.v }; tab({ tab: "list" }); }, memt: d => { closeSheet(); S.f = { emp: d.id }; tab({ tab: "list" }); },
   st: d => { S.f.st = d.v; render(); }, flt: () => { S.showF = !S.showF; render(); }, clr: () => { S.f = cur().place ? { place: cur().place } : {}; render(); }, seg: d => { S.seg = d.v; render(); },
-  newplace: () => placeSheet(), kinds: kindsSheet, kind: d => kindSheet(kinds().find(k => k.id === d.id)), editplace: d => placeSheet(S.places.find(p => p.id === d.id)), newmem: () => memSheet(), mem: d => memSheet(S.members.find(m => m.id === d.id)),
+  file: () => openFile(taskOf(chat.id).file), newplace: () => placeSheet(), kinds: kindsSheet, kind: d => kindSheet(kinds().find(k => k.id === d.id)), editplace: d => placeSheet(S.places.find(p => p.id === d.id)), newmem: () => memSheet(), mem: d => memSheet(S.members.find(m => m.id === d.id)),
   adm: () => login(true), emp: () => login(), as: async d => enter(await be.as(d.id)), swap: () => be.logout(),
   acc: () => { sheet(`<h2>${esc(S.me.name)}</h2><p class="sm">${ROLE[S.me.role]}</p>${S.me.role === "admin" ? `<label>اسمي<input id="an" maxlength="60" value="${esc(S.me.name)}"></label><button class="b">حفظ الاسم</button>` : `<div class="box" style="padding:10px 12px"><div class="lab">رقمك السري</div><div class="sm">${S.me.pinAt ? "اخترته: " + esc(when(S.me.pinAt)) : ""}</div>${S.me.pinLog?.length ? `<div class="sm" style="margin-top:6px">المدير سوى لك رقم مؤقت جديد:<br>${S.me.pinLog.slice(-10).reverse().map(t => esc(when(t))).join("<br>")}</div>` : `<div class="sm">ما غيره أحد غيرك</div>`}</div><button type="button" class="b l" data-a="mypin">تغيير رقمي السري</button>`}<button type="button" class="b l" data-a="push">تشغيل إشعارات الجوال</button><button type="button" class="b d" data-a="out">تسجيل خروج</button><button type="button" class="b l" data-a="close">رجوع</button>`, async () => { const name = $("#an")?.value.trim(); return name ? send([["update", "members/admin", { name }]], "انحفظ الاسم").then(k => { if (k) { S.me = { ...S.me, name }; render(); } return k; }) : false; }); },
   mypin: () => sheet(`<h2>تغيير رقمي السري</h2>${pinFields}<div class="sm">8 أرقام أو أكثر. لا تختار رقم جوالك أو تاريخ ميلادك.</div>${foot("حفظ")}`, async bad => { const k = await savePin(bad); if (k) { toast("تغير رقمك السري"); setTimeout(() => be.demo ? be.get("members/" + S.me.id).then(enter) : location.reload(), 900); } return k; }),
@@ -536,7 +599,7 @@ const doA = {
   review: () => !taskOf(chat.id)?.afterId ? toast(taskOf(chat.id)?.placeId === "errand" ? "صور التسليم أو الاستلام أول، بعدها أرسلها" : "صور صورة وحدة أول، بعدها أرسلها للاعتماد", 4000) : ask("إرسال للاعتماد", "", "أرسل", false, x => act("review", { text: x })), blocked: () => ask("ما قدرت تنفذها؟", "", "أرسل السبب", true, x => act("blocked", { text: x }), "d"),
   approved: () => ask("اعتماد المهمة", `بعد الاعتماد تنقفل المهمة، وتنحذف صورها بعد 3 شهور.`, "اعتماد", false, x => act("approved", { text: x })), rejected: () => ask("رفض", "ترجع للموظف ولازم يصور من جديد.", "رفض", true, x => act("rejected", { text: x }), "d"),
   returned: () => ask("ترجع للموظف", "", "رجعها", true, x => act("returned", { text: x })), cancelled: () => ask("إلغاء المهمة", "", "إلغاء المهمة", true, x => act("cancelled", { text: x }), "d"),
-  del: () => { const t = taskOf(chat.id); ask("حذف نهائي", `تنحذف "${esc(t.title)}" بمحادثتها وصورها وما ترجع.`, "حذف نهائي", null, async () => { let a, b; try { [a, b] = await Promise.all(["msgs", "photos"].map(c => be.list(`tasks/${t.id}/${c}`))); } catch (e) { fail(e); return false; } const ops = [...a.map(x => ["del", `tasks/${t.id}/msgs/${x.id}`]), ...b.map(x => ["del", `tasks/${t.id}/photos/${x.id}`])]; for (let i = 0; i < ops.length; i += 400) if (!await send(ops.slice(i, i + 400), "جاري الحذف")) return false; const k = await send([["del", "tasks/" + t.id]], "انحذفت المهمة"); if (k) setTimeout(back); return k; }, "d"); },
+  del: () => { const t = taskOf(chat.id); ask("حذف نهائي", `تنحذف "${esc(t.title)}" بمحادثتها وصورها وما ترجع.`, "حذف نهائي", null, async () => { let a, b; try { [a, b] = await Promise.all(["msgs", "photos"].map(c => be.list(`tasks/${t.id}/${c}`))); } catch (e) { fail(e); return false; } const ops = [...a.map(x => ["del", `tasks/${t.id}/msgs/${x.id}`]), ...b.map(x => ["del", `tasks/${t.id}/photos/${x.id}`])]; for (let i = 0; i < ops.length; i += 400) if (!await send(ops.slice(i, i + 400), "جاري الحذف")) return false; const k = await send([["del", "tasks/" + t.id]], "انحذفت المهمة"); if (k) { if (t.file) dropFile(t.file).catch(console.error); setTimeout(back); } return k; }, "d"); },
   ph: d => { const s = photos.get(d.id); if (s) { $("#full img").src = s; $("#full").classList.add("on"); } }
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) doA[b.dataset.a]?.(b.dataset); });

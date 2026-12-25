@@ -6,7 +6,7 @@ const priv = crypto.createHash("sha256").update("tasks-vapid|" + sa.private_key)
 const pub = dh.getPublicKey().toString("base64url"); fs.writeFileSync("vapid-public.txt", pub + "\n");
 webpush.setVapidDetails("https://github.com", pub, priv.toString("base64url"));
 const queue = [], ob = await db.collection("outbox").limit(300).get();
-for (const d of ob.docs) { const o = d.data(); if (now - o.at < 6 * HOUR) { const t = (await db.doc("tasks/" + o.task).get()).data(), m = t && message(o, t); if (m) queue.push(m); } }
+for (const d of ob.docs) { const o = d.data(); if (now - o.at < 6 * HOUR) { const t = (await db.doc("tasks/" + o.task).get()).data(), m = t && message(o, t); if (m) for (const to of m.to) queue.push({ ...m, to }); } }
 const st = db.doc("state/notify"), last = (await st.get()).data() || {};
 if (now - (last.scan || 0) > HOUR * .9) {
   for (const d of (await db.collection("tasks").where("open", "==", true).get()).docs) { const r = reminder(d.id, d.data(), now); if (r) { queue.push(...r.msgs); await d.ref.update(r.mark); } }
