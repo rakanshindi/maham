@@ -316,7 +316,7 @@ const EV = { created: "كلف بالمهمة", started: "بدأ العمل", rev
 function paintTask(scroll) {
   const t = taskOf(chat?.id); if (!chat || !$("#th")) return;
   if (!t) { $("#th").innerHTML = top("المهمة", ""); $("#msgs").innerHTML = `<div class="empty">${S.ready ? "هذه المهمة ما عادت موجودة عندك" : "جاري التحميل…"}</div>`; $("#act").style.display = "none"; return; }
-  $("#act").style.display = t.open ? "" : "none";
+  $("#act").style.display = t.open ? "" : "none"; $("#cmp").hidden = lockedFor(t);
   $("#th").innerHTML = top(t.title, `${t.placeName}، ${t.empName}`, staff() && t.open ? `<button type="button" class="ib" data-a="edit" aria-label="تعديل المهمة">${ic("edit")}</button>` : "");
   const box = $("#msgs"), low = scroll || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
   box.innerHTML = `<div class="info"><div class="r"><span class="g1 sm">${KIND[t.kind]}${t.urgent ? '، <b class="red">عاجل</b>' : ""}</span>${stTag(t)}</div>${t.desc ? `<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.desc)}</div>` : ""}<div class="sm ${isLate(t) ? "red" : ""}">الموعد: ${esc(dueTxt(t))}</div>${S.me.role === "admin" ? `<button type="button" class="b d" data-a="del">حذف المهمة نهائيا</button>` : ""}</div>` + chat.msgs.map(m => {
@@ -330,12 +330,15 @@ function paintTask(scroll) {
 async function loadPhotos(id) {
   for (const m of chat.msgs) if (m.kind === "photo" && !photos.has(m.photoId) && !(m._l)) { m._l = 1; be.get(`tasks/${id}/photos/${m.photoId}`).then(p => { photos.set(m.photoId, p?.data?.startsWith("data:image/") ? p.data : ""); if (chat?.id === id) paintTask(); }, console.error); }
 }
+// الموظف يكتب ويصور فقط والمهمة عنده
+const mineOpen = t => ["new", "doing", "rejected"].includes(t.status);
+const lockedFor = t => S.me.id === t.emp && !mineOpen(t);
 function buttons(t) {
   const b = (a, x, c = "", i = "") => `<button type="button" class="b ${c}" data-a="${a}">${i ? ic(i) : ""}${x}</button>`, two = (...x) => `<div class="two">${x.join("")}</div>`;
   if (S.me.id === t.emp) {
-    if (t.status === "new" && t.kind !== "errand") return b("before", "ابدأ وصور قبل", "f", "cam") + two(b("start", "ابدأ بدون صورة", "l"), b("blocked", "ما قدرت أنفذها", "d")) + b("review", "أرسلها للاعتماد", "l f", "check");
-    if (["new", "doing", "rejected"].includes(t.status)) return t.afterId ? b("review", "أرسلها للاعتماد", "f", "check") + two(b("after", "صورة ثانية", "l", "cam"), b("blocked", "ما قدرت أنفذها", "d")) : b("after", t.kind === "errand" ? "صور التسليم أو الاستلام" : "صور بعد", "f", "cam") + two(b("review", "أرسلها للاعتماد", "l", "check"), b("blocked", "ما قدرت أنفذها", "d"));
-    return `<div class="sm" style="text-align:center">${t.status === "review" ? "أرسلتها، بانتظار الاعتماد" : "بلغت إنها متعذرة، بانتظار الرد"}</div>`;
+    if (t.status === "new" && t.kind !== "errand" && !t.afterId) return b("before", "ابدأ وصور قبل", "f", "cam") + two(b("start", "ابدأ بدون صورة", "l"), b("blocked", "ما قدرت أنفذها", "d")) + b("review", "أرسلها للاعتماد", "l f", "check");
+    if (["new", "doing", "rejected"].includes(t.status)) return t.afterId ? b("review", "أرسلها للاعتماد", "f", "check") + two(b("after", t.kind === "errand" || chat.msgs.some(m => m.phase === "after") ? "صورة ثانية" : "صور بعد", "l", "cam"), b("blocked", "ما قدرت أنفذها", "d")) : b("after", t.kind === "errand" ? "صور التسليم أو الاستلام" : "صور بعد", "f", "cam") + two(b("review", "أرسلها للاعتماد", "l", "check"), b("blocked", "ما قدرت أنفذها", "d"));
+    return `<div class="sm" style="text-align:center">${t.status === "review" ? "أرسلتها، بانتظار الاعتماد. ما تقدر تكتب أو تصور لين ترجع لك" : "اعتذرت عن المهمة، بانتظار رد المدير أو المشرف"}</div>`;
   }
   if (!staff()) return "";
   if (t.status === "review") return two(b("approved", "اعتماد", "", "check"), b("rejected", "رفض", "d"));
@@ -352,12 +355,12 @@ async function send(ops, okMsg) {
 }
 // كل حركة على المهمة: رسالة في المحادثة + تحديث الحالة + طلب إشعار
 async function act(a, { text = "", photo = null, phase = "" } = {}) {
-  const t = taskOf(chat?.id); if (!t || !t.open) return false;
+  const t = taskOf(chat?.id); if (!t || !t.open) return false; if (lockedFor(t)) { toast("المهمة مقفلة لين ترجع لك"); return false; }
   const at = Date.now(), T = "tasks/" + t.id, ops = [], up = { updatedAt: at }; let i = 0;
   const msg = m => ops.push(["set", `${T}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at: at + i++, ...m }]);
   const st = s => { up.status = s; up.statusAt = at; };
-  if (photo) { const p = be.newId(); photos.set(p, photo); ops.push(["set", `${T}/photos/${p}`, { data: photo, by: S.me.id, at, phase }]); msg({ kind: "photo", phase, photoId: p }); if (phase === "after") up.afterId = p; }
-  const starts = S.me.id === t.emp && ["new", "rejected"].includes(t.status) && (a === "start" || ["before", "after"].includes(phase));
+  if (photo) { const p = be.newId(); photos.set(p, photo); ops.push(["set", `${T}/photos/${p}`, { data: photo, by: S.me.id, at, phase }]); msg({ kind: "photo", phase, photoId: p }); if (S.me.id === t.emp) up.afterId = p; }
+  const starts = S.me.id === t.emp && ["new", "rejected"].includes(t.status) && (a === "start" || !!phase);
   if (starts) { st("doing"); if (t.status === "new") msg({ kind: "event", ev: "started" }); }
   if (a === "msg") msg({ kind: "text", text });
   if (["review", "blocked", "approved", "rejected", "returned", "cancelled"].includes(a)) {
@@ -477,7 +480,7 @@ const doA = {
   mypin: () => sheet(`<h2>تغيير رقمي السري</h2>${pinFields}<div class="sm">8 أرقام أو أكثر. لا تختار رقم جوالك أو تاريخ ميلادك.</div>${foot("حفظ")}`, async bad => { const k = await savePin(bad); if (k) { toast("تغير رقمك السري"); setTimeout(() => be.demo ? be.get("members/" + S.me.id).then(enter) : location.reload(), 900); } return k; }),
   push: pushOn, out: async () => { if (!be.demo) await pushOff(); be.logout(); },
   before: () => pick("before"), after: () => pick("after"), extra: () => pick("extra", "#alb"), start: () => act("start"),
-  review: () => !taskOf(chat.id)?.afterId ? toast(taskOf(chat.id)?.kind === "errand" ? "صور التسليم أو الاستلام أول، بعدها أرسلها" : "صور بعد أول، بعدها أرسلها للاعتماد", 4000) : ask("إرسال للاعتماد", "", "أرسل", false, x => act("review", { text: x })), blocked: () => ask("ما قدرت تنفذها؟", "", "أرسل السبب", true, x => act("blocked", { text: x }), "d"),
+  review: () => !taskOf(chat.id)?.afterId ? toast(taskOf(chat.id)?.kind === "errand" ? "صور التسليم أو الاستلام أول، بعدها أرسلها" : "صور صورة وحدة أول، بعدها أرسلها للاعتماد", 4000) : ask("إرسال للاعتماد", "", "أرسل", false, x => act("review", { text: x })), blocked: () => ask("ما قدرت تنفذها؟", "", "أرسل السبب", true, x => act("blocked", { text: x }), "d"),
   approved: () => ask("اعتماد المهمة", `بعد الاعتماد تنقفل المهمة، وتنحذف صورها بعد 3 شهور.`, "اعتماد", false, x => act("approved", { text: x })), rejected: () => ask("رفض", "ترجع للموظف ولازم يصور من جديد.", "رفض", true, x => act("rejected", { text: x }), "d"),
   returned: () => ask("ترجع للموظف", "", "رجعها", true, x => act("returned", { text: x })), cancelled: () => ask("إلغاء المهمة", "", "إلغاء المهمة", true, x => act("cancelled", { text: x }), "d"),
   del: () => { const t = taskOf(chat.id); ask("حذف نهائي", `تنحذف "${esc(t.title)}" بمحادثتها وصورها وما ترجع.`, "حذف نهائي", null, async () => { let a, b; try { [a, b] = await Promise.all(["msgs", "photos"].map(c => be.list(`tasks/${t.id}/${c}`))); } catch (e) { fail(e); return false; } const ops = [...a.map(x => ["del", `tasks/${t.id}/msgs/${x.id}`]), ...b.map(x => ["del", `tasks/${t.id}/photos/${x.id}`])]; for (let i = 0; i < ops.length; i += 400) if (!await send(ops.slice(i, i + 400), "جاري الحذف")) return false; const k = await send([["del", "tasks/" + t.id]], "انحذفت المهمة"); if (k) setTimeout(back); return k; }, "d"); },

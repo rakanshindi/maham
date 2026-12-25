@@ -59,6 +59,9 @@ service cloud.firestore {
       allow delete: if admin();
     }
 
+    // الموظف ما يكتب ولا يصور بعد الإرسال أو الاعتذار لين ترجع له المهمة
+    function empOpen(id) { return admin() || me().role != 'employee' || get(/databases/$(db)/documents/tasks/$(id)).data.status in ['new', 'doing', 'rejected']; }
+
     match /tasks/{id} {
       allow read: if sees(resource.data);
       allow delete: if admin();
@@ -87,7 +90,7 @@ service cloud.firestore {
             || (n.status == 'review' && o.status == 'doing' && o.afterId is string))
           && (n.afterId == o.afterId
             || (o.status in ['new', 'doing', 'rejected'] && n.afterId is string
-              && getAfter(/databases/$(db)/documents/tasks/$(id)/photos/$(n.afterId)).data.phase == 'after'));
+              && getAfter(/databases/$(db)/documents/tasks/$(id)/photos/$(n.afterId)).data.by == ses().pid));
       }
 
       match /msgs/{m} {
@@ -96,7 +99,7 @@ service cloud.firestore {
         // getAfter لأن أول رسالة تنكتب مع المهمة نفسها
         allow create: if sees(getAfter(/databases/$(db)/documents/tasks/$(id)).data)
           && (!exists(/databases/$(db)/documents/tasks/$(id)) || get(/databases/$(db)/documents/tasks/$(id)).data.open == true)
-          && request.resource.data.by == pid()
+          && empOpen(id) && request.resource.data.by == pid()
           && (admin() || request.resource.data.byName == me().name)
           && (!('text' in request.resource.data) || request.resource.data.text.size() <= 1000)
           && (request.resource.data.kind in ['text', 'photo']
@@ -107,7 +110,7 @@ service cloud.firestore {
         allow delete: if admin();
         allow create: if sees(get(/databases/$(db)/documents/tasks/$(id)).data)
           && get(/databases/$(db)/documents/tasks/$(id)).data.open == true
-          && request.resource.data.by == pid()
+          && empOpen(id) && request.resource.data.by == pid()
           && request.resource.data.data.matches('data:image/jpeg;base64,.*') && request.resource.data.data.size() < 400000;
       }
     }
