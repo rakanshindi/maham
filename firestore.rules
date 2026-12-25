@@ -7,7 +7,9 @@ service cloud.firestore {
     function mem(id) { return get(/databases/$(db)/documents/members/$(id)).data; }
     // جلسة صالحة: الحساب شغال ورقمه السري ما تغيّر من وقت الدخول
     function me() { return mem(ses().pid); }
-    function live() { return request.auth != null && me().active == true && me().cv == ses().cv; }
+    function sesOk() { return request.auth != null && me().active == true && me().cv == ses().cv; }
+    // صاحب الرقم المؤقت ما يشوف شيء لين يختار رقمه بنفسه
+    function live() { return sesOk() && me().get('temp', false) == false; }
     function pid() { return admin() ? 'admin' : ses().pid; }
     function boss() { return admin() || (live() && me().role == 'manager'); }
     function sup() { return live() && me().role == 'supervisor'; }
@@ -15,21 +17,41 @@ service cloud.firestore {
     function staffOf(t) { return boss() || (sup() && ses().pid in t.sups); }
     function sees(t) { return staffOf(t) || (emp() && t.emp == ses().pid); }
 
-    // الرقم السري نفسه هو المفتاح: يُقرأ برقمه فقط ولا يمكن سرد الأرقام
+    // المفتاح هو ناتج تشفير الرقم السري. المدير ينشئ أرقام مؤقتة فقط، والرقم الدائم ينشئه صاحبه
     match /codes/{code} {
       allow get: if request.auth != null;
-      allow list, write: if admin();
+      allow list: if admin();
+      allow create: if (admin() && request.resource.data.temp == true)
+        || (!admin() && sesOk() && request.resource.data.keys().hasOnly(['pid', 'cv', 'temp'])
+          && request.resource.data.pid == ses().pid && request.resource.data.temp == false
+          && request.resource.data.cv == me().cv + 1
+          && getAfter(/databases/$(db)/documents/members/$(ses().pid)).data.cv == me().cv + 1);
+      allow delete: if admin() || (sesOk() && code == ses().code
+          && getAfter(/databases/$(db)/documents/members/$(ses().pid)).data.cv == me().cv + 1);
     }
     match /sessions/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.code is string
-        && request.resource.data.pid == get(/databases/$(db)/documents/codes/$(request.resource.data.code)).data.pid
-        && request.resource.data.cv == get(/databases/$(db)/documents/codes/$(request.resource.data.code)).data.cv;
+        && request.resource.data.pid == getAfter(/databases/$(db)/documents/codes/$(request.resource.data.code)).data.pid
+        && request.resource.data.cv == getAfter(/databases/$(db)/documents/codes/$(request.resource.data.code)).data.cv;
     }
     match /members/{id} {
-      allow read: if boss() || (live() && ses().pid == id) || (sup() && ses().pid in resource.data.sups);
-      allow write: if admin();
+      allow read: if boss() || (sesOk() && ses().pid == id) || (sup() && ses().pid in resource.data.sups);
+      allow create, delete: if admin();
+      // أي رقم مؤقت جديد من المدير لازم ينكتب في السجل، والسجل ما ينقص
+      allow update: if (admin() && adminEdit()) || (sesOk() && ses().pid == id && ownPin());
+      function adminEdit() {
+        let o = resource.data; let n = request.resource.data;
+        return id == 'admin' || (n.get('pinLog', []).size() >= o.get('pinLog', []).size() && n.get('pinAt', 0) == o.get('pinAt', 0)
+          && (n.cv == o.cv && n.get('temp', false) == o.get('temp', false)
+            || (n.temp == true && n.cv == o.cv + 1 && n.pinLog.size() == o.get('pinLog', []).size() + 1)));
+      }
+      function ownPin() {
+        let o = resource.data; let n = request.resource.data;
+        return n.diff(o).affectedKeys().hasOnly(['cv', 'temp', 'pinAt']) && n.temp == false && n.cv == o.cv + 1
+          && getAfter(/databases/$(db)/documents/sessions/$(request.auth.uid)).data.cv == n.cv;
+      }
     }
     match /places/{id} {
       allow read: if boss() || sup();

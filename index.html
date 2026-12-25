@@ -58,7 +58,7 @@ label,.lab{font-size:14px;font-weight:500;display:block}label>input,label>textar
 .empty{text-align:center;padding:36px 16px;color:var(--soft)}
 .login{min-height:100dvh;background:var(--deep);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:24px}
 .login form,.login .bx{width:100%;max-width:380px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-.login h1{font-size:36px}.login input{color:var(--ink);border:0;min-height:52px}.login .lk{color:var(--mint)}.login .code{font-size:24px;letter-spacing:4px;text-align:center;direction:ltr}
+.login h1{font-size:36px}.login input{color:var(--ink);border:0;min-height:52px}.login .lk{color:var(--mint)}.code{font-size:24px;letter-spacing:4px;text-align:center;direction:ltr}.login .code{font-size:24px;letter-spacing:4px;text-align:center;direction:ltr}
 .err{color:var(--red);font-size:14px;min-height:0}.login .err{color:#ffc9c2}
 .chat{gap:8px;background:var(--pale)}
 .info{background:#fff;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:none}
@@ -139,10 +139,16 @@ async function fireBackend() {
     watchDoc: (p, cb, bad) => F.onSnapshot(ref(p), s => cb(s.exists() ? row(s) : null), bad),
     commit(ops) { const b = F.writeBatch(db); for (const [t, p, d] of ops) t === "del" ? b.delete(ref(p)) : t === "set" ? b.set(ref(p), d) : b.update(ref(p), d); return b.commit(); },
     async login(code) {
-      const { user } = await A.signInAnonymously(auth), c = await get("codes/" + code).catch(e => { if (e.code === "permission-denied") return null; throw e; });
+      const { user } = await A.signInAnonymously(auth), h = await this.codeId(code), c = await get("codes/" + h).catch(e => { if (e.code === "permission-denied") return null; throw e; });
       if (!c) { await user.delete().catch(() => A.signOut(auth)); throw new Error("bad-code"); }
-      await F.setDoc(ref("sessions/" + user.uid), { pid: c.pid, code, cv: c.cv, at: Date.now() });
+      await F.setDoc(ref("sessions/" + user.uid), { pid: c.pid, code: h, cv: c.cv, at: Date.now() });
       return this.who(user);
+    },
+    // الرقم السري ما ينحفظ نفسه، ينحفظ ناتج تشفيره فقط
+    async codeId(code) { const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveBits"]); return [...new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode("maham-c68e5"), iterations: 300000 }, k, 256))].map(x => x.toString(16).padStart(2, "0")).join(""); },
+    async setPin(code, m) {
+      const uid = auth.currentUser.uid, old = await get("sessions/" + uid), h = await this.codeId(code), cv = m.cv + 1, at = Date.now();
+      await this.commit([["set", "codes/" + h, { pid: m.id, cv, temp: false }], ["del", "codes/" + old.code], ["update", "members/" + m.id, { cv, temp: false, pinAt: at }], ["set", "sessions/" + uid, { pid: m.id, code: h, cv, at }]]);
     },
     async adminLogin(e, p) { return this.who((await A.signInWithEmailAndPassword(auth, e, p)).user); },
     async who(user) {
@@ -185,6 +191,8 @@ function demoBackend() {
     watch: (c, w, cb) => on(() => cb(list(c, w))), watchDoc: (p, cb) => on(() => cb(get(p))),
     async commit(ops) { for (const [t, p, d] of ops) t === "del" ? D.delete(p) : D.set(p, t === "set" ? d : { ...D.get(p), ...d }); fire(); },
     async login(code) { const c = get("codes/" + code), m = c && get("members/" + c.pid); if (!c) throw new Error("bad-code"); if (!m.active) throw new Error("off"); return m; },
+    codeId: async c => c,
+    async setPin(code, m) { const old = list("codes", [["pid", "==", m.id]]); if (D.has("codes/" + code)) throw Object.assign(new Error("used"), { code: "permission-denied" }); const cv = m.cv + 1; await this.commit([...old.map(o => ["del", "codes/" + o.id]), ["set", "codes/" + code, { pid: m.id, cv, temp: false }], ["update", "members/" + m.id, { cv, temp: false, pinAt: Date.now() }]]); },
     async as(id) { return get("members/" + id); }, async start() { return null; }, async logout() { stopAll(); S.me = null; stack.length = 1; stack[0] = {}; render(); }
   };
 }
@@ -206,6 +214,7 @@ const fail = e => { console.error(e); if (S.me) toast("تعذر تحميل ال�
 function month(m) { if (S.months.has(m)) return; S.months.add(m); subs.push(be.watch("tasks", [["closedMonth", "==", m], ...scope()], r => { S.closed[m] = r; refresh(); }, fail)); }
 function enter(me) {
   stopAll(); S.me = me; stack.splice(0, stack.length, {});
+  if (me.temp) return pinPage();
   subs.push(be.watchDoc("members/" + me.id, m => { if (!S.me || !m) return; if (!m.active || m.role !== S.me.role) { toast("تغيرت صلاحية حسابك، سجل دخولك من جديد"); setTimeout(() => be.logout(), 1500); } else S.me = m; }, () => be.logout()));
   subs.push(be.watch("tasks", [["open", "==", true], ...scope()], r => { S.open = r; S.ready = true; refresh(); deep(); }, fail)); month(ym(Date.now()));
   if (staff()) { subs.push(be.watch("places", [], r => { S.places = r.sort((a, b) => a.name.localeCompare(b.name, "ar", { numeric: true })); refresh(); }, fail)); subs.push(be.watch("members", boss() ? [] : [["sups", "array-contains", me.id]], r => { S.members = r.sort((a, b) => a.name.localeCompare(b.name, "ar")); refresh(); }, fail)); }
@@ -242,6 +251,19 @@ function login(admin) {
     try { enter(admin ? await be.adminLogin($("#em").value.trim(), $("#pw").value) : await be.login(digits($("#code").value) || "0")); }
     catch (x) { console.error(x); b.disabled = false; er.textContent = x.message === "bad-code" ? "الرقم السري غير صحيح" : x.message === "off" ? "الحساب موقوف، كلم المدير" : /credential|password|user-not/.test(x.code) ? "الإيميل أو كلمة المرور غير صحيحة" : /too-many/.test(x.code) ? "محاولات كثيرة، انتظر شوي" : "ما قدرنا ندخلك، تأكد من النت وجرب مرة ثانية"; }
   };
+}
+// الرقم الضعيف والرقم المستخدم لهم نفس الرسالة، حتى ما ينعرف رقم أحد
+const weakPin = c => c.length < 8 || /^(\d)\1+$/.test(c) || "01234567890123456789".includes(c) || "98765432109876543210".includes(c) || /^(00966|966|05)/.test(c) || (c.length === 8 && (/^(14|19|20)\d\d(0[1-9]|1[0-2])[0-3]\d$/.test(c) || /^[0-3]\d[01]\d(14|19|20)\d\d$/.test(c)));
+const pinFields = `<label>الرقم السري الجديد<input id="n1" type="password" class="code" inputmode="numeric" autocomplete="new-password" maxlength="12"></label><label>اكتبه مرة ثانية<input id="n2" type="password" class="code" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>`;
+async function savePin(bad) {
+  const a = digits($("#n1").value), b = digits($("#n2").value);
+  if (a.length < 8) return bad("لازم 8 أرقام أو أكثر"); if (a !== b) return bad("الرقمين مو متطابقين");
+  if (weakPin(a)) return bad("هذا الرقم ما ينفع، اختر رقم ثاني");
+  try { await be.setPin(a, S.me); return true; } catch (e) { console.error(e); return bad(e.code === "permission-denied" ? "هذا الرقم ما ينفع، اختر رقم ثاني" : "ما انحفظ، تأكد من النت وجرب مرة ثانية"); }
+}
+function pinPage() {
+  $("#app").innerHTML = `<div class="login"><form id="pf"><h1>أهلا ${esc(S.me.name)}</h1><p>اختر رقمك السري الخاص. ما يشوفه أحد غيرك، ولا المدير. كل شيء ينرسل منه ينحسب عليك، فلا تعطيه أحد.</p>${pinFields}<div class="sm" style="color:var(--mint)">8 أرقام أو أكثر. لا تختار رقم جوالك أو تاريخ ميلادك.</div><div class="err" role="alert"></div><button class="b l">حفظ والدخول</button><button type="button" class="lk" data-a="out">خروج</button></form></div>`;
+  $("#pf").onsubmit = async e => { e.preventDefault(); const b = $("#pf .b"), er = $("#pf .err"); er.textContent = ""; b.disabled = true; if (await savePin(m => { er.textContent = m; return false; })) { toast("انحفظ رقمك السري"); enter({ ...S.me, temp: false, cv: S.me.cv + 1, pinAt: Date.now() }); } else b.disabled = false; };
 }
 function home() {
   const o = S.open, late = o.filter(isLate).length, w = o.filter(waits).length, d = day0(), done = all().filter(t => t.status === "approved" && t.closedAt >= d).length;
@@ -393,22 +415,36 @@ function placeSheet(p) {
   sheet(`<h2>${p ? "تعديل المكان" : "مكان جديد"}</h2><div class="seg" id="kd"><button type="button" data-k="building">عمارة</button><button type="button" data-k="project">مشروع</button></div><label>الاسم<input id="pn" maxlength="60" value="${esc(p?.name)}"></label>${p ? `<label class="ck"><input type="checkbox" id="pa" ${p.active ? "checked" : ""}>يظهر عند إضافة المهام</label>` : ""}${foot("حفظ")}`, bad => { const name = $("#pn").value.trim(); if (!name) return bad("اكتب اسم المكان"); if (S.places.some(x => x.name === name && x.id !== p?.id)) return bad("فيه مكان بنفس الاسم"); return send([["set", "places/" + (p?.id || be.newId()), { name, type: f.type, active: p ? $("#pa").checked : true }]], "انحفظ المكان"); });
   const kd = () => $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.type)); $("#kd").onclick = e => { if (e.target.dataset.k) { f.type = e.target.dataset.k; kd(); } }; kd();
 }
-async function memSheet(m) {
-  let old = ""; if (m) { try { old = (await be.list("codes", [["pid", "==", m.id]]))[0]?.id || ""; } catch (e) { return fail(e); } }
+const when = t => dayName(t) + "، " + fT.format(t);
+// رقم مؤقت: يظهر مرة وحدة، ويوقف أول ما يختار صاحبه رقمه
+async function tempCode() { for (;;) { const c = newCode(), h = await be.codeId(c); if (!weakPin(c) && !await be.get("codes/" + h)) return [c, h]; } }
+function showTemp(name, code) { sheet(`<h2>الرقم المؤقت لـ ${esc(name)}</h2><p style="font-size:32px;font-weight:700;direction:ltr;text-align:center;letter-spacing:3px" id="tc">${code}</p><p>أرسله له مع رابط الموقع. أول ما يدخل يختار رقمه بنفسه ويوقف هذا الرقم.</p><p class="sm">يظهر مرة وحدة فقط. إذا ضاع، سو له رقم مؤقت جديد.</p><button class="b">نسخ الرقم</button><button type="button" class="b l" data-a="close">تم</button>`, async () => { try { await navigator.clipboard.writeText(code); toast("انتسخ الرقم"); } catch { toast("ما قدرنا ننسخه، انسخه بيدك"); } return false; }); }
+function resetPin(m) {
+  ask("رقم مؤقت جديد", `رقم ${esc(m.name)} الحالي يوقف ويطلع من حسابه، ويختار رقم جديد. وينكتب عنده في حسابه إنك سويت له رقم مؤقت.`, "سو رقم مؤقت", null, async () => {
+    let c, h, old; try { [c, h] = await tempCode(); old = await be.list("codes", [["pid", "==", m.id]]); } catch (e) { fail(e); return false; }
+    const cv = m.cv + 1, k = await send([...old.map(o => ["del", "codes/" + o.id]), ["set", "codes/" + h, { pid: m.id, cv, temp: true }], ["update", "members/" + m.id, { cv, temp: true, pinLog: [...(m.pinLog || []), Date.now()] }]], "انحفظ الرقم المؤقت");
+    if (k) setTimeout(() => showTemp(m.name, c)); return k;
+  });
+}
+function memSheet(m) {
   const f = { role: m?.role || "employee" }, sp = S.members.filter(x => x.role === "supervisor" && x.active && x.id !== m?.id);
   sheet(`<h2>${m ? "تعديل الحساب" : "حساب جديد"}</h2><label>الاسم<input id="mn" maxlength="60" value="${esc(m?.name)}"></label><div><div class="lab">الدور</div><div class="seg" id="kd">${["employee", "supervisor", "manager"].map(k => `<button type="button" data-k="${k}">${ROLE[k]}</button>`).join("")}</div></div>
   <div id="sw"><div class="lab">المشرفين عليه</div>${sp.length ? `<div class="box">${sp.map(x => `<label class="ck"><input type="checkbox" value="${esc(x.id)}" ${m?.sups?.includes(x.id) ? "checked" : ""}>${esc(x.name)}</label>`).join("")}</div>` : `<div class="sm">ما فيه مشرفين للحين</div>`}</div>
-  <div><label for="mc">الرقم السري (8 أرقام أو أكثر)</label><div class="r"><input id="mc" inputmode="numeric" maxlength="12" dir="ltr" value="${esc(old || newCode())}"><button type="button" class="b l" id="gen">رقم جديد</button></div></div><label>الجوال (اختياري)<input id="mp" inputmode="tel" dir="ltr" maxlength="20" value="${esc(m?.phone)}"></label>${m ? `<label class="ck"><input type="checkbox" id="ma" ${m.active ? "checked" : ""}>الحساب شغال</label>` : ""}${foot("حفظ")}${m?.role === "employee" ? `<button type="button" class="b l" data-a="memt" data-id="${esc(m.id)}">عرض مهامه</button>` : ""}`, async bad => {
-    const name = $("#mn").value.trim(), code = digits($("#mc").value), id = m?.id || be.newId(); if (!name) return bad("اكتب الاسم"); if (code.length < 8) return bad("الرقم السري لازم 8 أرقام أو أكثر");
-    if (code !== old && await be.get("codes/" + code)) return bad("الرقم السري مستخدم، اضغط رقم جديد");
+  <label>الجوال (اختياري)<input id="mp" inputmode="tel" dir="ltr" maxlength="20" value="${esc(m?.phone)}"></label>
+  ${m ? `<div><div class="lab">الرقم السري</div><div class="sm">${m.temp ? "للحين على الرقم المؤقت، ما اختار رقمه" : m.pinAt ? "اختار رقمه بنفسه: " + esc(when(m.pinAt)) : "رقمه قديم، سو له رقم مؤقت جديد"}</div><button type="button" class="b l f" id="gen" style="margin-top:6px">رقم مؤقت جديد</button></div><label class="ck"><input type="checkbox" id="ma" ${m.active ? "checked" : ""}>الحساب شغال</label>` : `<p class="sm">بعد الحفظ يطلع لك رقم مؤقت ترسله له، وهو يختار رقمه السري بنفسه.</p>`}${foot("حفظ")}${m?.role === "employee" ? `<button type="button" class="b l" data-a="memt" data-id="${esc(m.id)}">عرض مهامه</button>` : ""}`, async bad => {
+    const name = $("#mn").value.trim(), id = m?.id || be.newId(); if (!name) return bad("اكتب الاسم");
     if (m?.role === "employee" && f.role !== "employee" && S.open.some(t => t.emp === m.id)) return bad("عنده مهام مفتوحة، انقلها لغيره قبل تغيير دوره");
-    const sups = f.role === "employee" ? $$("#sw input:checked").map(x => x.value) : [], cv = (m?.cv || 0) + (code !== old ? 1 : 0), ops = [["set", "members/" + id, { name, role: f.role, sups, phone: $("#mp").value.trim(), active: m ? $("#ma").checked : true, cv }]];
-    if (code !== old) { if (old) ops.push(["del", "codes/" + old]); ops.push(["set", "codes/" + code, { pid: id, cv }]); }
-    if (m) S.open.filter(t => t.emp === id).forEach(t => ops.push(["update", "tasks/" + t.id, { sups, empName: name }]));
-    if (m?.role === "supervisor" && f.role !== "supervisor") S.members.filter(x => x.sups?.includes(id)).forEach(x => ops.push(["update", "members/" + x.id, { sups: x.sups.filter(y => y !== id) }]));
+    const sups = f.role === "employee" ? $$("#sw input:checked").map(x => x.value) : [], v = { name, role: f.role, sups, phone: $("#mp").value.trim(), active: m ? $("#ma").checked : true };
+    if (!m) {
+      let c, h; try { [c, h] = await tempCode(); } catch (e) { fail(e); return false; }
+      const k = await send([["set", "members/" + id, { ...v, cv: 1, temp: true, pinLog: [] }], ["set", "codes/" + h, { pid: id, cv: 1, temp: true }]], "انحفظ الحساب"); if (k) setTimeout(() => showTemp(name, c)); return k;
+    }
+    const ops = [["update", "members/" + id, v]];
+    S.open.filter(t => t.emp === id).forEach(t => ops.push(["update", "tasks/" + t.id, { sups, empName: name }]));
+    if (m.role === "supervisor" && f.role !== "supervisor") S.members.filter(x => x.sups?.includes(id)).forEach(x => ops.push(["update", "members/" + x.id, { sups: x.sups.filter(y => y !== id) }]));
     return send(ops, "انحفظ الحساب");
   });
-  const kd = () => { $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.role)); $("#sw").hidden = f.role !== "employee"; }; $("#kd").onclick = e => { if (e.target.dataset.k) { f.role = e.target.dataset.k; kd(); } }; kd(); $("#gen").onclick = () => $("#mc").value = newCode();
+  const kd = () => { $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.role)); $("#sw").hidden = f.role !== "employee"; }; $("#kd").onclick = e => { if (e.target.dataset.k) { f.role = e.target.dataset.k; kd(); } }; kd(); if (m) $("#gen").onclick = () => resetPin(S.members.find(x => x.id === m.id) || m);
 }
 
 /* ---------- إشعارات الجوال ---------- */
@@ -434,7 +470,8 @@ const doA = {
   st: d => { S.f.st = d.v; render(); }, flt: () => { S.showF = !S.showF; render(); }, clr: () => { S.f = cur().place ? { place: cur().place } : {}; render(); }, seg: d => { S.seg = d.v; render(); },
   newplace: () => placeSheet(), editplace: d => placeSheet(S.places.find(p => p.id === d.id)), newmem: () => memSheet(), mem: d => memSheet(S.members.find(m => m.id === d.id)),
   adm: () => login(true), emp: () => login(), as: async d => enter(await be.as(d.id)), swap: () => be.logout(),
-  acc: () => { sheet(`<h2>${esc(S.me.name)}</h2><p class="sm">${ROLE[S.me.role]}</p>${S.me.role === "admin" ? `<label>اسمي<input id="an" maxlength="60" value="${esc(S.me.name)}"></label><button class="b">حفظ الاسم</button>` : ""}<button type="button" class="b l" data-a="push">تشغيل إشعارات الجوال</button><button type="button" class="b d" data-a="out">تسجيل خروج</button><button type="button" class="b l" data-a="close">رجوع</button>`, async () => { const name = $("#an")?.value.trim(); return name ? send([["update", "members/admin", { name }]], "انحفظ الاسم").then(k => { if (k) { S.me = { ...S.me, name }; render(); } return k; }) : false; }); },
+  acc: () => { sheet(`<h2>${esc(S.me.name)}</h2><p class="sm">${ROLE[S.me.role]}</p>${S.me.role === "admin" ? `<label>اسمي<input id="an" maxlength="60" value="${esc(S.me.name)}"></label><button class="b">حفظ الاسم</button>` : `<div class="box" style="padding:10px 12px"><div class="lab">رقمك السري</div><div class="sm">${S.me.pinAt ? "اخترته: " + esc(when(S.me.pinAt)) : ""}</div>${S.me.pinLog?.length ? `<div class="sm" style="margin-top:6px">المدير سوى لك رقم مؤقت جديد:<br>${S.me.pinLog.slice(-10).reverse().map(t => esc(when(t))).join("<br>")}</div>` : `<div class="sm">ما غيره أحد غيرك</div>`}</div><button type="button" class="b l" data-a="mypin">تغيير رقمي السري</button>`}<button type="button" class="b l" data-a="push">تشغيل إشعارات الجوال</button><button type="button" class="b d" data-a="out">تسجيل خروج</button><button type="button" class="b l" data-a="close">رجوع</button>`, async () => { const name = $("#an")?.value.trim(); return name ? send([["update", "members/admin", { name }]], "انحفظ الاسم").then(k => { if (k) { S.me = { ...S.me, name }; render(); } return k; }) : false; }); },
+  mypin: () => sheet(`<h2>تغيير رقمي السري</h2>${pinFields}<div class="sm">8 أرقام أو أكثر. لا تختار رقم جوالك أو تاريخ ميلادك.</div>${foot("حفظ")}`, async bad => { const k = await savePin(bad); if (k) { toast("تغير رقمك السري"); setTimeout(() => be.demo ? be.get("members/" + S.me.id).then(enter) : location.reload(), 900); } return k; }),
   push: pushOn, out: async () => { if (!be.demo) await pushOff(); be.logout(); },
   before: () => pick("before"), after: () => pick("after"), extra: () => pick("extra", "#alb"), start: () => act("start"),
   review: () => !taskOf(chat.id)?.afterId ? toast(taskOf(chat.id)?.kind === "errand" ? "صور التسليم أو الاستلام أول، بعدها أرسلها" : "صور بعد أول، بعدها أرسلها للاعتماد", 4000) : ask("إرسال للاعتماد", "", "أرسل", false, x => act("review", { text: x })), blocked: () => ask("ما قدرت تنفذها؟", "", "أرسل السبب", true, x => act("blocked", { text: x }), "d"),
@@ -448,7 +485,7 @@ document.addEventListener("change", e => { const m = /^f-(\w+)$/.exec(e.target.i
 $("#full").onclick = () => $("#full").classList.remove("on");
 setInterval(() => { if (S.me) { month(ym(Date.now())); if (!cur().task && !S.showF) render(); } }, 60000);
 
-try { be = FIREBASE ? await fireBackend() : demoBackend(); let me = null; try { me = await be.start(); } catch (e) { console.error(e); if (e.message === "off") toast("الحساب موقوف أو تغير الرقم السري"); } me ? enter(me) : render(); }
+try { be = FIREBASE ? await fireBackend() : demoBackend(); let me = null; try { me = await be.start(); } catch (e) { console.error(e); if (e.message === "off" || e.code === "permission-denied") toast("ادخل من جديد: تغير رقمك السري أو توقف الحساب", 6000); } me ? enter(me) : render(); }
 catch (e) { console.error(e); $("#app").innerHTML = `<div class="empty">ما قدرنا نفتح الموقع. تأكد من النت وحدث الصفحة.</div>`; }
 </script>
 </body>
