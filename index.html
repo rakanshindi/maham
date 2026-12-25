@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مهام الموظفين</title>
+<meta name="claude:search" content="تطبيق عربي لتكليف الموظفين بالمهام ومتابعتها. الرئيسية مربعات حسب المكان مثل العماير والمشاريع والمشاوير، وكل مهمة تفتح كمحادثة فيها صور قبل وبعد ثم اعتماد أو رفض. ألوانه أخضر مزرق ويناسب الجوال.">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="theme-color" content="#085041">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="المهام">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--deep:#085041;--teal:#0f6e56;--mint:#9fe1cb;--pale:#e1f5ee;--bg:#eef8f4;--ink:#04342c;--soft:#3f6f63;--line:#cfe8df;--red:#a3281f;--redbg:#fcebe9;--org:#8a4b08;--orgbg:#fdf0dc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:12px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #1d9e75;outline-offset:2px}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}h1{font-size:22px;line-height:1.3}h2{font-size:18px}
+svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.r{display:flex;align-items:center;gap:10px}.g1{flex:1}.sm{font-size:14px;color:var(--soft)}.red{color:var(--red)}.org{color:var(--org)}
+.b{background:var(--teal);color:#fff;font-weight:700;padding:10px 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.b.l{background:var(--pale);color:var(--deep)}.b.w{background:#fff;color:var(--deep)}.b.d{background:var(--redbg);color:var(--red)}.b.f{width:100%}.r>.b{white-space:nowrap}
+.b[disabled]{opacity:.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:760px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
+.top{background:var(--deep);color:#fff;padding:12px 16px;border-radius:0 0 20px 20px}
+.top .sm{color:var(--mint)}.top .ib{width:44px;display:grid;place-items:center;color:#fff}
+.demo{background:var(--mint);color:var(--ink);font-size:14px;padding:6px 16px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.demo button{min-height:36px;padding:0 10px;background:#fff;font-weight:500}
+main{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+nav{display:flex;background:#fff;border-top:1px solid var(--line);padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
+nav button{flex:1;font-size:13px;color:var(--soft);display:flex;flex-direction:column;align-items:center;padding:5px}
+nav button[aria-current=page]{color:var(--deep);background:var(--pale);font-weight:700}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sum button{background:#fff;padding:10px 6px;line-height:1.3;font-size:14px}.sum b{display:block;font-size:26px}
+.sum .on1{background:var(--redbg);color:var(--red)}.sum .on2{background:var(--orgbg);color:var(--org)}
+.places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:620px){.places{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pl{background:#fff;border-radius:18px;padding:14px;text-align:start;display:flex;flex-direction:column;gap:2px;align-items:flex-start;font-size:14px;overflow-wrap:anywhere}
+.pl svg{color:var(--teal);width:30px;height:30px;margin-bottom:4px}.pl b{font-size:17px;line-height:1.35}
+.task{background:#fff;border-radius:16px;padding:12px 14px;text-align:start;display:flex;gap:12px;align-items:center;width:100%;flex:none}
+.task>svg{color:var(--teal)}.task b{display:block;line-height:1.4;overflow-wrap:anywhere}
+.st{font-size:13px;padding:3px 10px;border-radius:20px;background:var(--pale);color:var(--deep);white-space:nowrap;font-weight:500}
+.st.review,.st.blocked{background:var(--orgbg);color:var(--org)}.st.rejected,.st.late{background:var(--redbg);color:var(--red)}.st.approved{background:var(--teal);color:#fff}.st.cancelled{background:#e7eae9;color:#4b5653}
+.seg{display:flex;gap:6px;overflow-x:auto;flex:none}.seg button{flex:1 0 auto;background:#fff;padding:6px 14px;font-size:15px}.seg button[aria-pressed=true]{background:var(--teal);color:#fff;font-weight:700}
+.fl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:#fff;border-radius:16px;padding:12px}
+input,textarea,select{width:100%;min-height:46px;border:1px solid #9cc9ba;border-radius:12px;background:#fff;padding:8px 12px;font-size:16px}
+textarea{resize:vertical;min-height:84px}
+label,.lab{font-size:14px;font-weight:500;display:block}label>input,label>textarea,label>select{margin-top:4px;font-weight:400}
+.empty{text-align:center;padding:36px 16px;color:var(--soft)}
+.login{min-height:100dvh;background:var(--deep);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:24px}
+.login form,.login .bx{width:100%;max-width:380px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.login h1{font-size:36px}.login input{color:var(--ink);border:0;min-height:52px}.login .lk{color:var(--mint)}.login .code{font-size:24px;letter-spacing:4px;text-align:center;direction:ltr}
+.err{color:var(--red);font-size:14px;min-height:0}.login .err{color:#ffc9c2}
+.chat{gap:8px;background:var(--pale)}
+.info{background:#fff;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:none}
+.m{max-width:82%;background:#fff;border-radius:16px 4px 16px 16px;padding:8px 12px;align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap;flex:none}
+.m.me{align-self:flex-end;background:var(--mint);border-radius:4px 16px 16px 16px}
+.m .who{font-size:13px;font-weight:700;color:var(--teal);display:block}.m time,.ev time{font-size:12px;color:var(--soft);display:block}
+.m .ph{display:block;width:220px;max-width:100%;height:220px;padding:0;border-radius:12px;overflow:hidden;background:#cdeade;margin:4px 0;position:relative;color:var(--soft);font-size:14px}
+.m .ph img{width:100%;height:100%;object-fit:cover;display:block}.m .ph span{position:absolute;inset-block-start:8px;inset-inline-start:8px;background:var(--deep);color:#fff;font-size:13px;padding:2px 12px;border-radius:14px}
+.ev{align-self:center;text-align:center;background:#fff;border-radius:14px;padding:6px 14px;font-size:14px;max-width:92%;flex:none;overflow-wrap:anywhere}
+.ev.approved{background:var(--teal);color:#fff}.ev.approved time{color:#d6f5ea}.ev.rejected,.ev.blocked{background:var(--redbg);color:var(--red)}
+.act{background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line)}
+.act .two{display:flex;gap:8px}.act .two>*{flex:1}
+.cmp{display:flex;gap:6px;align-items:flex-end}.cmp textarea{min-height:46px;height:46px;resize:none;border-radius:23px;padding:10px 16px}.cmp button{width:46px;flex:none;height:46px;display:grid;place-items:center;border-radius:50%;background:var(--pale);color:var(--deep)}
+#ov{position:fixed;inset:0;background:rgba(4,40,33,.6);z-index:20;display:none;align-items:flex-end;justify-content:center}#ov.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+@media(min-width:620px){#ov{align-items:center}.sheet{border-radius:22px}}
+.sheet .seg button{background:var(--pale)}.sheet .seg button[aria-pressed=true]{background:var(--teal)}
+.opts{max-height:176px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;margin-top:6px}.opts button{width:100%;text-align:start;padding:8px 12px;border-radius:0;border-bottom:1px solid var(--line)}.opts button:last-child{border:0}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:400}.ck input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--teal);flex:none}
+.box{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-top:4px}
+#full{position:fixed;inset:0;background:#02211b;z-index:30;display:none;place-items:center}#full.on{display:grid}#full img{max-width:100vw;max-height:100dvh}#full button{position:absolute;top:12px;right:12px;background:#fff;padding:0 18px;font-weight:700}
+#toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:16px;right:16px;margin:auto;width:fit-content;max-width:480px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;z-index:40;visibility:hidden}#toast.on{visibility:visible}
+.wait{position:fixed;inset:0;z-index:35;background:rgba(4,40,33,.45);display:none;place-items:center;color:#fff;font-weight:700}.wait.on{display:grid}
+</style>
+<div id="app"></div>
+<div id="ov"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div id="full"><img alt="الصورة مكبرة"><button type="button">إغلاق</button></div>
+<div class="wait" id="wait">جاري الإرسال…</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="alb" accept="image/*" hidden>
+
+<script type="module">
+// إعدادات Firebase: بيانات عامة للربط وليست سرية، والحماية في firestore.rules. إذا صارت null يشتغل الموقع كنسخة تجربة
+const FIREBASE = { apiKey: "AIzaSyAtcJpMHqkp0JMWqBZ0aL1tcYq83tyDuvY", authDomain: "maham-c68e5.firebaseapp.com", projectId: "maham-c68e5", storageBucket: "maham-c68e5.firebasestorage.app", messagingSenderId: "935036392697", appId: "1:935036392697:web:27eba851d366f2a520fe28" };
+const FB = "https://www.gstatic.com/firebasejs/13.5.1/";
+const KEEP_DAYS = 90;
+
+/* ---------- أدوات ---------- */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const P = {
+  home: "M4 11l8-7 8 7v9H4zM10 20v-6h4v6", list: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", people: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-4 2.500-6 6-6s6 2 6 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3 2.700 3 5.500",
+  building: "M5 21V4h10v17M15 9h4v12M3 21h18M8 8h4M8 12h4M8 16h4", project: "M4 21h16M8 21V4h3v17M4 8h16M11 4l9 4M17 8v5M15 13h4v3h-4z", errand: "M3 16v-4l2-5h11l4 5v4zM3 12h17M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM16.500 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+  maintenance: "M14 6a4 4 0 0 1 5-3l-2.500 3 1.500 2L21 7a4 4 0 0 1-5.500 4.500L7 20a2 2 0 0 1-3-3l8.500-8.500A4 4 0 0 1 14 6z", back: "M9 5l7 7-7 7", plus: "M12 5v14M5 12h14", cam: "M4 8h4l1.500-3h5L16 8h4v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z", img: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01", send: "M20 4L3 11l7 3zM20 4l-7 17-3-7", user: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 3-7 8-7s8 2 8 7", edit: "M4 20l1-5L16 4l4 4L9 19z", check: "M5 12l5 5 9-10"
+};
+const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const ST = { new: "جديدة", doing: "قيد التنفيذ", review: "بانتظار الاعتماد", rejected: "مرفوضة", blocked: "متعذرة", approved: "معتمدة", cancelled: "ملغية" };
+const KIND = { maintenance: "صيانة", project: "مشروع", errand: "مشوار" };
+const ROLE = { admin: "المدير الأساسي", manager: "مدير", supervisor: "مشرف", employee: "موظف" };
+const L = "ar-SA-u-ca-gregory-nu-latn";
+const fD = new Intl.DateTimeFormat(L, { weekday: "short", day: "numeric", month: "short" }), fT = new Intl.DateTimeFormat(L, { hour: "numeric", minute: "2-digit" });
+const day0 = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+const pad = n => String(n).padStart(2, "0"), ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, ym = t => ymd(new Date(t)).slice(0, 7);
+const addDay = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
+const dayName = t => { const k = ymd(new Date(t)); return k === ymd(new Date()) ? "اليوم" : k === ymd(addDay(1)) ? "بكرة" : k === ymd(addDay(-1)) ? "أمس" : fD.format(t); };
+const dueTxt = t => dayName(t.due) + (t.dueTime ? "، " + fT.format(t.due) : "");
+const cnt = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? `${n} ${few}` : `${n} ${many}`;
+const tasksTxt = n => n ? cnt(n, "مهمة وحدة", "مهمتين", "مهام", "مهمة") : "ما فيه مهام";
+const isLate = t => ["new", "doing", "rejected"].includes(t.status) && t.due < Date.now();
+const waits = t => t.status === "review" || t.status === "blocked";
+let tT; const toast = (m, ms = 3500) => { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(tT); tT = setTimeout(() => e.classList.remove("on"), ms); };
+const digits = s => String(s).replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "");
+const newCode = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(10000000 + a[0] % 90000000); };
+
+/* ---------- التخزين: Firebase ---------- */
+async function fireBackend() {
+  const [{ initializeApp }, A, F] = await Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]);
+  const app = initializeApp(FIREBASE), auth = A.getAuth(app);
+  let db; try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); } catch { db = F.getFirestore(app); }
+  const ref = p => F.doc(db, p), q = (c, w) => F.query(F.collection(db, c), ...w.map(x => F.where(...x)));
+  const row = d => ({ id: d.id, ...d.data() });
+  const get = async p => { const s = await F.getDoc(ref(p)); return s.exists() ? row(s) : null; };
+  return {
+    get, newId: () => F.doc(F.collection(db, "x")).id,
+    list: async (c, w = []) => (await F.getDocs(q(c, w))).docs.map(row),
+    watch: (c, w, cb, bad) => F.onSnapshot(q(c, w), { includeMetadataChanges: true }, s => cb(s.docs.map(d => ({ ...row(d), _p: d.metadata.hasPendingWrites }))), bad),
+    watchDoc: (p, cb, bad) => F.onSnapshot(ref(p), s => cb(s.exists() ? row(s) : null), bad),
+    commit(ops) { const b = F.writeBatch(db); for (const [t, p, d] of ops) t === "del" ? b.delete(ref(p)) : t === "set" ? b.set(ref(p), d) : b.update(ref(p), d); return b.commit(); },
+    async login(code) {
+      const { user } = await A.signInAnonymously(auth), c = await get("codes/" + code).catch(e => { if (e.code === "permission-denied") return null; throw e; });
+      if (!c) { await user.delete().catch(() => A.signOut(auth)); throw new Error("bad-code"); }
+      await F.setDoc(ref("sessions/" + user.uid), { pid: c.pid, code, cv: c.cv, at: Date.now() });
+      return this.who(user);
+    },
+    async adminLogin(e, p) { return this.who((await A.signInWithEmailAndPassword(auth, e, p)).user); },
+    async who(user) {
+      if (user.isAnonymous) { const s = await get("sessions/" + user.uid); const m = s && await get("members/" + s.pid); if (!m || !m.active) throw new Error("off"); return m; }
+      let m = await get("members/admin"); if (!m) { m = { name: "المدير", role: "admin", active: true, sups: [], cv: 1 }; await F.setDoc(ref("members/admin"), m); m.id = "admin"; }
+      return m;
+    },
+    async start() { await auth.authStateReady(); return auth.currentUser ? this.who(auth.currentUser) : null; },
+    async logout() { const u = auth.currentUser; if (u?.isAnonymous) await F.deleteDoc(ref("sessions/" + u.uid)).catch(() => {}); await A.signOut(auth); await F.terminate(db); await F.clearIndexedDbPersistence(db).catch(() => {}); location.replace(location.pathname); }
+  };
+}
+
+/* ---------- التخزين: تجربة ---------- */
+function demoBackend() {
+  const D = new Map(), subs = new Set(); let n = 0;
+  const colOf = p => p.slice(0, p.lastIndexOf("/")), idOf = p => p.slice(p.lastIndexOf("/") + 1);
+  const ok = (d, w) => w.every(([f, o, v]) => o === "==" ? d[f] === v : (d[f] || []).includes(v));
+  const list = (c, w = []) => [...D].filter(([p, d]) => colOf(p) === c && ok(d, w)).map(([p, d]) => ({ id: idOf(p), ...d }));
+  const get = p => D.has(p) ? { id: idOf(p), ...D.get(p) } : null;
+  const fire = () => subs.forEach(f => f());
+  const on = f => { subs.add(f); queueMicrotask(f); return () => subs.delete(f); };
+  const H = 3600e3, now = Date.now(), pic = (a, b, x) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="${a}"/><path d="M0 95h300v24H0z" fill="${b}"/><path d="M138 85h34v44h-34z" fill="#5b6b66"/>${x ? '<path d="M155 150c-16 26-20 34-20 44a20 20 0 0 0 40 0c0-10-4-18-20-44z" fill="#378add"/><ellipse cx="155" cy="262" rx="80" ry="14" fill="#85b7eb"/>' : ""}</svg>`);
+  const mem = (id, name, role, sups = [], code = "") => { D.set("members/" + id, { name, role, sups, active: true, cv: 1, phone: "" }); if (code) D.set("codes/" + code, { pid: id, cv: 1 }); };
+  mem("admin", "راكان", "admin"); mem("mg", "مدير تجريبي", "manager", [], "22222222"); mem("sp", "مشرف تجريبي", "supervisor", [], "33333333");
+  mem("e1", "سالم", "employee", ["sp"], "44444444"); mem("e2", "ماجد", "employee", ["sp"], "55555555"); mem("e3", "فهد", "employee", [], "66666666");
+  [["p1", "عمارة 3", "building"], ["p2", "عمارة 7", "building"], ["p3", "مشروع 15", "project"]].forEach(([i, name, type]) => D.set("places/" + i, { name, type, active: true }));
+  const nm = i => D.get("members/" + i).name;
+  const task = (id, title, desc, kind, placeId, emp, by, due, status, urgent, msgs) => {
+    const open = !["approved", "cancelled"].includes(status), at = now - 5 * H, placeName = placeId === "errand" ? "المكتب" : D.get("places/" + placeId).name, seq = [[by, "event", "created", at], ...msgs];
+    let afterId = null; seq.forEach(([b, kind, x, t, svg], i) => { const m = { by: b, byName: nm(b), role: D.get("members/" + b).role, at: t, kind }; if (kind === "text") m.text = x; if (kind === "event") { m.ev = x; if (svg) m.text = svg; } if (kind === "photo") { m.phase = x; m.photoId = "ph" + i; if (x === "after") afterId = m.photoId; D.set(`tasks/${id}/photos/ph${i}`, { data: svg }); } D.set(`tasks/${id}/msgs/m${i}`, m); });
+    D.set("tasks/" + id, { title, desc, kind, placeId, placeName, emp, empName: nm(emp), sups: D.get("members/" + emp).sups, by, byName: nm(by), due, dueTime: true, status, urgent, open, afterId, createdAt: at, updatedAt: at, statusAt: at, closedAt: open ? null : now - H, closedMonth: open ? null : ym(now - H) });
+  };
+  task("t1", "تصليح تسريب الدور الثاني", "فيه تسريب عند الدرج", "maintenance", "p1", "e1", "sp", now + 2 * H, "review", true, [["e1", "photo", "before", now - 4 * H, pic("#dfe8e4", "#8fa39b", 1)], ["e1", "event", "started", now - 4 * H], ["e1", "photo", "after", now - H, pic("#eef4f1", "#8fa39b", 0)], ["e1", "text", "خلصت، غيرت الوصلة", now - H], ["e1", "event", "review", now - H]]);
+  task("t2", "تغيير لمبات المدخل", "", "maintenance", "p1", "e2", "admin", now - 3 * H, "new", false, []);
+  task("t3", "تصوير تقدم الموقع", "صور الواجهة والسطح", "project", "p3", "e1", "admin", now + 5 * H, "new", false, []);
+  task("t4", "تسليم أوراق للمكتب", "", "errand", "errand", "e3", "mg", now - 2 * H, "approved", false, [["e3", "photo", "after", now - 2 * H, pic("#fdf0dc", "#c98a3d", 0)], ["e3", "event", "review", now - 2 * H], ["mg", "event", "approved", now - H]]);
+  task("t5", "فحص خزان السطح", "", "maintenance", "p2", "e2", "sp", now + 20 * H, "doing", false, [["e2", "event", "started", now - 2 * H]]);
+  return {
+    demo: true, get: async p => get(p), list: async (c, w) => list(c, w), newId: () => "n" + ++n + now.toString(36),
+    watch: (c, w, cb) => on(() => cb(list(c, w))), watchDoc: (p, cb) => on(() => cb(get(p))),
+    async commit(ops) { for (const [t, p, d] of ops) t === "del" ? D.delete(p) : D.set(p, t === "set" ? d : { ...D.get(p), ...d }); fire(); },
+    async login(code) { const c = get("codes/" + code), m = c && get("members/" + c.pid); if (!c) throw new Error("bad-code"); if (!m.active) throw new Error("off"); return m; },
+    async as(id) { return get("members/" + id); }, async start() { return null; }, async logout() { stopAll(); S.me = null; stack.length = 1; stack[0] = {}; render(); }
+  };
+}
+
+/* ---------- الحالة ---------- */
+const S = { me: null, members: [], places: [], open: [], closed: {}, f: {}, months: new Set(), seg: "now", ready: false };
+const stack = [{}]; let be, subs = [], chat = null, busy = false;
+const cur = () => stack[stack.length - 1];
+const staff = () => S.me.role !== "employee", boss = () => S.me.role === "admin" || S.me.role === "manager";
+const scope = () => S.me.role === "employee" ? [["emp", "==", S.me.id]] : S.me.role === "supervisor" ? [["sups", "array-contains", S.me.id]] : [];
+const all = () => [...S.open, ...Object.values(S.closed).flat()];
+const taskOf = id => all().find(t => t.id === id);
+function go(v) { closeChat(); stack.push(v); try { history.pushState({ n: stack.length }, ""); } catch {} render(); }
+function tab(v) { closeChat(); stack.splice(0, stack.length, v); render(); }
+const back = () => { if (stack.length > 1) history.back(); };
+addEventListener("popstate", () => { if ($("#full").classList.contains("on")) { $("#full").classList.remove("on"); } if ($("#ov").classList.contains("on")) closeSheet(); if (stack.length > 1) { closeChat(); stack.pop(); render(); } });
+function stopAll() { subs.forEach(u => u()); subs = []; closeChat(); S.members = []; S.places = []; S.open = []; S.closed = {}; S.months = new Set(); S.f = {}; S.seg = "now"; S.showF = false; S.ready = false; closeSheet(); }
+const fail = e => { console.error(e); if (S.me) toast("تعذر تحميل البيانات. تأكد من النت وافتح الموقع مرة ثانية"); };
+function month(m) { if (S.months.has(m)) return; S.months.add(m); subs.push(be.watch("tasks", [["closedMonth", "==", m], ...scope()], r => { S.closed[m] = r; refresh(); }, fail)); }
+function enter(me) {
+  stopAll(); S.me = me; stack.splice(0, stack.length, {});
+  subs.push(be.watchDoc("members/" + me.id, m => { if (!S.me || !m) return; if (!m.active || m.role !== S.me.role) { toast("تغيرت صلاحية حسابك، سجل دخولك من جديد"); setTimeout(() => be.logout(), 1500); } else S.me = m; }, () => be.logout()));
+  subs.push(be.watch("tasks", [["open", "==", true], ...scope()], r => { S.open = r; S.ready = true; refresh(); deep(); }, fail)); month(ym(Date.now()));
+  if (staff()) { subs.push(be.watch("places", [], r => { S.places = r.sort((a, b) => a.name.localeCompare(b.name, "ar", { numeric: true })); refresh(); }, fail)); subs.push(be.watch("members", boss() ? [] : [["sups", "array-contains", me.id]], r => { S.members = r.sort((a, b) => a.name.localeCompare(b.name, "ar")); refresh(); }, fail)); }
+  render();
+}
+let deepId = new URLSearchParams(location.search).get("t");
+function deep() { if (!deepId) return; const id = deepId; if (taskOf(id)) { deepId = null; go({ task: id }); } }
+const refresh = () => { if (!S.me) return; cur().task ? paintTask() : render(); };
+
+/* ---------- الشاشات ---------- */
+const demoBar = () => be.demo ? `<div class="demo"><span>نسخة تجربة، بيانات وهمية</span><button type="button" data-a="swap">تغيير الدور</button></div>` : "";
+const top = (t, s, r = "") => `${demoBar()}<header class="top r">${stack.length > 1 ? `<button type="button" class="ib" data-a="back" aria-label="رجوع">${ic("back")}</button>` : ""}<div class="g1"><h1>${esc(t)}</h1>${s ? `<div class="sm">${esc(s)}</div>` : ""}</div>${r}</header>`;
+const addB = () => `<button type="button" class="b w" data-a="add">${ic("plus")} مهمة</button>`;
+const accB = () => `<button type="button" class="ib" data-a="acc" aria-label="حسابي">${ic("user")}</button>`;
+const stTag = t => isLate(t) ? `<span class="st late">متأخرة</span>` : `<span class="st ${t.status}">${ST[t.status]}</span>`;
+const card = t => `<button type="button" class="task" data-a="task" data-id="${esc(t.id)}">${ic(t.kind)}<span class="g1"><b>${esc(t.title)}</b><span class="sm">${t.urgent && t.open ? '<b class="red" style="display:inline">عاجل</b>، ' : ""}${esc(t.placeName)}${staff() ? "، " + esc(t.empName) : ""}<br>${t.open ? esc(dueTxt(t)) : "انتهت " + esc(dayName(t.closedAt))}</span></span>${stTag(t)}</button>`;
+const order = (a, b) => (b.open - a.open) || (a.open ? (waits(b) - waits(a)) * (staff() ? 1 : -1) || (b.urgent - a.urgent) || a.due - b.due : b.closedAt - a.closedAt);
+const nav = v => !staff() ? "" : `<nav>${[["home", "home", "الأماكن"], ["list", "list", "المهام"], ["people", "people", "الموظفين"]].map(([k, i, n]) => `<button type="button" data-a="tab" data-v="${k}" ${v === k ? 'aria-current="page"' : ""}>${ic(i)}${n}</button>`).join("")}</nav>`;
+
+function render() {
+  const app = $("#app"), v = cur(), keep = $("main")?.scrollTop || 0, same = app.dataset.v === JSON.stringify(v);
+  app.dataset.v = JSON.stringify(v);
+  if (!S.me) return login();
+  if (v.task) return openTask(v.task);
+  app.innerHTML = !staff() ? mine() : v.tab === "list" || v.place ? listV(v) : v.tab === "people" ? people() : home();
+  if (same && $("main")) $("main").scrollTop = keep;
+}
+function login(admin) {
+  $("#app").innerHTML = `<div class="login">${be.demo ? `<div class="bx" style="margin-bottom:28px"><h1>مهام الموظفين</h1><p>نسخة تجربة. ادخل بأي دور وجرب، والبيانات تروح إذا حدثت الصفحة.</p>${[["admin", "المدير الأساسي"], ["sp", "مشرف"], ["e1", "موظف (سالم)"]].map(([i, n]) => `<button type="button" class="b w" data-a="as" data-id="${i}">${n}</button>`).join("")}</div>` : ""}
+  <form id="lf">${be.demo ? "" : "<h1>مهام الموظفين</h1>"}${admin ? `<label>الإيميل<input id="em" type="email" autocomplete="username" dir="ltr" required></label><label>كلمة المرور<input id="pw" type="password" autocomplete="current-password" dir="ltr" required></label>` : `<label>الرقم السري<input id="code" class="code" inputmode="numeric" autocomplete="off" maxlength="12" required></label>`}
+  <div class="err" role="alert"></div><button class="b l">دخول</button>${be.demo ? "" : `<button type="button" class="lk" data-a="${admin ? "emp" : "adm"}">${admin ? "دخول بالرقم السري" : "دخول المدير الأساسي"}</button>`}</form></div>`;
+  $("#lf").onsubmit = async e => {
+    e.preventDefault(); const er = $(".login .err"), b = $("#lf .b"); er.textContent = ""; b.disabled = true;
+    try { enter(admin ? await be.adminLogin($("#em").value.trim(), $("#pw").value) : await be.login(digits($("#code").value) || "0")); }
+    catch (x) { console.error(x); b.disabled = false; er.textContent = x.message === "bad-code" ? "الرقم السري غير صحيح" : x.message === "off" ? "الحساب موقوف، كلم المدير" : /credential|password|user-not/.test(x.code) ? "الإيميل أو كلمة المرور غير صحيحة" : /too-many/.test(x.code) ? "محاولات كثيرة، انتظر شوي" : "ما قدرنا ندخلك، تأكد من النت وجرب مرة ثانية"; }
+  };
+}
+function home() {
+  const o = S.open, late = o.filter(isLate).length, w = o.filter(waits).length, d = day0(), done = all().filter(t => t.status === "approved" && t.closedAt >= d).length;
+  const groups = [...S.places.filter(p => p.active || o.some(t => t.placeId === p.id)), ...(o.some(t => t.placeId === "errand") || S.me.role !== "supervisor" ? [{ id: "errand", name: "المشاوير", type: "errand" }] : [])].map(p => { const ts = o.filter(t => t.placeId === p.id); return { ...p, n: ts.length, l: ts.filter(isLate).length, w: ts.filter(waits).length }; }).sort((a, b) => (b.l + b.w) - (a.l + a.w) || b.n - a.n);
+  return top("الأماكن", S.me.name, addB() + accB()) + `<main><div class="sum"><button type="button" data-a="quick" data-v="late" class="${late ? "on1" : ""}"><b>${late}</b>متأخرة</button><button type="button" data-a="quick" data-v="wait" class="${w ? "on2" : ""}"><b>${w}</b>تنتظر الاعتماد</button><button type="button" data-a="quick" data-v="done"><b>${done}</b>خلصت اليوم</button></div>
+  <div class="places">${groups.map(p => `<button type="button" class="pl" data-a="place" data-id="${esc(p.id)}">${ic(p.type)}<b>${esc(p.name)}</b><span class="sm">${tasksTxt(p.n)}</span>${p.l ? `<span class="red">${cnt(p.l, "وحدة متأخرة", "ثنتين متأخرة", "متأخرة", "متأخرة")}</span>` : ""}${p.w ? `<span class="org">${cnt(p.w, "وحدة تنتظر الاعتماد", "ثنتين تنتظر الاعتماد", "تنتظر الاعتماد", "تنتظر الاعتماد")}</span>` : ""}</button>`).join("")}</div>
+  ${boss() ? `<button type="button" class="b l" data-a="newplace">${ic("plus")} مكان جديد</button>` : ""}</main>` + nav("home");
+}
+function filtered() {
+  const f = S.f, d = day0(); let r = all();
+  if (f.place) r = r.filter(t => t.placeId === f.place); if (f.emp) r = r.filter(t => t.emp === f.emp); if (f.kind) r = r.filter(t => t.kind === f.kind);
+  if (f.from || f.to) { const a = f.from ? new Date(f.from + "T00:00").getTime() : 0, b = f.to ? new Date(f.to + "T23:59:59").getTime() : Infinity; r = r.filter(t => { const x = t.open ? t.due : t.closedAt; return x >= a && x <= b; }); }
+  const s = f.st || "open";
+  r = r.filter(t => s === "open" ? t.open : s === "all" ? true : s === "late" ? isLate(t) : s === "wait" ? waits(t) : s === "done" ? t.status === "approved" && t.closedAt >= d : t.status === s);
+  return r.sort(order);
+}
+function listV(v) {
+  const f = S.f, r = filtered(), pl = v.place && (v.place === "errand" ? { name: "المشاوير", id: "errand" } : S.places.find(p => p.id === v.place) || { name: "" }), op = (o, x) => o.map(([k, n]) => `<option value="${esc(k)}" ${x === k ? "selected" : ""}>${esc(n)}</option>`).join("");
+  const n = ["emp", "kind", "from", "to"].filter(k => f[k]).length + (!v.place && f.place ? 1 : 0), pb = pl && boss() && pl.id !== "errand" ? `<button type="button" class="ib" data-a="editplace" data-id="${esc(pl.id)}" aria-label="تعديل المكان">${ic("edit")}</button>` : "";
+  return top(pl ? pl.name : "المهام", tasksTxt(r.length), addB() + pb) + `<main><div class="seg">${[["open", "المفتوحة"], ["late", "المتأخرة"], ["wait", "تنتظر"], ["done", "اليوم"], ["all", "الكل"]].map(([k, x]) => `<button type="button" data-a="st" data-v="${k}" aria-pressed="${(f.st || "open") === k}">${x}</button>`).join("")}</div>
+  <button type="button" class="b l" data-a="flt" aria-expanded="${!!S.showF}">${S.showF ? "إخفاء الفلاتر" : "فلاتر" + (n ? ` (${n})` : "")}</button>
+  ${S.showF ? `<div class="fl"><label>الموظف<select id="f-emp">${op([["", "الكل"], ...S.members.filter(m => m.role === "employee").map(m => [m.id, m.name])], f.emp || "")}</select></label>${v.place ? "" : `<label>المكان<select id="f-place">${op([["", "الكل"], ...S.places.map(p => [p.id, p.name]), ["errand", "المشاوير"]], f.place || "")}</select></label>`}<label>النوع<select id="f-kind">${op([["", "الكل"], ...Object.entries(KIND)], f.kind || "")}</select></label><label>الحالة<select id="f-st">${op([["open", "المفتوحة"], ["late", "المتأخرة"], ["wait", "تنتظر الاعتماد أو متعذرة"], ["done", "خلصت اليوم"], ["all", "الكل"], ...Object.entries(ST)], f.st || "open")}</select></label><label>من تاريخ<input type="date" id="f-from" value="${esc(f.from || "")}"></label><label>إلى تاريخ<input type="date" id="f-to" value="${esc(f.to || "")}"></label><button type="button" class="b l" data-a="clr">مسح الفلاتر</button></div>` : ""}
+  ${r.map(card).join("") || `<div class="empty">${S.ready ? "ما فيه مهام بهذا الاختيار" : "جاري التحميل…"}</div>`}
+  ${["all", "approved", "cancelled"].includes(f.st) && !f.from ? `<p class="sm" style="text-align:center">المنتهية هنا من هذا الشهر. للأقدم، اختر "من تاريخ" من الفلاتر.</p>` : ""}</main>` + nav("list");
+}
+function mine() {
+  const o = S.open, c = all().filter(t => !t.open), g = { now: o.filter(t => !waits(t)), wait: o.filter(waits), end: c }, r = g[S.seg].sort(order);
+  return top("مهامي", S.me.name, accB()) + `<main><div class="seg">${[["now", "الحالية"], ["wait", "تنتظر الاعتماد"], ["end", "خلصت"]].map(([k, n]) => `<button type="button" data-a="seg" data-v="${k}" aria-pressed="${S.seg === k}">${n}${k !== "end" && g[k].length ? ` (${g[k].length})` : ""}</button>`).join("")}</div>${r.map(card).join("") || `<div class="empty">${!S.ready ? "جاري التحميل…" : S.seg === "now" ? "ما عليك مهام الحين" : "ما فيه شيء هنا"}</div>`}</main>`;
+}
+function people() {
+  const ad = S.me.role === "admin", ms = S.members.filter(m => m.role !== "admin"), rank = { manager: 0, supervisor: 1, employee: 2 };
+  return top("الموظفين", cnt(ms.length, "حساب واحد", "حسابين", "حسابات", "حساب"), ad ? `<button type="button" class="b w" data-a="newmem">${ic("plus")} حساب</button>` : "") + `<main>${ms.sort((a, b) => b.active - a.active || rank[a.role] - rank[b.role]).map(m => { const ts = S.open.filter(t => t.emp === m.id), l = ts.filter(isLate).length; return `<button type="button" class="task" data-a="${ad ? "mem" : "memt"}" data-id="${esc(m.id)}">${ic("user")}<span class="g1"><b>${esc(m.name)}</b><span class="sm">${ROLE[m.role]}${m.role === "employee" ? "، " + tasksTxt(ts.length) : ""}${l ? `، <span class="red">${l} متأخرة</span>` : ""}</span></span>${m.active ? "" : '<span class="st cancelled">موقوف</span>'}</button>`; }).join("") || `<div class="empty">ما فيه حسابات للحين</div>`}</main>` + nav("people");
+}
+
+/* ---------- المهمة كمحادثة ---------- */
+const photos = new Map();
+function closeChat() { if (chat) { chat.un(); chat = null; } }
+function openTask(id) {
+  if (chat?.id === id && $("#msgs")) return paintTask();
+  closeChat(); chat = { id, msgs: [], un: () => {} };
+  $("#app").innerHTML = `<div id="th"></div><main class="chat" id="msgs"></main><div class="act" id="act"><div id="btns" style="display:contents"></div><form class="cmp" id="cmp"><textarea id="txt" rows="1" placeholder="اكتب ملاحظة" aria-label="ملاحظة" maxlength="1000"></textarea><button type="button" data-a="extra" aria-label="إرفاق صورة">${ic("img")}</button><button aria-label="إرسال">${ic("send")}</button></form></div>`;
+  $("#cmp").onsubmit = e => { e.preventDefault(); const x = $("#txt").value.trim(); if (x) act("msg", { text: x }).then(k => { if (k && $("#txt")) $("#txt").value = ""; }); };
+  chat.un = be.watch(`tasks/${id}/msgs`, [], r => { if (chat?.id !== id) return; chat.msgs = r.sort((a, b) => a.at - b.at); paintTask(true); }, fail);
+  paintTask();
+}
+const EV = { created: "كلف بالمهمة", started: "بدأ العمل", review: "أرسلها للاعتماد", approved: "اعتمد المهمة", rejected: "رفضها", blocked: "ما قدر ينفذها", returned: "رجعها للموظف", cancelled: "ألغى المهمة", edited: "عدل المهمة" };
+function paintTask(scroll) {
+  const t = taskOf(chat?.id); if (!chat || !$("#th")) return;
+  if (!t) { $("#th").innerHTML = top("المهمة", ""); $("#msgs").innerHTML = `<div class="empty">${S.ready ? "هذه المهمة ما عادت موجودة عندك" : "جاري التحميل…"}</div>`; $("#act").style.display = "none"; return; }
+  $("#act").style.display = t.open ? "" : "none";
+  $("#th").innerHTML = top(t.title, `${t.placeName}، ${t.empName}`, staff() && t.open ? `<button type="button" class="ib" data-a="edit" aria-label="تعديل المهمة">${ic("edit")}</button>` : "");
+  const box = $("#msgs"), low = scroll || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  box.innerHTML = `<div class="info"><div class="r"><span class="g1 sm">${KIND[t.kind]}${t.urgent ? '، <b class="red">عاجل</b>' : ""}</span>${stTag(t)}</div>${t.desc ? `<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.desc)}</div>` : ""}<div class="sm ${isLate(t) ? "red" : ""}">الموعد: ${esc(dueTxt(t))}</div>${S.me.role === "admin" ? `<button type="button" class="b d" data-a="del">حذف المهمة نهائيا</button>` : ""}</div>` + chat.msgs.map(m => {
+    const w = `<time>${esc(dayName(m.at))}، ${fT.format(m.at)}${m._p ? "، بانتظار النت" : ""}</time>`;
+    if (m.kind === "event") return `<div class="ev ${esc(m.ev)}"><b>${esc(m.byName)}</b> ${EV[m.ev] || ""}${m.text ? ": " + esc(m.text) : ""}${w}</div>`;
+    return `<div class="m ${m.by === S.me.id ? "me" : ""}"><span class="who">${esc(m.byName)}</span>${m.kind === "photo" ? `<button type="button" class="ph" data-a="ph" data-id="${esc(m.photoId)}">${photos.get(m.photoId) ? `<img alt="صورة ${m.phase === "before" ? "قبل" : m.phase === "after" ? "بعد" : "مرفقة"}" src="${esc(photos.get(m.photoId))}">` : photos.has(m.photoId) ? "انحذفت الصورة لتوفير المساحة" : "جاري تحميل الصورة…"}${m.phase === "extra" ? "" : `<span>${m.phase === "before" ? "قبل" : "بعد"}</span>`}</button>` : esc(m.text)}${w}</div>`;
+  }).join("");
+  if (low) box.scrollTop = box.scrollHeight;
+  $("#btns").innerHTML = buttons(t); loadPhotos(t.id);
+}
+async function loadPhotos(id) {
+  for (const m of chat.msgs) if (m.kind === "photo" && !photos.has(m.photoId) && !(m._l)) { m._l = 1; be.get(`tasks/${id}/photos/${m.photoId}`).then(p => { photos.set(m.photoId, p?.data?.startsWith("data:image/") ? p.data : ""); if (chat?.id === id) paintTask(); }, console.error); }
+}
+function buttons(t) {
+  const b = (a, x, c = "", i = "") => `<button type="button" class="b ${c}" data-a="${a}">${i ? ic(i) : ""}${x}</button>`, two = (...x) => `<div class="two">${x.join("")}</div>`;
+  if (S.me.id === t.emp) {
+    if (t.status === "new" && t.kind !== "errand") return b("before", "ابدأ وصور قبل", "f", "cam") + two(b("start", "ابدأ بدون صورة", "l"), b("blocked", "ما قدرت أنفذها", "d")) + b("review", "أرسلها للاعتماد", "l f", "check");
+    if (["new", "doing", "rejected"].includes(t.status)) return t.afterId ? b("review", "أرسلها للاعتماد", "f", "check") + two(b("after", "صورة ثانية", "l", "cam"), b("blocked", "ما قدرت أنفذها", "d")) : b("after", t.kind === "errand" ? "صور التسليم أو الاستلام" : "صور بعد", "f", "cam") + two(b("review", "أرسلها للاعتماد", "l", "check"), b("blocked", "ما قدرت أنفذها", "d"));
+    return `<div class="sm" style="text-align:center">${t.status === "review" ? "أرسلتها، بانتظار الاعتماد" : "بلغت إنها متعذرة، بانتظار الرد"}</div>`;
+  }
+  if (!staff()) return "";
+  if (t.status === "review") return two(b("approved", "اعتماد", "", "check"), b("rejected", "رفض", "d"));
+  if (t.status === "blocked") return two(b("returned", "رجعها للموظف", ""), b("cancelled", "إلغاء المهمة", "d"));
+  return "";
+}
+async function send(ops, okMsg) {
+  if (busy) return false; busy = true; $("#wait").classList.add("on");
+  try {
+    const r = await Promise.race([be.commit(ops).then(() => "ok"), new Promise(z => setTimeout(() => z("slow"), navigator.onLine ? 15000 : 800))]);
+    toast(r === "ok" ? okMsg : "النت ضعيف. انحفظت في جوالك وبتنرسل أول ما يرجع النت، لا تقفل الموقع", r === "ok" ? 2500 : 6000); return true;
+  } catch (e) { console.error(e); toast(e.code === "permission-denied" ? "ما انحفظت: يمكن تغيرت حالة المهمة أو صلاحيتك" : "ما انحفظت، جرب مرة ثانية", 5000); return false; }
+  finally { busy = false; $("#wait").classList.remove("on"); }
+}
+// كل حركة على المهمة: رسالة في المحادثة + تحديث الحالة + طلب إشعار
+async function act(a, { text = "", photo = null, phase = "" } = {}) {
+  const t = taskOf(chat?.id); if (!t || !t.open) return false;
+  const at = Date.now(), T = "tasks/" + t.id, ops = [], up = { updatedAt: at }; let i = 0;
+  const msg = m => ops.push(["set", `${T}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at: at + i++, ...m }]);
+  const st = s => { up.status = s; up.statusAt = at; };
+  if (photo) { const p = be.newId(); photos.set(p, photo); ops.push(["set", `${T}/photos/${p}`, { data: photo, by: S.me.id, at, phase }]); msg({ kind: "photo", phase, photoId: p }); if (phase === "after") up.afterId = p; }
+  const starts = S.me.id === t.emp && ["new", "rejected"].includes(t.status) && (a === "start" || ["before", "after"].includes(phase));
+  if (starts) { st("doing"); if (t.status === "new") msg({ kind: "event", ev: "started" }); }
+  if (a === "msg") msg({ kind: "text", text });
+  if (["review", "blocked", "approved", "rejected", "returned", "cancelled"].includes(a)) {
+    st(a === "returned" ? "new" : a); msg({ kind: "event", ev: a, ...(text ? { text } : {}) });
+    if (a === "rejected" || a === "returned") up.afterId = null;
+    if (a === "approved" || a === "cancelled") Object.assign(up, { open: false, closedAt: at, closedMonth: ym(at), purgeAt: at + KEEP_DAYS * 864e5 });
+  }
+  ops.push(["update", T, up]);
+  if (!["photo", "start"].includes(a)) ops.push(["set", "outbox/" + be.newId(), { task: t.id, ev: a, by: S.me.id, at }]);
+  return send(ops, { msg: "وصلت", photo: "انرفعت الصورة", start: "بدأت المهمة", review: "انرسلت للاعتماد", blocked: "وصل البلاغ", approved: "انعتمدت المهمة", rejected: "انرفضت ورجعت للموظف", returned: "رجعت للموظف", cancelled: "انلغت المهمة" }[a]);
+}
+// ضغط الصورة: 1280 بكسل كحد أقصى وأقل من 180 كيلو تقريبا
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.src = url; await im.decode(); const c = document.createElement("canvas"); let max = 1280, out;
+    for (let q of [.72, .6, .5, .42, .34]) { const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); out = c.toDataURL("image/jpeg", q); if (out.length < 240000) break; max *= .88; }
+    return out;
+  } finally { URL.revokeObjectURL(url); }
+}
+function pick(phase, input = "#cam") { const i = $(input), id = chat.id; i.value = ""; i.onchange = async () => { const f = i.files[0]; if (!f) return; try { const d = await shrink(f); if (chat?.id !== id) return toast("انغلقت المهمة قبل رفع الصورة، افتحها وصور مرة ثانية"); await act("photo", { photo: d, phase }); } catch (e) { console.error(e); toast("ما قدرنا نقرأ الصورة، جرب صورة ثانية"); } }; i.click(); }
+
+/* ---------- النوافذ ---------- */
+function sheet(html, submit) { const s = $("#sheet"); s.innerHTML = `<form novalidate style="display:contents">${html}</form>`; $("#ov").classList.add("on"); s.scrollTop = 0; $("form", s).onsubmit = async e => { e.preventDefault(); const er = $(".err", s); if (er) er.textContent = ""; const x = await submit(m => { if (er) { er.textContent = m; er.scrollIntoView({ block: "nearest" }); } return false; }); if (x) closeSheet(); }; return s; }
+function closeSheet() { $("#ov").classList.remove("on"); $("#sheet").innerHTML = ""; }
+const foot = (ok, c = "") => `<div class="err" role="alert"></div><div class="r"><button class="b g1 ${c}">${ok}</button><button type="button" class="b l" data-a="close">رجوع</button></div>`;
+function ask(title, body, ok, need, fn, c) { const s = sheet(`<h2>${title}</h2>${body ? `<p>${body}</p>` : ""}${need !== null ? `<label>${need ? "السبب" : "ملاحظة (اختياري)"}<textarea id="why" maxlength="500"></textarea></label>` : ""}${foot(ok, c)}`, bad => { const x = $("#why")?.value.trim() || ""; return need && !x ? bad("اكتب السبب عشان يعرف وش المطلوب") : fn(x); }); $("#why", s)?.focus(); }
+function picker(id, label, items, val) { return `<div><label for="${id}">${label}</label><input id="${id}" autocomplete="off" placeholder="اكتب للبحث" value="${esc(items.find(x => x[0] === val)?.[1] || "")}" data-val="${esc(val || "")}"><div class="opts" id="${id}-o" hidden></div></div>`; }
+function bindPick(id, items, onPick) { const i = $("#" + id), o = $(`#${id}-o`), draw = () => { const q = i.dataset.val ? "" : i.value.trim(); const r = items.filter(x => x[1].includes(q)); o.hidden = !!i.dataset.val; o.innerHTML = r.map(x => `<button type="button" data-k="${esc(x[0])}">${esc(x[1])}</button>`).join("") || `<div class="sm" style="padding:10px 12px">ما فيه نتيجة</div>`; }; i.oninput = () => { i.dataset.val = ""; draw(); }; i.onfocus = () => { if (i.dataset.val) i.select(); else draw(); }; o.onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; i.dataset.val = b.dataset.k; i.value = b.textContent; draw(); onPick?.(b.dataset.k); }; }
+function taskSheet(t) {
+  const emps = S.members.filter(m => m.role === "employee" && m.active).map(m => [m.id, m.name]), f = { kind: t?.kind || (cur().place === "errand" ? "errand" : S.places.find(p => p.id === cur().place)?.type === "project" ? "project" : "maintenance") };
+  if (!emps.length) return ask("ما فيه موظفين", S.me.role === "admin" ? "أضف حساب موظف أول من صفحة الموظفين، بعدها كلفه بالمهام." : "ما فيه موظفين مرتبطين فيك. كلم المدير الأساسي يربطهم.", "تمام", null, () => true);
+  const pls = S.places.filter(p => p.active || p.id === t?.placeId).map(p => [p.id, p.name]), d = t && new Date(t.due);
+  const s = sheet(`<h2>${t ? "تعديل المهمة" : "مهمة جديدة"}</h2><div class="seg" id="kd">${Object.entries(KIND).map(([k, n]) => `<button type="button" data-k="${k}">${n}</button>`).join("")}</div>
+  <label>المطلوب<input id="ti" maxlength="120" value="${esc(t?.title)}"></label><div id="pw1">${picker("pl", "المكان", pls, t?.placeId || cur().place || "")}</div><label id="pw2">وين المشوار (اختياري)<input id="wh" maxlength="80" value="${t?.kind === "errand" && t.placeName !== "مشوار" ? esc(t.placeName) : ""}"></label>
+  ${picker("em1", "الموظف", emps, t?.emp || "")}
+  <div><div class="lab">الموعد</div><div class="r" style="margin:4px 0"><button type="button" class="b l g1" data-d="0">اليوم</button><button type="button" class="b l g1" data-d="1">بكرة</button></div><div class="r"><input type="date" id="dd" aria-label="التاريخ" value="${d ? ymd(d) : ""}"><input type="time" id="dt" aria-label="الوقت (اختياري)" value="${t?.dueTime ? pad(d.getHours()) + ":" + pad(d.getMinutes()) : ""}"></div><div class="sm">الوقت اختياري</div></div>
+  <label class="ck"><input type="checkbox" id="ur" ${t?.urgent ? "checked" : ""}>مهمة عاجلة</label><label>التفاصيل (اختياري)<textarea id="ds" maxlength="1000">${esc(t?.desc)}</textarea></label>${foot(t ? "حفظ التعديل" : "تكليف")}${t ? `<button type="button" class="b d" id="cx">إلغاء المهمة</button>` : ""}`, async bad => {
+    const title = $("#ti").value.trim(), er = f.kind === "errand", pid = er ? "errand" : $("#pl").dataset.val, emp = $("#em1").dataset.val, dd = $("#dd").value, dt = $("#dt").value;
+    if (!title) return bad("اكتب المطلوب"); if (!pid) return bad("اختر المكان من القائمة"); if (!emp) return bad("اختر الموظف من القائمة"); if (!dd) return bad("حدد تاريخ الموعد");
+    const m = S.members.find(x => x.id === emp) || { name: t?.empName, sups: t?.sups || [] }, at = Date.now(), id = t?.id || be.newId(), due = new Date(dd + "T" + (dt || "23:59")).getTime();
+    if (!t && due < at) return bad("الموعد فات، اختر وقت جاي");
+    const v = { title, desc: $("#ds").value.trim(), kind: f.kind, placeId: pid, placeName: er ? $("#wh").value.trim() || "مشوار" : S.places.find(p => p.id === pid).name, emp, empName: m.name, sups: m.sups || [], due, dueTime: !!dt, urgent: $("#ur").checked, updatedAt: at };
+    if (t && t.emp !== emp) Object.assign(v, { status: "new", statusAt: at, afterId: null });
+    if (t && t.due !== due) Object.assign(v, { soonAt: null, lateAt: null });
+    const ops = [t ? ["update", "tasks/" + id, v] : ["set", "tasks/" + id, { ...v, by: S.me.id, byName: S.me.name, status: "new", statusAt: at, createdAt: at, open: true, afterId: null, closedAt: null, closedMonth: null }]];
+    ops.push(["set", `tasks/${id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: t ? "edited" : "created", ...(t && t.emp !== emp ? { text: "صارت على " + m.name } : {}) }], ["set", "outbox/" + be.newId(), { task: id, ev: t && t.emp === emp ? "edited" : "created", by: S.me.id, at }]);
+    return send(ops, t ? "انحفظ التعديل" : `تكلف ${m.name} بالمهمة`);
+  });
+  const kd = () => { $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.kind)); $("#pw1").hidden = f.kind === "errand"; $("#pw2").hidden = f.kind !== "errand"; };
+  $("#kd").onclick = e => { const k = e.target.dataset.k; if (k) { f.kind = k; kd(); } }; kd();
+  bindPick("pl", pls); bindPick("em1", emps);
+  $$("[data-d]", s).forEach(b => b.onclick = () => $("#dd").value = ymd(addDay(+b.dataset.d)));
+  if (t) $("#cx").onclick = () => ask("إلغاء المهمة", "تنتقل للملغية ويوصل الموظف إشعار.", "إلغاء المهمة", true, x => act("cancelled", { text: x }), "d");
+}
+function placeSheet(p) {
+  const f = { type: p?.type || "building" };
+  sheet(`<h2>${p ? "تعديل المكان" : "مكان جديد"}</h2><div class="seg" id="kd"><button type="button" data-k="building">عمارة</button><button type="button" data-k="project">مشروع</button></div><label>الاسم<input id="pn" maxlength="60" value="${esc(p?.name)}"></label>${p ? `<label class="ck"><input type="checkbox" id="pa" ${p.active ? "checked" : ""}>يظهر عند إضافة المهام</label>` : ""}${foot("حفظ")}`, bad => { const name = $("#pn").value.trim(); if (!name) return bad("اكتب اسم المكان"); if (S.places.some(x => x.name === name && x.id !== p?.id)) return bad("فيه مكان بنفس الاسم"); return send([["set", "places/" + (p?.id || be.newId()), { name, type: f.type, active: p ? $("#pa").checked : true }]], "انحفظ المكان"); });
+  const kd = () => $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.type)); $("#kd").onclick = e => { if (e.target.dataset.k) { f.type = e.target.dataset.k; kd(); } }; kd();
+}
+async function memSheet(m) {
+  let old = ""; if (m) { try { old = (await be.list("codes", [["pid", "==", m.id]]))[0]?.id || ""; } catch (e) { return fail(e); } }
+  const f = { role: m?.role || "employee" }, sp = S.members.filter(x => x.role === "supervisor" && x.active && x.id !== m?.id);
+  sheet(`<h2>${m ? "تعديل الحساب" : "حساب جديد"}</h2><label>الاسم<input id="mn" maxlength="60" value="${esc(m?.name)}"></label><div><div class="lab">الدور</div><div class="seg" id="kd">${["employee", "supervisor", "manager"].map(k => `<button type="button" data-k="${k}">${ROLE[k]}</button>`).join("")}</div></div>
+  <div id="sw"><div class="lab">المشرفين عليه</div>${sp.length ? `<div class="box">${sp.map(x => `<label class="ck"><input type="checkbox" value="${esc(x.id)}" ${m?.sups?.includes(x.id) ? "checked" : ""}>${esc(x.name)}</label>`).join("")}</div>` : `<div class="sm">ما فيه مشرفين للحين</div>`}</div>
+  <div><label for="mc">الرقم السري (8 أرقام أو أكثر)</label><div class="r"><input id="mc" inputmode="numeric" maxlength="12" dir="ltr" value="${esc(old || newCode())}"><button type="button" class="b l" id="gen">رقم جديد</button></div></div><label>الجوال (اختياري)<input id="mp" inputmode="tel" dir="ltr" maxlength="20" value="${esc(m?.phone)}"></label>${m ? `<label class="ck"><input type="checkbox" id="ma" ${m.active ? "checked" : ""}>الحساب شغال</label>` : ""}${foot("حفظ")}${m?.role === "employee" ? `<button type="button" class="b l" data-a="memt" data-id="${esc(m.id)}">عرض مهامه</button>` : ""}`, async bad => {
+    const name = $("#mn").value.trim(), code = digits($("#mc").value), id = m?.id || be.newId(); if (!name) return bad("اكتب الاسم"); if (code.length < 8) return bad("الرقم السري لازم 8 أرقام أو أكثر");
+    if (code !== old && await be.get("codes/" + code)) return bad("الرقم السري مستخدم، اضغط رقم جديد");
+    if (m?.role === "employee" && f.role !== "employee" && S.open.some(t => t.emp === m.id)) return bad("عنده مهام مفتوحة، انقلها لغيره قبل تغيير دوره");
+    const sups = f.role === "employee" ? $$("#sw input:checked").map(x => x.value) : [], cv = (m?.cv || 0) + (code !== old ? 1 : 0), ops = [["set", "members/" + id, { name, role: f.role, sups, phone: $("#mp").value.trim(), active: m ? $("#ma").checked : true, cv }]];
+    if (code !== old) { if (old) ops.push(["del", "codes/" + old]); ops.push(["set", "codes/" + code, { pid: id, cv }]); }
+    if (m) S.open.filter(t => t.emp === id).forEach(t => ops.push(["update", "tasks/" + t.id, { sups, empName: name }]));
+    if (m?.role === "supervisor" && f.role !== "supervisor") S.members.filter(x => x.sups?.includes(id)).forEach(x => ops.push(["update", "members/" + x.id, { sups: x.sups.filter(y => y !== id) }]));
+    return send(ops, "انحفظ الحساب");
+  });
+  const kd = () => { $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.role)); $("#sw").hidden = f.role !== "employee"; }; $("#kd").onclick = e => { if (e.target.dataset.k) { f.role = e.target.dataset.k; kd(); } }; kd(); $("#gen").onclick = () => $("#mc").value = newCode();
+}
+
+/* ---------- إشعارات الجوال ---------- */
+const b64 = s => Uint8Array.from(atob((s + "=".repeat((4 - s.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const subId = async e => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(e)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
+async function pushOn() {
+  if (be.demo) return toast("الإشعارات تشتغل بعد تركيب الموقع الأساسي");
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return toast("في الآيفون: افتح الموقع في سفاري، اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية، وافتحه من هناك", 8000);
+  try {
+    if (await Notification.requestPermission() !== "granted") return toast("الإشعارات مقفلة، اسمح بها من إعدادات الجوال", 5000);
+    const k = (await (await fetch("vapid-public.txt", { cache: "no-store" })).text()).trim(); if (!/^[\w-]{80,}$/.test(k)) throw new Error("no key");
+    const reg = await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
+    const s = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k) }), j = s.toJSON();
+    await be.commit([["set", "push_subs/" + await subId(j.endpoint), { pid: S.me.id, endpoint: j.endpoint, keys: j.keys, at: Date.now() }]]); toast("اشتغلت الإشعارات");
+  } catch (e) { console.error(e); toast("ما اشتغلت الإشعارات، جرب بعد شوي"); }
+}
+async function pushOff() { try { const r = await navigator.serviceWorker?.getRegistration(), s = await r?.pushManager.getSubscription(); if (s) { await be.commit([["del", "push_subs/" + await subId(s.endpoint)]]); await s.unsubscribe(); } } catch (e) { console.error(e); } }
+
+/* ---------- الأزرار ---------- */
+const doA = {
+  back, tab: d => { S.f = {}; S.showF = false; tab(d.v === "home" ? {} : { tab: d.v }); }, add: () => taskSheet(), edit: () => taskSheet(taskOf(chat.id)), close: closeSheet,
+  task: d => go({ task: d.id }), place: d => { S.f = { place: d.id }; S.showF = false; go({ place: d.id }); }, quick: d => { S.f = { st: d.v }; tab({ tab: "list" }); }, memt: d => { closeSheet(); S.f = { emp: d.id }; tab({ tab: "list" }); },
+  st: d => { S.f.st = d.v; render(); }, flt: () => { S.showF = !S.showF; render(); }, clr: () => { S.f = cur().place ? { place: cur().place } : {}; render(); }, seg: d => { S.seg = d.v; render(); },
+  newplace: () => placeSheet(), editplace: d => placeSheet(S.places.find(p => p.id === d.id)), newmem: () => memSheet(), mem: d => memSheet(S.members.find(m => m.id === d.id)),
+  adm: () => login(true), emp: () => login(), as: async d => enter(await be.as(d.id)), swap: () => be.logout(),
+  acc: () => { sheet(`<h2>${esc(S.me.name)}</h2><p class="sm">${ROLE[S.me.role]}</p>${S.me.role === "admin" ? `<label>اسمي<input id="an" maxlength="60" value="${esc(S.me.name)}"></label><button class="b">حفظ الاسم</button>` : ""}<button type="button" class="b l" data-a="push">تشغيل إشعارات الجوال</button><button type="button" class="b d" data-a="out">تسجيل خروج</button><button type="button" class="b l" data-a="close">رجوع</button>`, async () => { const name = $("#an")?.value.trim(); return name ? send([["update", "members/admin", { name }]], "انحفظ الاسم").then(k => { if (k) { S.me = { ...S.me, name }; render(); } return k; }) : false; }); },
+  push: pushOn, out: async () => { if (!be.demo) await pushOff(); be.logout(); },
+  before: () => pick("before"), after: () => pick("after"), extra: () => pick("extra", "#alb"), start: () => act("start"),
+  review: () => !taskOf(chat.id)?.afterId ? toast(taskOf(chat.id)?.kind === "errand" ? "صور التسليم أو الاستلام أول، بعدها أرسلها" : "صور بعد أول، بعدها أرسلها للاعتماد", 4000) : ask("إرسال للاعتماد", "", "أرسل", false, x => act("review", { text: x })), blocked: () => ask("ما قدرت تنفذها؟", "", "أرسل السبب", true, x => act("blocked", { text: x }), "d"),
+  approved: () => ask("اعتماد المهمة", `بعد الاعتماد تنقفل المهمة، وتنحذف صورها بعد 3 شهور.`, "اعتماد", false, x => act("approved", { text: x })), rejected: () => ask("رفض", "ترجع للموظف ولازم يصور من جديد.", "رفض", true, x => act("rejected", { text: x }), "d"),
+  returned: () => ask("ترجع للموظف", "", "رجعها", true, x => act("returned", { text: x })), cancelled: () => ask("إلغاء المهمة", "", "إلغاء المهمة", true, x => act("cancelled", { text: x }), "d"),
+  del: () => { const t = taskOf(chat.id); ask("حذف نهائي", `تنحذف "${esc(t.title)}" بمحادثتها وصورها وما ترجع.`, "حذف نهائي", null, async () => { let a, b; try { [a, b] = await Promise.all(["msgs", "photos"].map(c => be.list(`tasks/${t.id}/${c}`))); } catch (e) { fail(e); return false; } const ops = [...a.map(x => ["del", `tasks/${t.id}/msgs/${x.id}`]), ...b.map(x => ["del", `tasks/${t.id}/photos/${x.id}`])]; for (let i = 0; i < ops.length; i += 400) if (!await send(ops.slice(i, i + 400), "جاري الحذف")) return false; const k = await send([["del", "tasks/" + t.id]], "انحذفت المهمة"); if (k) setTimeout(back); return k; }, "d"); },
+  ph: d => { const s = photos.get(d.id); if (s) { $("#full img").src = s; $("#full").classList.add("on"); } }
+};
+document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) doA[b.dataset.a]?.(b.dataset); });
+document.addEventListener("change", e => { const m = /^f-(\w+)$/.exec(e.target.id); if (!m) return; S.f[m[1]] = e.target.value; const { from, to } = S.f; if (from) { const d = new Date(from + "T00:00"), end = to ? new Date(to + "T00:00") : new Date(); for (d.setDate(1); d <= end && S.months.size < 60; d.setMonth(d.getMonth() + 1)) month(ym(d)); } render(); });
+$("#full").onclick = () => $("#full").classList.remove("on");
+setInterval(() => { if (S.me) { month(ym(Date.now())); if (!cur().task && !S.showF) render(); } }, 60000);
+
+try { be = FIREBASE ? await fireBackend() : demoBackend(); let me = null; try { me = await be.start(); } catch (e) { console.error(e); if (e.message === "off") toast("الحساب موقوف أو تغير الرقم السري"); } me ? enter(me) : render(); }
+catch (e) { console.error(e); $("#app").innerHTML = `<div class="empty">ما قدرنا نفتح الموقع. تأكد من النت وحدث الصفحة.</div>`; }
+</script>
+</body>
+</html>

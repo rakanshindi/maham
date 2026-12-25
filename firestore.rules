@@ -1,0 +1,103 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // ADMIN_UID: رقم حساب المدير الأساسي في Firebase
+    function admin() { return request.auth != null && request.auth.uid == 'ADMIN_UID'; }
+    function ses() { return get(/databases/$(db)/documents/sessions/$(request.auth.uid)).data; }
+    function mem(id) { return get(/databases/$(db)/documents/members/$(id)).data; }
+    // جلسة صالحة: الحساب شغال ورقمه السري ما تغيّر من وقت الدخول
+    function me() { return mem(ses().pid); }
+    function live() { return request.auth != null && me().active == true && me().cv == ses().cv; }
+    function pid() { return admin() ? 'admin' : ses().pid; }
+    function boss() { return admin() || (live() && me().role == 'manager'); }
+    function sup() { return live() && me().role == 'supervisor'; }
+    function emp() { return live() && me().role == 'employee'; }
+    function staffOf(t) { return boss() || (sup() && ses().pid in t.sups); }
+    function sees(t) { return staffOf(t) || (emp() && t.emp == ses().pid); }
+
+    // الرقم السري نفسه هو المفتاح: يُقرأ برقمه فقط ولا يمكن سرد الأرقام
+    match /codes/{code} {
+      allow get: if request.auth != null;
+      allow list, write: if admin();
+    }
+    match /sessions/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.code is string
+        && request.resource.data.pid == get(/databases/$(db)/documents/codes/$(request.resource.data.code)).data.pid
+        && request.resource.data.cv == get(/databases/$(db)/documents/codes/$(request.resource.data.code)).data.cv;
+    }
+    match /members/{id} {
+      allow read: if boss() || (live() && ses().pid == id) || (sup() && ses().pid in resource.data.sups);
+      allow write: if admin();
+    }
+    match /places/{id} {
+      allow read: if boss() || sup();
+      allow create, update: if boss() && request.resource.data.name is string;
+      allow delete: if admin();
+    }
+
+    match /tasks/{id} {
+      allow read: if sees(resource.data);
+      allow delete: if admin();
+      allow create: if staffOf(request.resource.data)
+        && request.resource.data.by == pid() && request.resource.data.status == 'new' && request.resource.data.open == true
+        && request.resource.data.sups == mem(request.resource.data.emp).sups;
+      allow update: if (staffOf(resource.data) && staffChange()) || (emp() && resource.data.emp == ses().pid && empChange(id));
+
+      function staffChange() {
+        let o = resource.data; let n = request.resource.data;
+        return o.open == true && n.by == o.by && n.createdAt == o.createdAt
+          && (n.emp == o.emp && n.sups == o.sups || n.sups == mem(n.emp).sups && staffOf(n))
+          && (n.status == o.status
+            || (n.status == 'approved' && o.status == 'review' && n.open == false)
+            || (n.status == 'rejected' && o.status == 'review')
+            || (n.status == 'new')
+            || (n.status == 'cancelled' && n.open == false));
+      }
+      function empChange(id) {
+        let o = resource.data; let n = request.resource.data;
+        return o.open == true
+          && n.diff(o).affectedKeys().hasOnly(['status', 'statusAt', 'updatedAt', 'afterId'])
+          && (n.status == o.status
+            || (n.status == 'doing' && o.status in ['new', 'rejected'])
+            || (n.status == 'blocked' && o.status in ['new', 'doing', 'rejected'])
+            || (n.status == 'review' && o.status == 'doing' && o.afterId is string))
+          && (n.afterId == o.afterId
+            || (o.status in ['new', 'doing', 'rejected'] && n.afterId is string
+              && getAfter(/databases/$(db)/documents/tasks/$(id)/photos/$(n.afterId)).data.phase == 'after'));
+      }
+
+      match /msgs/{m} {
+        allow read: if sees(get(/databases/$(db)/documents/tasks/$(id)).data);
+        allow delete: if admin();
+        // getAfter لأن أول رسالة تنكتب مع المهمة نفسها
+        allow create: if sees(getAfter(/databases/$(db)/documents/tasks/$(id)).data)
+          && (!exists(/databases/$(db)/documents/tasks/$(id)) || get(/databases/$(db)/documents/tasks/$(id)).data.open == true)
+          && request.resource.data.by == pid()
+          && (admin() || request.resource.data.byName == me().name)
+          && (!('text' in request.resource.data) || request.resource.data.text.size() <= 1000)
+          && (request.resource.data.kind in ['text', 'photo']
+            || (request.resource.data.kind == 'event' && (admin() || me().role != 'employee' || request.resource.data.ev in ['started', 'review', 'blocked'])));
+      }
+      match /photos/{p} {
+        allow read: if sees(get(/databases/$(db)/documents/tasks/$(id)).data);
+        allow delete: if admin();
+        allow create: if sees(get(/databases/$(db)/documents/tasks/$(id)).data)
+          && get(/databases/$(db)/documents/tasks/$(id)).data.open == true
+          && request.resource.data.by == pid()
+          && request.resource.data.data.matches('data:image/jpeg;base64,.*') && request.resource.data.data.size() < 400000;
+      }
+    }
+
+    match /push_subs/{id} {
+      allow create, update: if (admin() || live()) && request.resource.data.pid == pid();
+      allow delete: if (admin() || live()) && resource.data.pid == pid();
+    }
+    match /outbox/{id} {
+      allow create: if (admin() || live()) && request.resource.data.by == pid()
+        && request.resource.data.keys().hasOnly(['task', 'ev', 'by', 'at'])
+        && sees(getAfter(/databases/$(db)/documents/tasks/$(request.resource.data.task)).data);
+    }
+  }
+}
