@@ -1,6 +1,6 @@
 import admin from "firebase-admin"; import webpush from "web-push"; import crypto from "node:crypto"; import fs from "node:fs";
 import { message, reminder, HOUR } from "./logic.mjs";
-const raw = process.env.FIREBASE_SERVICE_ACCOUNT; if (!raw) { console.log("المفتاح ناقص: FIREBASE_SERVICE_ACCOUNT"); process.exit(1); }
+const raw = process.env.FIREBASE_SERVICE_ACCOUNT; if (!raw) { console.log("الإشعارات ما تفعلت للحين: FIREBASE_SERVICE_ACCOUNT ناقص"); process.exit(0); }
 const sa = JSON.parse(raw); admin.initializeApp({ credential: admin.credential.cert(sa) }); const db = admin.firestore(), now = Date.now();
 const priv = crypto.createHash("sha256").update("tasks-vapid|" + sa.private_key).digest(), dh = crypto.createECDH("prime256v1"); dh.setPrivateKey(priv);
 const pub = dh.getPublicKey().toString("base64url"); fs.writeFileSync("vapid-public.txt", pub + "\n");

@@ -19,6 +19,7 @@ jobs:
       - run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
+          [ -f vapid-public.txt ] || exit 0
           git add vapid-public.txt
           if ! git diff --cached --quiet; then git commit -m "مفتاح الإشعارات العام"; git push
           elif [ $(( ($(date +%s) - $(git log -1 --format=%ct)) / 86400 )) -ge 45 ]; then git commit --allow-empty -m "إبقاء الجدولة"; git push; fi
