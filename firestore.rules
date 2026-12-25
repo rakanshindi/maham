@@ -56,11 +56,12 @@ service cloud.firestore {
     match /kinds/{id} {
       allow read: if admin() || live();
       allow create, update: if boss() && request.resource.data.name is string;
+      allow delete: if boss();
     }
     match /places/{id} {
       allow read: if boss() || sup();
       allow create, update: if boss() && request.resource.data.name is string;
-      allow delete: if admin();
+      allow delete: if boss();
     }
 
     // الموظف ما يكتب ولا يصور بعد الإرسال أو الاعتذار لين ترجع له المهمة

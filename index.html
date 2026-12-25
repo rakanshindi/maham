@@ -14,7 +14,7 @@
 <style>
 :root{color-scheme:light;--deep:#085041;--teal:#0f6e56;--mint:#9fe1cb;--pale:#e1f5ee;--bg:#eef8f4;--ink:#04342c;--soft:#3f6f63;--line:#cfe8df;--red:#a3281f;--redbg:#fcebe9;--org:#8a4b08;--orgbg:#fdf0dc}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overflow:hidden}body{position:fixed;inset:0;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:12px}
@@ -30,7 +30,7 @@ svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:
 </head>
 <body>
 <style>
-#app{max-width:760px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
+#app{position:fixed;top:var(--vt,0);left:0;right:0;max-width:760px;margin:0 auto;height:var(--vh,100dvh);display:flex;flex-direction:column}
 .top{background:var(--deep);color:#fff;padding:12px 16px;border-radius:0 0 20px 20px}
 .top .sm{color:var(--mint)}a.b{text-decoration:none;min-height:44px;border-radius:12px}.top .ib{width:44px;height:44px;display:grid;place-items:center;color:#fff}
 .demo{background:var(--mint);color:var(--ink);font-size:14px;padding:6px 16px;display:flex;align-items:center;gap:8px;justify-content:space-between}
@@ -58,9 +58,9 @@ textarea{resize:vertical;min-height:84px}
 label,.lab{font-size:14px;font-weight:500;display:block}label>input,label>textarea,label>select{margin-top:4px;font-weight:400}
 .fl .wd{grid-column:1/-1}.fl .cl{grid-column:1/-1;justify-self:start;min-height:36px;padding:4px 14px;font-size:14px}input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%}
 .empty{text-align:center;padding:36px 16px;color:var(--soft)}
-.login{min-height:100dvh;background:var(--deep);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:24px}
+.login{height:100%;overflow-y:auto;background:var(--deep);color:#fff;display:flex;flex-direction:column;padding:24px}.login::before,.login::after{content:"";margin:auto}
 .login form,.login .bx{width:100%;max-width:380px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-.login h1{font-size:28px;text-align:center}.br{text-align:center;font-weight:700;font-size:18px;padding-bottom:8px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.chips:empty{display:none}.chips button{background:var(--teal);color:#fff;padding:4px 14px;font-weight:500}.login input{color:var(--ink);border:0;min-height:52px}.login .lk{color:var(--mint)}.code{font-size:24px;letter-spacing:4px;text-align:center;direction:ltr}.login .code{font-size:24px;letter-spacing:4px;text-align:center;direction:ltr}
+.login h1{font-size:28px;text-align:center}.br{text-align:center;font-weight:700;font-size:18px;padding-bottom:8px}.login input{color:var(--ink);border:0;min-height:52px}.login .lk{color:var(--mint)}.code{font-size:24px;letter-spacing:4px;text-align:center;direction:ltr}.login .code{font-size:24px;letter-spacing:4px;text-align:center;direction:ltr}
 .err{color:var(--red);font-size:14px;min-height:0}.login .err{color:#ffc9c2}
 .chat{gap:8px;background:var(--pale)}
 .info{background:#fff;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:none}
@@ -74,12 +74,16 @@ label,.lab{font-size:14px;font-weight:500;display:block}label>input,label>textar
 .act{background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line)}
 .act .two{display:flex;gap:8px}.act .two>*{flex:1}
 .cmp{display:flex;gap:6px;align-items:flex-end}.cmp textarea{min-height:46px;height:46px;resize:none;border-radius:23px;padding:10px 16px}.cmp button{width:46px;flex:none;height:46px;display:grid;place-items:center;border-radius:50%;background:var(--pale);color:var(--deep)}
-#ov{position:fixed;inset:0;background:rgba(4,40,33,.6);z-index:20;display:none;align-items:flex-end;justify-content:center}#ov.on{display:flex}
-.sheet{background:#fff;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+#ov{position:fixed;left:0;right:0;top:var(--vt,0);height:var(--vh,100dvh);background:rgba(4,40,33,.6);z-index:20;display:none;align-items:flex-end;justify-content:center}#ov.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:calc(var(--vh,100dvh) - 12px);overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
 @media(min-width:620px){#ov{align-items:center}.sheet{border-radius:22px}}
 .sheet .seg button{background:var(--pale)}.sheet .seg button[aria-pressed=true]{background:var(--teal)}
-.opts{max-height:176px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;margin-top:6px}.opts button{width:100%;text-align:start;padding:8px 12px;border-radius:0;border-bottom:1px solid var(--line)}.opts button:last-child{border:0}
-.tf{gap:8px;padding-top:14px}.tf input:not([type=checkbox]){min-height:42px;padding:6px 10px}.tf label,.tf .lab{font-size:13px}.tf label>input{margin-top:2px}.tf .seg{flex-wrap:wrap}.tf .seg button,.tf .q button{min-height:38px;padding:4px 8px;font-size:14px}.tf .pk2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:relative}.tf .opts{position:absolute;inset-inline:0;top:100%;background:#fff;z-index:3;margin-top:2px;box-shadow:0 8px 20px rgba(4,40,33,.25)}.tf .q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tf .q .h{grid-column:span 2}.tf .ln{display:flex;align-items:center;gap:8px}.tf .ln span{width:52px;flex:none}.tf .ln input{margin:0}.tf .ck{min-height:32px;font-size:15px}.tf summary{min-height:32px;font-size:14px;font-weight:500;color:var(--teal);cursor:pointer}.err:empty{display:none}
+.sheet:has(.ft){padding-bottom:0}.ft{position:sticky;bottom:0;order:9;background:#fff;padding:8px 0 calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;z-index:2}.kb .ft{padding-bottom:10px}
+.fld{width:100%;min-height:42px;border:1px solid #9cc9ba;background:#fff;padding:6px 10px;text-align:start;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;font-size:15px}.fld.e{color:var(--soft)}
+#pk{position:fixed;left:0;right:0;top:var(--vt,0);height:var(--vh,100dvh);z-index:25;background:var(--bg);display:none;flex-direction:column}#pk.on{display:flex}#pk header{background:var(--deep);color:#fff;padding:12px 16px;display:flex;flex-direction:column;gap:8px}#pk header button{color:#fff;padding:0 12px}#pk header input{color:var(--ink);border:0;min-height:42px}
+#pk .gr{flex:1;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start;width:100%;max-width:760px;margin:0 auto}#pk .o{background:#fff;min-height:58px;padding:8px 6px;font-size:14px;line-height:1.35;font-weight:500;overflow-wrap:anywhere;position:relative;border:2px solid transparent}#pk .o[aria-pressed=true]{background:var(--teal);color:#fff}#pk .o[aria-pressed=true]::after{content:"✓";position:absolute;top:2px;inset-inline-end:8px;font-weight:700}#pk .gr .empty{grid-column:1/-1}
+#pk footer{padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:#fff}
+.tf{gap:8px;padding-top:14px}.tf input:not([type=checkbox]){min-height:42px;padding:6px 10px}.tf label,.tf .lab{font-size:13px}.tf label>input{margin-top:2px}.tf .seg{flex-wrap:wrap}.tf .seg button,.tf .q button{min-height:38px;padding:4px 8px;font-size:14px}.tf .pk2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:relative}.tf .q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tf .q .h{grid-column:span 2}.tf .ln{display:flex;align-items:center;gap:8px}.tf .ln span{width:52px;flex:none}.tf .ln input{margin:0}.tf .ck{min-height:32px;font-size:15px}.tf summary{min-height:32px;font-size:14px;font-weight:500;color:var(--teal);cursor:pointer}.err:empty{display:none}
 .ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:400}.ck input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--teal);flex:none}
 .box{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-top:4px}
 #full{position:fixed;inset:0;background:#02211b;z-index:30;display:none;place-items:center}#full.on{display:grid}#full img{max-width:100vw;max-height:100dvh}#full button{position:absolute;top:12px;right:12px;background:#fff;padding:0 18px;font-weight:700}
@@ -88,6 +92,7 @@ label,.lab{font-size:14px;font-weight:500;display:block}label>input,label>textar
 </style>
 <div id="app"></div>
 <div id="ov"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div id="pk" role="dialog" aria-modal="true"></div>
 <div id="full"><img alt="الصورة مكبرة"><button type="button">إغلاق</button></div>
 <div class="wait" id="wait">جاري الإرسال…</div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -128,6 +133,10 @@ const cnt = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n >= 3 &
 const tasksTxt = n => n ? cnt(n, "مهمة وحدة", "مهمتين", "مهام", "مهمة") : "ما فيه مهام";
 const isLate = t => ["new", "doing", "rejected"].includes(t.status) && t.due < Date.now();
 const waits = t => t.status === "review" || t.status === "blocked";
+// الآيفون يغطي الصفحة بلوحة المفاتيح بدون ما يصغرها، فنتبع المساحة الظاهرة فعلا
+const vv = window.visualViewport;
+function fit() { if (!vv || vv.scale > 1.05) return; const d = document.documentElement; d.style.setProperty("--vh", vv.height + "px"); d.style.setProperty("--vt", Math.max(0, vv.offsetTop) + "px"); d.classList.toggle("kb", innerHeight - vv.height > 120); }
+if (vv) { fit(); vv.addEventListener("scroll", fit); vv.addEventListener("resize", () => { fit(); setTimeout(() => { const a = document.activeElement; if (a?.matches?.("#sheet input,#sheet textarea")) a.scrollIntoView({ block: "center" }); const m = $("#msgs"); if (m && a?.id === "txt") m.scrollTop = m.scrollHeight; }, 60); }); }
 let tT; const toast = (m, ms = 3500) => { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(tT); tT = setTimeout(() => e.classList.remove("on"), ms); };
 const digits = s => String(s).replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "");
 const newCode = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(10000000 + a[0] % 90000000); };
@@ -216,7 +225,7 @@ const taskOf = id => all().find(t => t.id === id);
 function go(v) { closeChat(); stack.push(v); try { history.pushState({ n: stack.length }, ""); } catch {} render(); }
 function tab(v) { closeChat(); stack.splice(0, stack.length, v); render(); }
 const back = () => { if (stack.length > 1) history.back(); };
-addEventListener("popstate", () => { if ($("#full").classList.contains("on")) { $("#full").classList.remove("on"); } if ($("#ov").classList.contains("on")) closeSheet(); if (stack.length > 1) { closeChat(); stack.pop(); render(); } });
+addEventListener("popstate", () => { if ($("#full").classList.contains("on")) { $("#full").classList.remove("on"); } $("#pk").classList.remove("on"); if ($("#ov").classList.contains("on")) closeSheet(); if (stack.length > 1) { closeChat(); stack.pop(); render(); } });
 function stopAll() { subs.forEach(u => u()); subs = []; closeChat(); S.members = []; S.places = []; S.kinds = []; S.open = []; S.closed = {}; S.months = new Set(); S.f = {}; S.seg = "now"; S.showF = false; S.ready = false; closeSheet(); }
 const fail = e => { console.error(e); if (S.me) toast("تعذر تحميل البيانات. تأكد من النت وافتح الموقع مرة ثانية"); };
 function month(m) { if (S.months.has(m)) return; S.months.add(m); subs.push(be.watch("tasks", [["closedMonth", "==", m], ...scope()], r => { S.closed[m] = r; refresh(); }, fail)); }
@@ -225,7 +234,7 @@ function enter(me) {
   if (me.temp) return pinPage();
   subs.push(be.watchDoc("members/" + me.id, m => { if (!S.me || !m) return; if (!m.active || m.role !== S.me.role) { toast("تغيرت صلاحية حسابك، سجل دخولك من جديد"); setTimeout(() => be.logout(), 1500); } else S.me = m; }, () => be.logout()));
   subs.push(be.watch("tasks", [["open", "==", true], ...scope()], r => { S.open = r; S.ready = true; refresh(); deep(); }, fail)); month(ym(Date.now()));
-  subs.push(be.watch("kinds", [], r => { S.kinds = r; refresh(); }, fail));
+  subs.push(be.watch("kinds", [], r => { S.kinds = r; refresh(); if ($("#kl")) kindsSheet(); }, fail));
   if (staff()) { subs.push(be.watch("places", [], r => { S.places = r.sort((a, b) => a.name.localeCompare(b.name, "ar", { numeric: true })); refresh(); }, fail)); subs.push(be.watch("members", boss() ? [] : [["sups", "array-contains", me.id]], r => { S.members = r.sort((a, b) => a.name.localeCompare(b.name, "ar")); refresh(); }, fail)); }
   render();
 }
@@ -281,9 +290,9 @@ function pinPage() {
 }
 function home() {
   const o = S.open, late = o.filter(isLate).length, w = o.filter(waits).length, d = day0(), done = all().filter(t => t.status === "approved" && t.closedAt >= d).length;
-  const groups = [...S.places.filter(p => p.active || o.some(t => inPlace(t, p.id))), ...(o.some(t => t.placeId === "errand") || S.me.role !== "supervisor" ? [{ id: "errand", name: destName(), type: "errand" }] : [])].map(p => { const ts = o.filter(t => inPlace(t, p.id)); return { ...p, n: ts.length, l: ts.filter(isLate).length, w: ts.filter(waits).length }; }).sort((a, b) => (b.l + b.w) - (a.l + a.w) || b.n - a.n);
+  const groups = [...S.places.filter(p => p.active || boss() || o.some(t => inPlace(t, p.id))), ...(o.some(t => t.placeId === "errand") || S.me.role !== "supervisor" ? [{ id: "errand", name: destName(), type: "errand" }] : [])].map(p => { const ts = o.filter(t => inPlace(t, p.id)); return { ...p, n: ts.length, l: ts.filter(isLate).length, w: ts.filter(waits).length }; }).sort((a, b) => (a.active === false) - (b.active === false) || (b.l + b.w) - (a.l + a.w) || b.n - a.n);
   return top("الأماكن", S.me.name, addB() + accB()) + `<main><div class="sum"><button type="button" data-a="quick" data-v="late" class="${late ? "on1" : ""}"><b>${late}</b>متأخرة</button><button type="button" data-a="quick" data-v="wait" class="${w ? "on2" : ""}"><b>${w}</b>تنتظر الاعتماد</button><button type="button" data-a="quick" data-v="done"><b>${done}</b>خلصت اليوم</button></div>
-  <div class="places">${groups.map(p => `<button type="button" class="pl" data-a="place" data-id="${esc(p.id)}">${ic(p.type)}<b>${esc(p.name)}</b>${p.n ? `<span class="sm">${tasksTxt(p.n)}</span>` : ""}${p.l ? `<i class="bl" aria-label="${p.l} متأخرة">${p.l}</i>` : ""}${p.w ? `<i class="bw" aria-label="${p.w} تنتظر الاعتماد">${p.w}</i>` : ""}</button>`).join("")}</div>
+  <div class="places">${groups.map(p => `<button type="button" class="pl" data-a="place" data-id="${esc(p.id)}">${ic(p.type)}<b>${esc(p.name)}</b>${p.active === false ? `<span class="sm">مخفي</span>` : ""}${p.n ? `<span class="sm">${tasksTxt(p.n)}</span>` : ""}${p.l ? `<i class="bl" aria-label="${p.l} متأخرة">${p.l}</i>` : ""}${p.w ? `<i class="bw" aria-label="${p.w} تنتظر الاعتماد">${p.w}</i>` : ""}</button>`).join("")}</div>
   ${boss() ? `<div class="r"><button type="button" class="b l g1" data-a="newplace">${ic("plus")} مكان جديد</button><button type="button" class="b l g1" data-a="kinds">أنواع المهام</button></div>` : ""}</main>` + nav("home");
 }
 function filtered() {
@@ -395,12 +404,19 @@ async function shrink(file) {
 function pick(phase, input = "#cam") { const i = $(input), id = chat.id; i.value = ""; i.onchange = async () => { const f = i.files[0]; if (!f) return; try { const d = await shrink(f); if (chat?.id !== id) return toast("انغلقت المهمة قبل رفع الصورة، افتحها وصور مرة ثانية"); await act("photo", { photo: d, phase }); } catch (e) { console.error(e); toast("ما قدرنا نقرأ الصورة، جرب صورة ثانية"); } }; i.click(); }
 
 /* ---------- النوافذ ---------- */
-function sheet(html, submit) { const s = $("#sheet"); s.classList.remove("tf"); s.innerHTML = `<form novalidate style="display:contents">${html}</form>`; $("#ov").classList.add("on"); s.scrollTop = 0; $("form", s).onsubmit = async e => { e.preventDefault(); const er = $(".err", s); if (er) er.textContent = ""; const x = await submit(m => { if (er) { er.textContent = m; er.scrollIntoView({ block: "nearest" }); } return false; }); if (x) closeSheet(); }; return s; }
+function sheet(html, submit) { const s = $("#sheet"); s.classList.remove("tf"); s.innerHTML = `<form novalidate autocomplete="off" style="display:contents">${html}</form>`; $$("input,textarea", s).forEach(e => e.autocomplete ||= "off"); $("#ov").classList.add("on"); s.scrollTop = 0; $("form", s).onsubmit = async e => { e.preventDefault(); const er = $(".err", s); if (er) er.textContent = ""; const x = await submit(m => { if (er) { er.textContent = m; er.scrollIntoView({ block: "nearest" }); } return false; }); if (x) closeSheet(); }; return s; }
 function closeSheet() { $("#ov").classList.remove("on"); $("#sheet").classList.remove("tf"); $("#sheet").innerHTML = ""; }
-const foot = (ok, c = "") => `<div class="err" role="alert"></div><div class="r"><button class="b g1 ${c}">${ok}</button><button type="button" class="b l" data-a="close">رجوع</button></div>`;
+const foot = (ok, c = "") => `<div class="ft"><div class="err" role="alert"></div><div class="r"><button class="b g1 ${c}">${ok}</button><button type="button" class="b l" data-a="close">رجوع</button></div></div>`;
 function ask(title, body, ok, need, fn, c) { const s = sheet(`<h2>${title}</h2>${body ? `<p>${body}</p>` : ""}${need !== null ? `<label>${need ? "السبب" : "ملاحظة (اختياري)"}<textarea id="why" maxlength="500"></textarea></label>` : ""}${foot(ok, c)}`, bad => { const x = $("#why")?.value.trim() || ""; return need && !x ? bad("اكتب السبب عشان يعرف وش المطلوب") : fn(x); }); $("#why", s)?.focus(); }
-function picker(id, label, items, val) { return `<div><label for="${id}">${label}</label><input id="${id}" autocomplete="off" placeholder="اكتب للبحث" value="${esc(items.find(x => x[0] === val)?.[1] || "")}" data-val="${esc(val || "")}"><div class="opts" id="${id}-o" hidden></div></div>`; }
-function bindPick(id, items, onPick) { const i = $("#" + id), o = $(`#${id}-o`), draw = () => { const q = i.dataset.val ? "" : i.value.trim(); const r = items.filter(x => x[1].includes(q)); o.hidden = !!i.dataset.val; o.innerHTML = r.map(x => `<button type="button" data-k="${esc(x[0])}">${esc(x[1])}</button>`).join("") || `<div class="sm" style="padding:10px 12px">ما فيه نتيجة</div>`; }; i.oninput = () => { i.dataset.val = ""; draw(); }; i.onfocus = () => { if (i.dataset.val) i.select(); else draw(); }; o.onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; i.dataset.val = b.dataset.k; i.value = b.textContent; draw(); onPick?.(b.dataset.k); }; }
+// صفحة اختيار كاملة بدون لوحة مفاتيح: ضغطة تأشر، وضغطة تشيل
+function pickPage(title, items, sel, multi, done) {
+  const e = $("#pk"), on = new Set(sel); let q = "";
+  e.innerHTML = `<header><div class="r"><h2 class="g1">${title}</h2><button type="button" id="pkx">رجوع</button></div><input id="pkq" type="search" autocomplete="off" placeholder="بحث" aria-label="بحث"></header><div class="gr"></div>${multi ? `<footer><button type="button" class="b f" id="pkd"></button></footer>` : ""}`;
+  const close = () => { e.classList.remove("on"); e.innerHTML = ""; }, draw = () => { const l = items.filter(x => x[1].includes(q)); $(".gr", e).innerHTML = l.map(x => `<button type="button" class="o" data-k="${esc(x[0])}" aria-pressed="${on.has(x[0])}">${esc(x[1])}</button>`).join("") || `<div class="empty">ما فيه نتيجة</div>`; if (multi) $("#pkd").textContent = on.size ? `تم (${on.size})` : "تم"; };
+  $(".gr", e).onclick = ev => { const b = ev.target.closest(".o"); if (!b) return; const k = b.dataset.k; if (!multi) { close(); return done([k]); } on.has(k) ? on.delete(k) : on.add(k); b.setAttribute("aria-pressed", on.has(k)); $("#pkd").textContent = on.size ? `تم (${on.size})` : "تم"; };
+  $("#pkq").oninput = ev => { q = ev.target.value.trim(); draw(); }; $("#pkx").onclick = close; if (multi) $("#pkd").onclick = () => { close(); done([...on]); };
+  document.activeElement?.blur(); draw(); e.classList.add("on");
+}
 function taskSheet(t) {
   const emps = S.members.filter(m => m.role === "employee" && m.active).map(m => [m.id, m.name]), ks = kinds().filter(k => k.active || k.id === t?.kind), want = cur().place === "errand" ? ks.find(k => k.dest) : S.places.find(p => p.id === cur().place)?.type === "project" ? ks.find(k => k.id === "project") : null, f = { kind: t?.kind || (want || ks[0]).id }, isD = () => kindOf(f.kind).dest;
   if (!emps.length) return ask("ما فيه موظفين", S.me.role === "admin" ? "أضف حساب موظف أول من صفحة الموظفين، بعدها كلفه بالمهام." : "ما فيه موظفين مرتبطين فيك. كلم المدير الأساسي يربطهم.", "تمام", null, () => true);
@@ -409,14 +425,13 @@ function taskSheet(t) {
   const s = sheet(`<div class="r"><h2 class="g1">${t ? "تعديل المهمة" : "مهمة جديدة"}</h2><label class="ck"><input type="checkbox" id="ur" ${t?.urgent ? "checked" : ""}>عاجلة</label></div>
   <div class="seg" id="kd">${ks.map(k => `<button type="button" data-k="${esc(k.id)}">${esc(k.name)}</button>`).join("")}</div>
   <label>المطلوب<input id="ti" maxlength="120" value="${esc(t?.title)}"></label>
-  <div class="chips" id="plc"></div>
-  <div class="pk2"><div id="pw1">${picker("pl", "المكان (واحد أو أكثر)", pls, "")}</div><label id="pw2">الوجهة (اختياري)<input id="wh" maxlength="80" value="${t?.placeId === "errand" && t.placeName !== kindOf(t.kind).name ? esc(t.placeName) : ""}"></label>${picker("em1", "الموظف", emps, t?.emp || "")}</div>
+  <div class="pk2"><div id="pw1"><div class="lab">المكان (واحد أو أكثر)</div><button type="button" class="fld" id="pl"></button></div><label id="pw2">الوجهة (اختياري)<input id="wh" maxlength="80" value="${t?.placeId === "errand" && t.placeName !== kindOf(t.kind).name ? esc(t.placeName) : ""}"></label><div><div class="lab">الموظف</div><button type="button" class="fld" id="em1"></button></div></div>
   <div class="lab">الموعد</div>
   <div class="q">${[["1", "بعد ساعة"], ["2", "ساعتين"], ["3", "3 ساعات"], ["4", "4 ساعات"]].map(([h, n]) => `<button type="button" class="b l" data-h="${h}">${n}</button>`).join("")}<button type="button" class="b l h" data-d="0">اليوم</button><button type="button" class="b l h" data-d="1">بكرة</button></div>
   <label class="ln"><span>التاريخ</span><input type="date" id="dd" value="${d ? ymd(d) : ""}"></label><label class="ln"><span>الساعة</span><input type="time" id="dt" aria-label="الساعة (اختياري)" value="${t?.dueTime ? pad(d.getHours()) + ":" + pad(d.getMinutes()) : ""}"></label>
   <details ${t?.desc ? "open" : ""}><summary>تفاصيل (اختياري)</summary><textarea id="ds" maxlength="1000" aria-label="التفاصيل">${esc(t?.desc)}</textarea></details>${foot(t ? "حفظ التعديل" : "تكليف")}${t ? `<button type="button" class="b d" id="cx">إلغاء المهمة</button>` : ""}`, async bad => {
-    const title = $("#ti").value.trim(), er = isD(), pid = er ? "errand" : f.pl[0], emp = $("#em1").dataset.val, dd = $("#dd").value, dt = $("#dt").value;
-    if (!title) return bad("اكتب المطلوب"); if (!pid) return bad("اختر المكان من القائمة"); if (!er && $("#pl").value.trim()) return bad("فيه مكان مكتوب وما اخترته، اختره من القائمة أو امسحه"); if (!emp) return bad("اختر الموظف من القائمة"); if (!dd) return bad("حدد تاريخ الموعد");
+    const title = $("#ti").value.trim(), er = isD(), pid = er ? "errand" : f.pl[0], emp = f.em, dd = $("#dd").value, dt = $("#dt").value;
+    if (!title) return bad("اكتب المطلوب"); if (!pid) return bad("اختر المكان"); if (!emp) return bad("اختر الموظف"); if (!dd) return bad("حدد تاريخ الموعد");
     const m = S.members.find(x => x.id === emp) || { name: t?.empName, sups: t?.sups || [] }, at = Date.now(), id = t?.id || be.newId(), due = new Date(dd + "T" + (dt || "23:59")).getTime();
     if (!t && due < at) return bad("الموعد فات، اختر وقت جاي");
     const v = { title, desc: $("#ds").value.trim(), kind: f.kind, placeId: pid, places: er ? ["errand"] : [...f.pl], placeName: er ? $("#wh").value.trim() || kindOf(f.kind).name : f.pl.map(id => S.places.find(p => p.id === id).name).join(" + "), emp, empName: m.name, sups: m.sups || [], due, dueTime: !!dt, urgent: $("#ur").checked, updatedAt: at };
@@ -426,32 +441,38 @@ function taskSheet(t) {
     ops.push(["set", `tasks/${id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: t ? "edited" : "created", ...(t && t.emp !== emp ? { text: "صارت على " + m.name } : {}) }], ["set", "outbox/" + be.newId(), { task: id, ev: t && t.emp === emp ? "edited" : "created", by: S.me.id, at }]);
     return send(ops, t ? "انحفظ التعديل" : `تكلف ${m.name} بالمهمة`);
   });
-  const kd = () => { $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.kind)); $("#pw1").hidden = $("#plc").hidden = isD(); $("#pw2").hidden = !isD(); }; s.classList.add("tf");
+  const kd = () => { $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.kind)); $("#pw1").hidden = isD(); $("#pw2").hidden = !isD(); }; s.classList.add("tf");
   $("#kd").onclick = e => { const k = e.target.dataset.k; if (k) { f.kind = k; kd(); } }; kd();
-  const chips = () => { $("#plc").innerHTML = f.pl.map(id => `<button type="button" data-x="${esc(id)}" aria-label="شيل ${esc(S.places.find(p => p.id === id).name)}">${esc(S.places.find(p => p.id === id).name)} ✕</button>`).join(""); $("#pl").placeholder = f.pl.length ? "أضف مكان ثاني" : "اكتب للبحث"; };
-  $("#plc").onclick = e => { const x = e.target.dataset.x; if (x) { f.pl = f.pl.filter(y => y !== x); chips(); } };
-  bindPick("pl", pls, id => { if (!f.pl.includes(id)) f.pl.push(id); const i = $("#pl"); i.value = ""; i.dataset.val = ""; $("#pl-o").hidden = true; chips(); }); chips(); bindPick("em1", emps);
+  f.em = t?.emp || "";
+  const show = () => { const n = f.pl.map(id => S.places.find(p => p.id === id)?.name).join(" + "), m = emps.find(x => x[0] === f.em)?.[1] || (f.em ? t.empName : ""); $("#pl").textContent = n || "اختر المكان"; $("#pl").classList.toggle("e", !n); $("#em1").textContent = m || "اختر الموظف"; $("#em1").classList.toggle("e", !m); };
+  $("#pl").onclick = () => pickPage("اختر المكان", pls, f.pl, true, v => { f.pl = v; show(); }); $("#em1").onclick = () => pickPage("اختر الموظف", emps, [f.em], false, v => { f.em = v[0]; show(); }); show();
   $$("[data-d]", s).forEach(b => b.onclick = () => { $("#dd").value = ymd(addDay(+b.dataset.d)); $("#dt").value = ""; });
   $$("[data-h]", s).forEach(b => b.onclick = () => { const x = new Date(Date.now() + b.dataset.h * 3600e3); $("#dd").value = ymd(x); $("#dt").value = pad(x.getHours()) + ":" + pad(x.getMinutes()); });
   if (t) $("#cx").onclick = () => ask("إلغاء المهمة", "تنتقل للملغية ويوصل الموظف إشعار.", "إلغاء المهمة", true, x => act("cancelled", { text: x }), "d");
 }
+// حذف نهائي إذا ما عليه مهام، وإلا نعرض الإخفاء
+async function removeItem(path, name, item, queries, after) {
+  let used; try { used = (await Promise.all(queries.map(w => be.list("tasks", [w])))).some(x => x.length); } catch (e) { return fail(e); }
+  if (used) return ask("ما ينحذف", `"${esc(name)}" عليه مهام مسجلة، وحذفه يخرب سجلها. تقدر تخفيه عشان ما يظهر عند إضافة المهام.`, "إخفاء", null, async () => { const { id, _p, ...d } = item, k = await send([["set", path, { ...d, active: false }]], "انخفى"); if (k) setTimeout(after, 50); return k; });
+  ask("حذف", `ينحذف "${esc(name)}" نهائيا.`, "حذف", null, async () => { const k = await send([["del", path]], "انحذف"); if (k) setTimeout(after, 50); return k; }, "d");
+}
 function kindsSheet() {
-  sheet(`<h2>أنواع المهام</h2>${kinds().map(k => `<button type="button" class="task" style="background:var(--pale)" data-a="kind" data-id="${esc(k.id)}"><span class="g1"><b>${esc(k.name)}</b><span class="sm">${k.dest ? "وجهة مكتوبة" : "مكان من القائمة"}</span></span>${k.active ? ic("edit") : '<span class="st cancelled">مخفي</span>'}</button>`).join("")}<button type="button" class="b" data-a="kind">${ic("plus")} نوع جديد</button><button type="button" class="b l" data-a="close">رجوع</button>`, async () => false);
+  sheet(`<h2 id="kl">أنواع المهام</h2>${kinds().map(k => `<button type="button" class="task" style="background:var(--pale)" data-a="kind" data-id="${esc(k.id)}"><span class="g1"><b>${esc(k.name)}</b><span class="sm">${k.dest ? "وجهة مكتوبة" : "مكان من القائمة"}</span></span>${k.active ? ic("edit") : '<span class="st cancelled">مخفي</span>'}</button>`).join("")}<button type="button" class="b" data-a="kind">${ic("plus")} نوع جديد</button><button type="button" class="b l" data-a="close">رجوع</button>`, async () => false);
 }
 function kindSheet(k) {
   const f = { dest: k?.dest || false };
-  sheet(`<h2>${k ? "تعديل النوع" : "نوع جديد"}</h2><label>الاسم<input id="kn" maxlength="24" value="${esc(k?.name)}"></label><div><div class="lab">وين تكون المهمة</div><div class="seg" id="kd" style="margin-top:4px"><button type="button" data-k="">مكان من القائمة</button><button type="button" data-k="1">وجهة مكتوبة</button></div></div>${k ? `<label class="ck"><input type="checkbox" id="ka" ${k.active ? "checked" : ""}>يظهر عند إضافة المهام</label><p class="sm">الاسم الجديد يظهر في المهام القديمة كمان.</p>` : ""}${foot("حفظ")}`, async bad => {
+  sheet(`<h2>${k ? "تعديل النوع" : "نوع جديد"}</h2><label>الاسم<input id="kn" maxlength="24" value="${esc(k?.name)}"></label><div><div class="lab">وين تكون المهمة</div><div class="seg" id="kd" style="margin-top:4px"><button type="button" data-k="">مكان من القائمة</button><button type="button" data-k="1">وجهة مكتوبة</button></div></div>${k ? `<label class="ck"><input type="checkbox" id="ka" ${k.active ? "checked" : ""}>يظهر عند إضافة المهام</label><p class="sm">الاسم الجديد يظهر في المهام القديمة كمان.</p>${KIND0[k.id] ? "" : `<button type="button" class="b d" id="rm">حذف النوع</button>`}` : ""}${foot("حفظ")}`, async bad => {
     const name = $("#kn").value.trim(), active = k ? $("#ka").checked : true; if (!name) return bad("اكتب الاسم");
     if (kinds().some(x => x.name === name && x.id !== k?.id)) return bad("فيه نوع بنفس الاسم");
     if (!active && !kinds().some(x => x.active && x.id !== k.id)) return bad("لازم يبقى نوع واحد ظاهر على الأقل");
     const ok = await send([["set", "kinds/" + (k?.id || be.newId()), { name, dest: f.dest, active, at: k ? k.at : Date.now() }]], "انحفظ النوع"); if (ok) setTimeout(kindsSheet, 50); return ok;
   });
-  const kd = () => $$("#kd button").forEach(b => b.setAttribute("aria-pressed", !!b.dataset.k === f.dest)); $("#kd").onclick = e => { const b = e.target.closest("button"); if (b) { f.dest = !!b.dataset.k; kd(); } }; kd();
+  const kd = () => $$("#kd button").forEach(b => b.setAttribute("aria-pressed", !!b.dataset.k === f.dest)); $("#kd").onclick = e => { const b = e.target.closest("button"); if (b) { f.dest = !!b.dataset.k; kd(); } }; kd(); if ($("#rm")) $("#rm").onclick = () => removeItem("kinds/" + k.id, k.name, k, [["kind", "==", k.id]], kindsSheet);
 }
 function placeSheet(p) {
   const f = { type: p?.type || "building" };
-  sheet(`<h2>${p ? "تعديل المكان" : "مكان جديد"}</h2><div class="seg" id="kd"><button type="button" data-k="building">عمارة</button><button type="button" data-k="project">مشروع</button></div><label>الاسم<input id="pn" maxlength="60" value="${esc(p?.name)}"></label>${p ? `<label class="ck"><input type="checkbox" id="pa" ${p.active ? "checked" : ""}>يظهر عند إضافة المهام</label>` : ""}${foot("حفظ")}`, bad => { const name = $("#pn").value.trim(); if (!name) return bad("اكتب اسم المكان"); if (S.places.some(x => x.name === name && x.id !== p?.id)) return bad("فيه مكان بنفس الاسم"); return send([["set", "places/" + (p?.id || be.newId()), { name, type: f.type, active: p ? $("#pa").checked : true }]], "انحفظ المكان"); });
-  const kd = () => $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.type)); $("#kd").onclick = e => { if (e.target.dataset.k) { f.type = e.target.dataset.k; kd(); } }; kd();
+  sheet(`<h2>${p ? "تعديل المكان" : "مكان جديد"}</h2><div class="seg" id="kd"><button type="button" data-k="building">عمارة</button><button type="button" data-k="project">مشروع</button></div><label>الاسم<input id="pn" maxlength="60" value="${esc(p?.name)}"></label>${p ? `<label class="ck"><input type="checkbox" id="pa" ${p.active ? "checked" : ""}>يظهر عند إضافة المهام</label><button type="button" class="b d" id="rm">حذف المكان</button>` : ""}${foot("حفظ")}`, bad => { const name = $("#pn").value.trim(); if (!name) return bad("اكتب اسم المكان"); if (S.places.some(x => x.name === name && x.id !== p?.id)) return bad("فيه مكان بنفس الاسم"); return send([["set", "places/" + (p?.id || be.newId()), { name, type: f.type, active: p ? $("#pa").checked : true }]], "انحفظ المكان"); });
+  const kd = () => $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.type)); $("#kd").onclick = e => { if (e.target.dataset.k) { f.type = e.target.dataset.k; kd(); } }; kd(); if (p) $("#rm").onclick = () => removeItem("places/" + p.id, p.name, p, [["places", "array-contains", p.id], ["placeId", "==", p.id]], () => { S.f = {}; tab({}); });
 }
 const when = t => dayName(t) + "، " + fT.format(t);
 // رقم مؤقت: يظهر مرة وحدة، ويوقف أول ما يختار صاحبه رقمه
