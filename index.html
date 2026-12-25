@@ -249,7 +249,7 @@ function login(admin) {
   $("#lf").onsubmit = async e => {
     e.preventDefault(); const er = $(".login .err"), b = $("#lf .b"); er.textContent = ""; b.disabled = true;
     try { enter(admin ? await be.adminLogin($("#em").value.trim(), $("#pw").value) : await be.login(digits($("#code").value) || "0")); }
-    catch (x) { console.error(x); b.disabled = false; er.textContent = x.message === "bad-code" ? "الرقم السري غير صحيح" : x.message === "off" ? "الحساب موقوف، كلم المدير" : /credential|password|user-not/.test(x.code) ? "الإيميل أو كلمة المرور غير صحيحة" : /too-many/.test(x.code) ? "محاولات كثيرة، انتظر شوي" : "ما قدرنا ندخلك، تأكد من النت وجرب مرة ثانية"; }
+    catch (x) { console.error(x); b.disabled = false; er.textContent = x.message === "bad-code" ? "الرقم السري غير صحيح" : x.message === "off" || x.code === "permission-denied" ? "الحساب موقوف، كلم المدير" : /credential|password|user-not/.test(x.code) ? "الإيميل أو كلمة المرور غير صحيحة" : /too-many/.test(x.code) ? "محاولات كثيرة، انتظر شوي" : "ما قدرنا ندخلك، تأكد من النت وجرب مرة ثانية"; }
   };
 }
 // الرقم الضعيف والرقم المستخدم لهم نفس الرسالة، حتى ما ينعرف رقم أحد
