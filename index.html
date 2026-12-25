@@ -90,6 +90,7 @@ label,.lab{font-size:14px;font-weight:500;display:block}label>input,label>textar
 .box{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-top:4px}
 #full{position:fixed;inset:0;background:#02211b;z-index:30;display:none;place-items:center}#full.on{display:grid}#full img{max-width:100vw;max-height:100dvh}#full button{position:absolute;top:12px;right:12px;background:#fff;padding:0 18px;font-weight:700}
 #toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:16px;right:16px;margin:auto;width:fit-content;max-width:480px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;z-index:40;visibility:hidden;pointer-events:none}#toast.on{visibility:visible}
+#upd{position:fixed;top:var(--vt,0);left:0;right:0;z-index:26;height:calc(50px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:#ffd98a;color:#3d2a00;font-weight:700;display:none;align-items:center;gap:8px}#upd button{background:#3d2a00;color:#fff;min-height:38px;padding:0 16px;font-weight:700}.up #upd{display:flex}.up #app,.up #ov,.up #pk{padding-top:calc(50px + env(safe-area-inset-top))}
 .wait{position:fixed;inset:0;z-index:35;background:rgba(4,40,33,.45);display:none;place-items:center;color:#fff;font-weight:700}.wait.on{display:grid}
 </style>
 <div id="app"></div>
@@ -97,6 +98,7 @@ label,.lab{font-size:14px;font-weight:500;display:block}label>input,label>textar
 <div id="pk" role="dialog" aria-modal="true"></div>
 <div id="full"><img alt="الصورة مكبرة"><button type="button">إغلاق</button></div>
 <div class="wait" id="wait">جاري الإرسال…</div>
+<div id="upd" role="status"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
 <input type="file" id="alb" accept="image/*" hidden>
@@ -247,7 +249,8 @@ function enter(me) {
   watchTasks(["open", "==", true], (r, full) => { S.open = r; if (full) S.ready = true; refresh(); if (full) deep(); }); month(ym(Date.now())); month(ym(Date.now() - HIDE_H * 3600e3));
   subs.push(be.watch("kinds", [], r => { S.kinds = r; refresh(); if ($("#kl")) kindsSheet(); }, fail));
   if (staff()) { subs.push(be.watch("places", [], r => { S.places = r.sort((a, b) => a.name.localeCompare(b.name, "ar", { numeric: true })); refresh(); }, fail)); subs.push(be.watch("members", boss() ? [] : [["sups", "array-contains", me.id]], r => { S.members = r.sort((a, b) => a.name.localeCompare(b.name, "ar")); refresh(); }, fail)); }
-  render();
+  let v = null; try { v = JSON.parse(sessionStorage.getItem("mahamView")); sessionStorage.removeItem("mahamView"); } catch {}
+  if (v?.tab) stack[0] = v; render(); if (v && (v.task || v.rfq || v.place)) go(v);
 }
 let deepId = new URLSearchParams(location.search).get("t");
 function deep() { if (!deepId) return; const id = deepId; const t = taskOf(id); if (t) { deepId = null; go(t.rfq && t.emp !== S.me.id ? { rfq: t.rfq } : { task: id }); } }
@@ -656,18 +659,52 @@ function memSheet(m) {
 /* ---------- إشعارات الجوال ---------- */
 const b64 = s => Uint8Array.from(atob((s + "=".repeat((4 - s.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 const subId = async e => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(e)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
-async function pushOn() {
-  if (be.demo) return toast("الإشعارات تشتغل بعد تركيب الموقع الأساسي");
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return toast("في الآيفون: افتح الموقع في سفاري، اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية، وافتحه من هناك", 8000);
-  try {
-    if (await Notification.requestPermission() !== "granted") return toast("الإشعارات مقفلة، اسمح بها من إعدادات الجوال", 5000);
-    const k = (await (await fetch("vapid-public.txt", { cache: "no-store" })).text()).trim(); if (!/^[\w-]{80,}$/.test(k)) throw new Error("no key");
-    const reg = await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
-    const s = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k) }), j = s.toJSON();
-    await be.commit([["set", "push_subs/" + await subId(j.endpoint), { pid: S.me.id, endpoint: j.endpoint, keys: j.keys, at: Date.now() }]]); toast("اشتغلت الإشعارات");
-  } catch (e) { console.error(e); toast("ما اشتغلت الإشعارات، جرب بعد شوي"); }
+const limit = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error("slow"), { name: "تأخر الرد" })), ms))]);
+const pushSay = (m, bad) => { const e = $("#ps"); if (e) { e.textContent = m; e.classList.toggle("red", !!bad); } else toast(m, 6000); };
+const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+async function pushState() {
+  if (be.demo) return "تشتغل في الموقع الأساسي"; if (!("serviceWorker" in navigator) || !("PushManager" in window)) return "ما تشتغل من هنا. افتح تطبيق غسان القابضة من الشاشة الرئيسية";
+  if (Notification.permission === "denied") return "مقفلة من إعدادات الجوال";
+  const g = await limit(navigator.serviceWorker.getRegistration("./"), 5000).catch(() => null), s = g && await limit(g.pushManager.getSubscription(), 5000).catch(() => null);
+  return s && ls.get("mahamPush") === S.me.id ? "شغالة على هذا الجوال" : "مو شغالة على هذا الجوال";
 }
-async function pushOff() { try { const r = await navigator.serviceWorker?.getRegistration(), s = await r?.pushManager.getSubscription(); if (s) { await be.commit([["del", "push_subs/" + await subId(s.endpoint)]]); await s.unsubscribe(); } } catch (e) { console.error(e); } }
+// نسخة شغالة من ملف الإشعارات، بدون الاعتماد على ready لأنها ممكن تعلق
+async function pushReg() { const g = await navigator.serviceWorker.register("sw.js"); if (g.active) return g; const w = g.installing || g.waiting; await new Promise((ok, no) => { if (!w || w.state === "activated") return ok(); w.addEventListener("statechange", () => w.state === "activated" ? ok() : w.state === "redundant" && no(new Error("redundant"))); }); return g; }
+let pushing = false;
+async function pushOn() {
+  if (be.demo) return toast("الإشعارات تشتغل في الموقع الأساسي"); if (pushing) return;
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return pushSay("ما تشتغل من هنا. في الآيفون افتح تطبيق غسان القابضة من الشاشة الرئيسية", true);
+  let step = "إذن الجوال"; const at = n => { step = n; pushSay(`جاري تشغيل الإشعارات: ${n}…`); }; pushing = true;
+  try {
+    at("إذن الجوال"); if (await limit(Notification.requestPermission(), 60000) !== "granted") return pushSay("الإشعارات مقفلة. افتح إعدادات الجوال، ثم الإشعارات، ثم غسان القابضة، واسمح بها", true);
+    at("مفتاح الإشعارات"); const k = (await limit(fetch("vapid-public.txt", { cache: "no-store" }).then(r => r.text()), 20000)).trim(); if (!/^[\w-]{80,}$/.test(k)) throw new Error("key");
+    const sub = async fresh => {
+      at("تجهيز الإشعارات"); let g = await limit(pushReg(), 20000);
+      if (fresh) { const o = await limit(g.pushManager.getSubscription(), 5000).catch(() => null); if (o) await limit(o.unsubscribe(), 5000).catch(() => {}); await limit(g.unregister(), 5000).catch(() => {}); g = await limit(pushReg(), 20000); }
+      at("تسجيل الجوال"); return await limit(g.pushManager.getSubscription(), 8000) || await limit(g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k) }), 20000);
+    };
+    let s; try { s = await sub(false); } catch (e) { console.error(e); s = await sub(true); }
+    at("حفظ التسجيل"); const j = s.toJSON(); await limit(be.commit([["set", "push_subs/" + await subId(j.endpoint), { pid: S.me.id, endpoint: j.endpoint, keys: j.keys, at: Date.now() }]]), 20000);
+    ls.set("mahamPush", S.me.id); pushSay("اشتغلت الإشعارات على هذا الجوال");
+  } catch (e) { console.error(e); pushSay(`وقف عند "${step}" (${e.code || e.name || "خطأ"}). صور هذه الرسالة`, true); }
+  finally { pushing = false; }
+}
+async function pushOff() { ls.set("mahamPush", null); try { const r = await limit(navigator.serviceWorker?.getRegistration("./"), 5000), s = r && await limit(r.pushManager.getSubscription(), 5000); if (s) { await limit(be.commit([["del", "push_subs/" + await subId(s.endpoint)]]), 6000); await limit(s.unsubscribe(), 5000); } } catch (e) { console.error(e); } }
+
+/* ---------- التحديث: نقارن تاريخ النسخة المفتوحة بتاريخ النسخة المنشورة ---------- */
+const loadedAt = Date.parse(document.lastModified) || Date.now(); let newer = 0, touched = 0, picked = 0, going = false;
+["pointerdown", "keydown", "touchmove"].forEach(n => addEventListener(n, () => touched = Date.now(), { capture: true, passive: true }));
+addEventListener("click", e => { if (e.target.type === "file") picked = Date.now(); }, true);
+const hasWork = () => busy || pushing || ["#ov", "#pk", "#full"].some(q => $(q).classList.contains("on")) || !!$("#txt")?.value.trim() || $$(".login input").some(i => i.value) || Date.now() - picked < 180000;
+const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
+async function updGo() {
+  if (going) return; going = true; $("#upd").innerHTML = "<span>جاري التحديث…</span>"; try { sessionStorage.setItem("mahamUpd", newer); if (S.me) sessionStorage.setItem("mahamView", JSON.stringify(cur())); } catch {}
+  await limit(fetch(location.pathname, { cache: "reload" }).then(r => r.text()), 8000).catch(() => {}); location.reload();
+}
+function updBar(sure) { const u = $("#upd"); u.innerHTML = sure ? `<span class="g1">اللي ما حفظته بيروح. تحدث؟</span><button type="button" data-a="updyes">إيه</button><button type="button" data-a="updno">لا</button>` : `<span class="g1">يوجد تحديث جديد</span><button type="button" data-a="upd">تحديث</button>`; document.documentElement.classList.add("up"); }
+function updTry() { if (!newer || going) return; let tried = 0; try { tried = +sessionStorage.getItem("mahamUpd") || 0; } catch {} if (tried < newer && !hasWork() && !typing() && Date.now() - touched > 5000) return updGo(); if (!document.documentElement.classList.contains("up")) updBar(); }
+async function updCheck() { if (be?.demo || document.hidden || !navigator.onLine || going) return; try { const r = await limit(fetch(location.pathname, { method: "HEAD", cache: "no-store" }), 15000), t = r.ok && Date.parse(r.headers.get("last-modified")); if (t && t > loadedAt + 1000) { newer = t; updTry(); } } catch {} }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) updCheck(); }); setInterval(updCheck, 120000); setInterval(updTry, 10000); setTimeout(updCheck, 8000);
 
 /* ---------- الأزرار ---------- */
 const doA = {
@@ -676,9 +713,9 @@ const doA = {
   st: d => { S.f.st = d.v; render(); }, flt: () => { S.showF = !S.showF; render(); }, clr: () => { S.f = cur().place ? { place: cur().place } : {}; render(); }, seg: d => { S.seg = d.v; render(); },
   file: () => openFile(taskOf(chat.id).file), newplace: () => placeSheet(), kinds: kindsSheet, kind: d => kindSheet(kinds().find(k => k.id === d.id)), editplace: d => placeSheet(S.places.find(p => p.id === d.id)), newmem: () => memSheet(), mem: d => memSheet(S.members.find(m => m.id === d.id)),
   adm: () => login(true), emp: () => login(), as: async d => enter(await be.as(d.id)), swap: () => be.logout(),
-  acc: () => { sheet(`<h2>${esc(S.me.name)}</h2><p class="sm">${ROLE[S.me.role]}</p>${S.me.role === "admin" ? `<label>اسمي<input id="an" maxlength="60" value="${esc(S.me.name)}"></label><button class="b">حفظ الاسم</button>` : `<div class="box" style="padding:10px 12px"><div class="lab">رقمك السري</div><div class="sm">${S.me.pinAt ? "اخترته: " + esc(when(S.me.pinAt)) : ""}</div>${S.me.pinLog?.length ? `<div class="sm" style="margin-top:6px">المدير سوى لك رقم مؤقت جديد:<br>${S.me.pinLog.slice(-10).reverse().map(t => esc(when(t))).join("<br>")}</div>` : `<div class="sm">ما غيره أحد غيرك</div>`}</div><button type="button" class="b l" data-a="mypin">تغيير رقمي السري</button>`}<button type="button" class="b l" data-a="push">تشغيل إشعارات الجوال</button><button type="button" class="b d" data-a="out">تسجيل خروج</button><button type="button" class="b l" data-a="close">رجوع</button>`, async () => { const name = $("#an")?.value.trim(); return name ? send([["update", "members/admin", { name }]], "انحفظ الاسم").then(k => { if (k) { S.me = { ...S.me, name }; render(); } return k; }) : false; }); },
+  acc: () => { sheet(`<h2>${esc(S.me.name)}</h2><p class="sm">${ROLE[S.me.role]}</p>${S.me.role === "admin" ? `<label>اسمي<input id="an" maxlength="60" value="${esc(S.me.name)}"></label><button class="b">حفظ الاسم</button>` : `<div class="box" style="padding:10px 12px"><div class="lab">رقمك السري</div><div class="sm">${S.me.pinAt ? "اخترته: " + esc(when(S.me.pinAt)) : ""}</div>${S.me.pinLog?.length ? `<div class="sm" style="margin-top:6px">المدير سوى لك رقم مؤقت جديد:<br>${S.me.pinLog.slice(-10).reverse().map(t => esc(when(t))).join("<br>")}</div>` : `<div class="sm">ما غيره أحد غيرك</div>`}</div><button type="button" class="b l" data-a="mypin">تغيير رقمي السري</button>`}<div class="box" style="padding:10px 12px"><div class="lab">إشعارات الجوال</div><div class="sm" id="ps" role="status">…</div><button type="button" class="b l f" data-a="push" style="margin-top:8px">تشغيل إشعارات الجوال</button></div><button type="button" class="b d" data-a="out">تسجيل خروج</button><button type="button" class="b l" data-a="close">رجوع</button>`, async () => { const name = $("#an")?.value.trim(); return name ? send([["update", "members/admin", { name }]], "انحفظ الاسم").then(k => { if (k) { S.me = { ...S.me, name }; render(); } return k; }) : false; }); pushState().then(m => { if (!pushing && $("#ps")) $("#ps").textContent = m; }); },
   mypin: () => sheet(`<h2>تغيير رقمي السري</h2>${pinFields}<div class="sm">8 أرقام أو أكثر. لا تختار رقم جوالك أو تاريخ ميلادك.</div>${foot("حفظ")}`, async bad => { const k = await savePin(bad); if (k) { toast("تغير رقمك السري"); setTimeout(() => be.demo ? be.get("members/" + S.me.id).then(enter) : location.reload(), 900); } return k; }),
-  push: pushOn, out: async () => { if (!be.demo) await pushOff(); be.logout(); },
+  push: pushOn, upd: () => hasWork() ? updBar(true) : updGo(), updyes: updGo, updno: () => updBar(), out: async () => { if (!be.demo) await pushOff(); be.logout(); },
   before: () => pick("before"), after: () => pick("after"), extra: () => pick("extra", "#alb"), start: () => act("start"),
   review: () => !taskOf(chat.id)?.afterId ? toast(taskOf(chat.id)?.rfq ? "أضف تسعيرة فيها القيمة والمرفق أول" : taskOf(chat.id)?.placeId === "errand" ? "صور التسليم أو الاستلام أول، بعدها أرسلها" : "صور صورة وحدة أول، بعدها أرسلها للاعتماد", 4000) : ask("إرسال للاعتماد", "", "أرسل", false, x => act("review", { text: x })), blocked: () => ask("ما قدرت تنفذها؟", "", "أرسل السبب", true, x => act("blocked", { text: x }), "d"),
   approved: () => ask("اعتماد المهمة", `بعد الاعتماد تنقفل المهمة، وتنحذف صورها بعد 3 شهور.`, "اعتماد", false, x => act("approved", { text: x })), rejected: () => ask("رفض", "ترجع للموظف ولازم يصور من جديد.", "رفض", true, x => act("rejected", { text: x }), "d"),
