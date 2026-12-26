@@ -5,12 +5,13 @@ const sa = JSON.parse(raw); admin.initializeApp({ credential: admin.credential.c
 const priv = crypto.createHash("sha256").update("tasks-vapid|" + sa.private_key).digest(), dh = crypto.createECDH("prime256v1"); dh.setPrivateKey(priv);
 const pub = dh.getPublicKey().toString("base64url"); fs.writeFileSync("vapid-public.txt", pub + "\n");
 webpush.setVapidDetails("https://github.com", pub, priv.toString("base64url"));
+// الإشعار المتأخر ينتظر يومين، بعدها ما يرسل
 const queue = [], ob = await db.collection("outbox").limit(300).get();
 // الموقوف ما يستلم شيء. المدير الأساسي شغال دائما
 const st = db.doc("state/notify"), last = (await st.get()).data() || {}, scan = now - (last.scan || 0) > HOUR * .9;
 const members = new Map((ob.size || scan ? (await db.collection("members").get()).docs : []).map(d => [d.id, d.data()])), active = id => id === "admin" || members.get(id)?.active === true;
 const managers = ["admin", ...[...members].filter(([, m]) => m.role === "manager" && m.active).map(([id]) => id)];
-for (const d of ob.docs) { const o = d.data(); if (now - o.at < 6 * HOUR) { const t = (await db.doc("tasks/" + o.task).get()).data(), m = t && message(o, t, managers); if (m) for (const to of m.to) queue.push({ ...m, to }); } }
+for (const d of ob.docs) { const o = d.data(); if (now - o.at < 48 * HOUR) { const t = (await db.doc("tasks/" + o.task).get()).data(), m = t && message(o, t, managers); if (m) for (const to of m.to) queue.push({ ...m, to }); } }
 if (scan) {
   for (const d of (await db.collection("tasks").where("open", "==", true).get()).docs) { const r = reminder(d.id, d.data(), now); if (r) { queue.push(...r.msgs); await d.ref.update(r.mark); } }
   // حذف صور المهام المنتهية من 90 يوم، والسجل يبقى
