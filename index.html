@@ -112,6 +112,9 @@ label,.lab{font-size:14px;font-weight:500;display:block}label>input,label>textar
 const FIREBASE = { apiKey: "AIzaSyAtcJpMHqkp0JMWqBZ0aL1tcYq83tyDuvY", authDomain: "maham-c68e5.firebaseapp.com", projectId: "maham-c68e5", storageBucket: "maham-c68e5.firebasestorage.app", messagingSenderId: "935036392697", appId: "1:935036392697:web:27eba851d366f2a520fe28" };
 const FB = "https://www.gstatic.com/firebasejs/13.5.1/";
 const KEEP_DAYS = 90;
+// ينبه خدمة الإشعارات عشان ترسل فورا. ما ينرسل معه أي بيانات، ولو تعطل يشتغل المؤقت كل 5 دقايق
+const PING = "https://script.google.com/macros/s/AKfycbzAJq_jahlU23m4onUB4B4lCXxQfr1sk3271QA01jwV-4seT-B4KC2DAqUhYwgEQeGVkg/exec";
+let pingT; const ping = () => { clearTimeout(pingT); pingT = setTimeout(() => fetch(PING, { method: "POST", mode: "no-cors", keepalive: true, credentials: "omit" }).catch(() => {}), 800); };
 
 /* ---------- أدوات ---------- */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -169,7 +172,7 @@ async function fireBackend() {
     list: async (c, w = []) => (await F.getDocs(q(c, w))).docs.map(row),
     watch: (c, w, cb, bad) => F.onSnapshot(q(c, w), { includeMetadataChanges: true }, s => cb(s.docs.map(d => ({ ...row(d), _p: d.metadata.hasPendingWrites }))), bad),
     watchDoc: (p, cb, bad) => F.onSnapshot(ref(p), s => cb(s.exists() ? row(s) : null), bad),
-    commit(ops) { const b = F.writeBatch(db); for (const [t, p, d] of ops) t === "del" ? b.delete(ref(p)) : t === "set" ? b.set(ref(p), d) : b.update(ref(p), d); return b.commit(); },
+    commit(ops) { const b = F.writeBatch(db); for (const [t, p, d] of ops) t === "del" ? b.delete(ref(p)) : t === "set" ? b.set(ref(p), d) : b.update(ref(p), d); const done = b.commit(); if (ops.some(o => o[1].startsWith("outbox/"))) done.then(ping, () => {}); return done; },
     async login(code) {
       const { user } = await A.signInAnonymously(auth), h = await this.codeId(code), c = await get("codes/" + h).catch(e => { if (e.code === "permission-denied") return null; throw e; });
       if (!c) { await user.delete().catch(() => A.signOut(auth)); throw new Error("bad-code"); }
