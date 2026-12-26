@@ -90,6 +90,7 @@ label,.lab{font-size:14px;font-weight:500;display:block}label>input,label>textar
 .box{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-top:4px}
 #full{position:fixed;inset:0;background:#02211b;z-index:30;display:none;place-items:center}#full.on{display:grid}#full img{max-width:100vw;max-height:100dvh}#full button{position:absolute;top:12px;right:12px;background:#fff;padding:0 18px;font-weight:700}
 #toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:16px;right:16px;margin:auto;width:fit-content;max-width:480px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;z-index:40;visibility:hidden;pointer-events:none}#toast.on{visibility:visible}
+#gate{position:fixed;inset:0;z-index:25;display:none}#gate.on{display:block}html.up #gate{top:calc(50px + env(safe-area-inset-top))}#gate p{text-align:center;margin:0}#gate ol{margin:0;padding:16px 36px 16px 16px;background:#fff;color:var(--ink);border-radius:14px;display:flex;flex-direction:column;gap:8px}#gate .bell{display:grid;place-items:center}#gate .bell svg{width:64px;height:64px}.nag{display:flex;align-items:center;gap:8px;background:var(--orgbg);color:var(--org);border-radius:14px;padding:8px 14px;font-size:14px}.nag a{color:inherit;font-weight:700;padding:12px 4px}.nag button{background:none;color:inherit;padding:0 8px;min-height:44px}
 #upd{position:fixed;top:var(--vt,0);left:0;right:0;z-index:26;height:calc(50px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:#ffd98a;color:#3d2a00;font-weight:700;display:none;align-items:center;gap:8px}#upd button{background:#3d2a00;color:#fff;min-height:38px;padding:0 16px;font-weight:700}.up #upd{display:flex}.up #app,.up #ov,.up #pk{padding-top:calc(50px + env(safe-area-inset-top))}
 .wait{position:fixed;inset:0;z-index:35;background:rgba(4,40,33,.45);display:none;place-items:center;color:#fff;font-weight:700}.wait.on{display:grid}
 </style>
@@ -98,6 +99,7 @@ label,.lab{font-size:14px;font-weight:500;display:block}label>input,label>textar
 <div id="pk" role="dialog" aria-modal="true"></div>
 <div id="full"><img alt="الصورة مكبرة"><button type="button">إغلاق</button></div>
 <div class="wait" id="wait">جاري الإرسال…</div>
+<div id="gate" role="dialog" aria-modal="true" aria-label="تفعيل الإشعارات"></div>
 <div id="upd" role="status"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
@@ -239,7 +241,7 @@ function go(v) { closeChat(); stack.push(v); try { history.pushState({ n: stack.
 function tab(v) { closeChat(); stack.splice(0, stack.length, v); render(); }
 const back = () => { if (stack.length > 1) history.back(); };
 addEventListener("popstate", () => { if ($("#full").classList.contains("on")) { $("#full").classList.remove("on"); } $("#pk").classList.remove("on"); if ($("#ov").classList.contains("on")) closeSheet(); if (stack.length > 1) { closeChat(); stack.pop(); render(); } });
-function stopAll() { subs.forEach(u => u()); subs = []; closeChat(); S.members = []; S.places = []; S.kinds = []; S.open = []; S.closed = {}; S.months = new Set(); S.f = {}; S.seg = "now"; S.showF = false; S.ready = false; closeSheet(); }
+function stopAll() { subs.forEach(u => u()); subs = []; closeChat(); S.members = []; S.places = []; S.kinds = []; S.open = []; S.closed = {}; S.months = new Set(); S.f = {}; S.seg = "now"; S.showF = false; S.ready = false; S.phones = null; closeSheet(); gateOff(); }
 const fail = e => { console.error(e); if (S.me) toast("تعذر تحميل البيانات. تأكد من النت وافتح الموقع مرة ثانية"); };
 function month(m) { if (S.months.has(m)) return; S.months.add(m); watchTasks(["closedMonth", "==", m], r => { S.closed[m] = r; refresh(); }); }
 function enter(me) {
@@ -249,8 +251,10 @@ function enter(me) {
   watchTasks(["open", "==", true], (r, full) => { S.open = r; if (full) S.ready = true; refresh(); if (full) deep(); }); month(ym(Date.now())); month(ym(Date.now() - HIDE_H * 3600e3));
   subs.push(be.watch("kinds", [], r => { S.kinds = r; refresh(); if ($("#kl")) kindsSheet(); }, fail));
   if (staff()) { subs.push(be.watch("places", [], r => { S.places = r.sort((a, b) => a.name.localeCompare(b.name, "ar", { numeric: true })); refresh(); }, fail)); subs.push(be.watch("members", boss() ? [] : [["sups", "array-contains", me.id]], r => { S.members = r.sort((a, b) => a.name.localeCompare(b.name, "ar")); refresh(); }, fail)); }
+  if (boss() && !be.demo) subs.push(be.watch("push_subs", [], r => { S.phones = new Set(r.map(x => x.pid)); refresh(); }, console.error));
   let v = null; try { v = JSON.parse(sessionStorage.getItem("mahamView")); sessionStorage.removeItem("mahamView"); } catch {}
   if (v?.tab) stack[0] = v; render(); if (v && (v.task || v.rfq || v.place)) go(v);
+  gate();
 }
 let deepId = new URLSearchParams(location.search).get("t");
 function deep() { if (!deepId) return; const id = deepId; const t = taskOf(id); if (t) { deepId = null; go(t.rfq && t.emp !== S.me.id ? { rfq: t.rfq } : { task: id }); } }
@@ -260,6 +264,7 @@ const refresh = () => { if (!S.me) return; cur().task ? paintTask() : render(); 
 // زر الرجوع لتطبيق غسان القابضة، داخل التطبيق فقط
 const inApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const homeA = c => inApp && !be.demo ? `<a href="/rawabit/" class="${c}" aria-label="الرئيسية">${ic("home")}${c === "ib" ? "" : "الرئيسية"}</a>` : "";
+const nag = () => inApp || be.demo || Date.now() - (+ls.get("mahamNag") || 0) < 7 * 864e5 ? "" : `<div class="nag"><span class="g1">الإشعارات توصلك من التطبيق على جوالك</span><a href="/rawabit/">ثبت التطبيق</a><button type="button" data-a="nag" aria-label="إخفاء التنبيه">✕</button></div>`;
 const demoBar = () => be.demo ? `<div class="demo"><span>نسخة تجربة، بيانات وهمية</span><button type="button" data-a="swap">تغيير الدور</button></div>` : "";
 const top = (t, s, r = "") => `${demoBar()}<header class="top">${cur().task ? "" : `<div class="br">مهام شركة غسان القابضة</div>`}<div class="r">${stack.length > 1 ? `<button type="button" class="ib" data-a="back" aria-label="رجوع">${ic("back")}</button>` : homeA("ib")}<div class="g1"><h1>${esc(t)}</h1>${s ? `<div class="sm">${esc(s)}</div>` : ""}</div>${r}</div></header>`;
 const addB = () => `<button type="button" class="b w" data-a="add">${ic("plus")} مهمة</button>`;
@@ -305,7 +310,7 @@ function pinPage() {
 function home() {
   const o = groupQ(others(S.open)), late = o.filter(isLate).length, w = o.filter(waitsMe).length, d = day0(), done = groupQ(others(all())).filter(t => t.status === "approved" && t.closedAt >= d).length;
   const groups = [...S.places.filter(p => p.active || boss() || o.some(t => inPlace(t, p.id))), ...(o.some(t => t.placeId === "errand") || S.me.role !== "supervisor" ? [{ id: "errand", name: destName(), type: "errand" }] : []), ...(o.some(t => inPlace(t, "none")) ? [{ id: "none", name: "بدون مكان", type: "list" }] : [])].map(p => { const ts = o.filter(t => inPlace(t, p.id)); return { ...p, n: ts.length, l: ts.filter(isLate).length, w: ts.filter(waitsMe).length }; }).sort((a, b) => (a.active === false) - (b.active === false) || (b.l + b.w) - (a.l + a.w) || b.n - a.n);
-  return top("الأماكن", S.me.name, addB() + accB()) + `<main><div class="sum"><button type="button" data-a="quick" data-v="late" class="${late ? "on1" : ""}"><b>${late}</b>متأخرة</button><button type="button" data-a="quick" data-v="wait" class="${w ? "on2" : ""}"><b>${w}</b>تنتظر الاعتماد</button><button type="button" data-a="quick" data-v="done"><b>${done}</b>خلصت اليوم</button></div>
+  return top("الأماكن", S.me.name, addB() + accB()) + `<main>${nag()}<div class="sum"><button type="button" data-a="quick" data-v="late" class="${late ? "on1" : ""}"><b>${late}</b>متأخرة</button><button type="button" data-a="quick" data-v="wait" class="${w ? "on2" : ""}"><b>${w}</b>تنتظر الاعتماد</button><button type="button" data-a="quick" data-v="done"><b>${done}</b>خلصت اليوم</button></div>
   <div class="places">${groups.map(p => `<button type="button" class="pl" data-a="place" data-id="${esc(p.id)}">${ic(p.type)}<b>${esc(p.name)}</b>${p.active === false ? `<span class="sm">مخفي</span>` : ""}${p.n ? `<span class="sm">${tasksTxt(p.n)}</span>` : ""}${p.l ? `<i class="bl" aria-label="${p.l} متأخرة">${p.l}</i>` : ""}${p.w ? `<i class="bw" aria-label="${p.w} تنتظر الاعتماد">${p.w}</i>` : ""}</button>`).join("")}</div>
   ${boss() ? `<div class="r"><button type="button" class="b l g1" data-a="newplace">${ic("plus")} مكان جديد</button><button type="button" class="b l g1" data-a="kinds">أنواع المهام</button></div>` : ""}</main>` + nav("home");
 }
@@ -328,11 +333,11 @@ function listV(v) {
 }
 function mine() {
   const my = all().filter(t => t.emp === S.me.id), o = my.filter(t => t.open && !(t.showAt > Date.now())), c = my.filter(t => !t.open && t.closedAt > Date.now() - HIDE_H * 3600e3), g = { now: o.filter(t => !waits(t)), wait: o.filter(waits), end: c }, r = g[S.seg].sort(order);
-  return top("مهامي", S.me.name, accB()) + `<main><div class="seg">${[["now", "الحالية"], ["wait", "تنتظر الاعتماد"], ["end", "خلصت"]].map(([k, n]) => `<button type="button" data-a="seg" data-v="${k}" aria-pressed="${S.seg === k}">${n}${k !== "end" && g[k].length ? ` (${g[k].length})` : ""}</button>`).join("")}</div>${r.map(card).join("") || `<div class="empty">${!S.ready ? "جاري التحميل…" : S.seg === "now" ? "ما عليك مهام الحين" : "ما فيه شيء هنا"}</div>`}${S.seg === "end" && r.length ? `<p class="sm" style="text-align:center">المنتهية تختفي من هنا بعد يومين</p>` : ""}</main>` + (staff() ? nav("mine") : "");
+  return top("مهامي", S.me.name, accB()) + `<main>${nag()}<div class="seg">${[["now", "الحالية"], ["wait", "تنتظر الاعتماد"], ["end", "خلصت"]].map(([k, n]) => `<button type="button" data-a="seg" data-v="${k}" aria-pressed="${S.seg === k}">${n}${k !== "end" && g[k].length ? ` (${g[k].length})` : ""}</button>`).join("")}</div>${r.map(card).join("") || `<div class="empty">${!S.ready ? "جاري التحميل…" : S.seg === "now" ? "ما عليك مهام الحين" : "ما فيه شيء هنا"}</div>`}${S.seg === "end" && r.length ? `<p class="sm" style="text-align:center">المنتهية تختفي من هنا بعد يومين</p>` : ""}</main>` + (staff() ? nav("mine") : "");
 }
 function people() {
   const ad = S.me.role === "admin", ms = S.members.filter(m => m.role !== "admin"), rank = { manager: 0, supervisor: 1, employee: 2 };
-  return top("الموظفين", cnt(ms.length, "حساب واحد", "حسابين", "حسابات", "حساب"), ad ? `<button type="button" class="b w" data-a="newmem">${ic("plus")} حساب</button>` : "") + `<main>${ms.sort((a, b) => b.active - a.active || rank[a.role] - rank[b.role]).map(m => { const ts = S.open.filter(t => t.emp === m.id), l = ts.filter(isLate).length; return `<button type="button" class="task" data-a="${ad ? "mem" : "memt"}" data-id="${esc(m.id)}">${ic("user")}<span class="g1"><b>${esc(m.name)}</b><span class="sm">${ROLE[m.role]}${m.role === "employee" || ts.length ? "، " + tasksTxt(ts.length) : ""}${l ? `، <span class="red">${l} متأخرة</span>` : ""}</span></span>${m.active ? "" : '<span class="st cancelled">موقوف</span>'}</button>`; }).join("") || `<div class="empty">ما فيه حسابات للحين</div>`}</main>` + nav("people");
+  return top("الموظفين", cnt(ms.length, "حساب واحد", "حسابين", "حسابات", "حساب"), ad ? `<button type="button" class="b w" data-a="newmem">${ic("plus")} حساب</button>` : "") + `<main>${ms.sort((a, b) => b.active - a.active || rank[a.role] - rank[b.role]).map(m => { const ts = S.open.filter(t => t.emp === m.id), l = ts.filter(isLate).length; return `<button type="button" class="task" data-a="${ad ? "mem" : "memt"}" data-id="${esc(m.id)}">${ic("user")}<span class="g1"><b>${esc(m.name)}</b><span class="sm">${ROLE[m.role]}${m.role === "employee" || ts.length ? "، " + tasksTxt(ts.length) : ""}${l ? `، <span class="red">${l} متأخرة</span>` : ""}${S.phones && m.active ? `<br>${S.phones.has(m.id) ? "الإشعارات شغالة" : '<span class="org">الإشعارات مو شغالة</span>'}` : ""}</span></span>${m.active ? "" : '<span class="st cancelled">موقوف</span>'}</button>`; }).join("") || `<div class="empty">ما فيه حسابات للحين</div>`}</main>` + nav("people");
 }
 
 /* ---------- المهمة كمحادثة ---------- */
@@ -660,7 +665,7 @@ function memSheet(m) {
 const b64 = s => Uint8Array.from(atob((s + "=".repeat((4 - s.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 const subId = async e => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(e)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
 const limit = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error("slow"), { name: "تأخر الرد" })), ms))]);
-const pushSay = (m, bad) => { const e = $("#ps"); if (e) { e.textContent = m; e.classList.toggle("red", !!bad); } else toast(m, 6000); };
+const pushSay0 = (m, bad) => { const e = $("#gs") || $("#ps"); if (e) { e.textContent = m; e.classList.toggle("red", !!bad); } else toast(m, 6000); };
 const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 async function pushState() {
   if (be.demo) return "تشتغل في الموقع الأساسي"; if (!("serviceWorker" in navigator) || !("PushManager" in window)) return "ما تشتغل من هنا. افتح تطبيق غسان القابضة من الشاشة الرئيسية";
@@ -671,12 +676,13 @@ async function pushState() {
 // نسخة شغالة من ملف الإشعارات، بدون الاعتماد على ready لأنها ممكن تعلق
 async function pushReg() { const g = await navigator.serviceWorker.register("sw.js"); if (g.active) return g; const w = g.installing || g.waiting; await new Promise((ok, no) => { if (!w || w.state === "activated") return ok(); w.addEventListener("statechange", () => w.state === "activated" ? ok() : w.state === "redundant" && no(new Error("redundant"))); }); return g; }
 let pushing = false;
-async function pushOn() {
-  if (be.demo) return toast("الإشعارات تشتغل في الموقع الأساسي"); if (pushing) return;
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return pushSay("ما تشتغل من هنا. في الآيفون افتح تطبيق غسان القابضة من الشاشة الرئيسية", true);
+const canPush = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+async function pushOn(quiet) {
+  if (be.demo) return toast("الإشعارات تشتغل في الموقع الأساسي"); if (pushing) return "busy"; const who = S.me.id, pushSay = quiet ? () => {} : pushSay0;
+  if (!canPush()) return pushSay("ما تشتغل من هنا. في الآيفون افتح تطبيق غسان القابضة من الشاشة الرئيسية", true);
   let step = "إذن الجوال"; const at = n => { step = n; pushSay(`جاري تشغيل الإشعارات: ${n}…`); }; pushing = true;
   try {
-    at("إذن الجوال"); if (await limit(Notification.requestPermission(), 60000) !== "granted") return pushSay("الإشعارات مقفلة. افتح إعدادات الجوال، ثم الإشعارات، ثم غسان القابضة، واسمح بها", true);
+    at("إذن الجوال"); const ok = Notification.permission === "granted" ? "granted" : await limit(Notification.requestPermission(), 45000); if (ok !== "granted") { pushSay(ok === "denied" ? "الإشعارات مقفلة. افتح إعدادات الجوال، ثم الإشعارات، ثم غسان القابضة، واسمح بها" : "ما اخترت سماح. اضغط الزر مرة ثانية", true); return ok; }
     at("مفتاح الإشعارات"); const k = (await limit(fetch("vapid-public.txt", { cache: "no-store" }).then(r => r.text()), 20000)).trim(); if (!/^[\w-]{80,}$/.test(k)) throw new Error("key");
     const sub = async fresh => {
       at("تجهيز الإشعارات"); let g = await limit(pushReg(), 20000);
@@ -684,12 +690,29 @@ async function pushOn() {
       at("تسجيل الجوال"); return await limit(g.pushManager.getSubscription(), 8000) || await limit(g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k) }), 20000);
     };
     let s; try { s = await sub(false); } catch (e) { console.error(e); s = await sub(true); }
-    at("حفظ التسجيل"); const j = s.toJSON(); await limit(be.commit([["set", "push_subs/" + await subId(j.endpoint), { pid: S.me.id, endpoint: j.endpoint, keys: j.keys, at: Date.now() }]]), 20000);
-    ls.set("mahamPush", S.me.id); pushSay("اشتغلت الإشعارات على هذا الجوال");
-  } catch (e) { console.error(e); pushSay(`وقف عند "${step}" (${e.code || e.name || "خطأ"}). صور هذه الرسالة`, true); }
+    at("حفظ التسجيل"); if (S.me?.id !== who) return "busy"; const j = s.toJSON(), sid = await subId(j.endpoint); if (ls.get("mahamSub") && ls.get("mahamSub") !== sid) await subDel(); await limit(be.commit([["set", "push_subs/" + sid, { pid: who, endpoint: j.endpoint, keys: j.keys, at: Date.now() }]]), 20000);
+    ls.set("mahamPush", who); ls.set("mahamSub", sid); ls.set("mahamAt", Date.now()); pushSay("اشتغلت الإشعارات على هذا الجوال"); return "granted";
+  } catch (e) { console.error(e); pushSay(`وقف عند "${step}" (${e.code || e.name || "خطأ"}). صور هذه الرسالة`, true); return "fail"; }
   finally { pushing = false; }
 }
-async function pushOff() { ls.set("mahamPush", null); try { const r = await limit(navigator.serviceWorker?.getRegistration("./"), 5000), s = r && await limit(r.pushManager.getSubscription(), 5000); if (s) { await limit(be.commit([["del", "push_subs/" + await subId(s.endpoint)]]), 6000); await limit(s.unsubscribe(), 5000); } } catch (e) { console.error(e); } }
+// التسجيل القديم ينحذف عشان ما يطلع الموظف "شغالة" وهي مقفلة
+async function subDel() { const id = ls.get("mahamSub"); if (!id) return; await limit(be.commit([["del", "push_subs/" + id]]), 6000).then(() => ls.set("mahamSub", null), console.error); }
+// إلزام الإشعارات داخل التطبيق: ما يدخل لين يسمح. العطل والجوال اللي ما يدعمها ما يوقفون الشغل
+let gateSkip = false;
+function gateOff() { const g = $("#gate"); g.classList.remove("on"); g.innerHTML = ""; g.dataset.s = ""; $("#app").inert = false; }
+async function gate() {
+  if (!S.me || S.me.temp || be.demo || !inApp || gateSkip || !canPush()) return gateOff(); const p = Notification.permission, me = S.me.id;
+  if (p === "granted") { gateOff(); const g = await limit(navigator.serviceWorker.getRegistration("./"), 5000).catch(() => null), s = g && await limit(g.pushManager.getSubscription(), 5000).catch(() => null); if (S.me?.id === me && !(s && ls.get("mahamPush") === me && ls.get("mahamSub") && Date.now() - ls.get("mahamAt") < 72e6)) pushOn(true); return; }
+  const g = $("#gate"); if (g.dataset.s === p) return; g.dataset.s = p; const no = p === "denied", ios = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+  g.innerHTML = `<div class="login"><div class="bx"><div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></div><h1>${no ? "الإشعارات مقفلة" : "فعّل الإشعارات عشان تكمل"}</h1>${no ? `<p>افتحها من جوالك وارجع هنا:</p><ol>${(ios ? ["افتح إعدادات الآيفون", "اضغط الإشعارات", "اختر غسان القابضة", "شغل السماح بالإشعارات"] : ["اضغط مطولا على أيقونة غسان القابضة", "اضغط معلومات التطبيق", "اضغط الإشعارات وشغلها"]).map(x => `<li>${x}</li>`).join("")}</ol><p class="sm" style="color:var(--mint)">إذا ما ضبطت، احذف التطبيق من جوالك وثبته من جديد.</p>` : `<p>عشان توصلك مهامك أول بأول. اضغط الزر، وإذا سألك الجوال اختر سماح.</p>`}<button type="button" class="b w" data-a="gate">${no ? "فتحتها، كمل" : "تفعيل الإشعارات"}</button><div class="err" id="gs" role="status" style="text-align:center;color:#fff"></div><button type="button" class="lk" data-a="out">خروج من الحساب</button></div></div>`;
+  g.classList.add("on"); $("#app").inert = true; subDel();
+}
+async function gateGo() {
+  const b = $("#gate .b"); if (!b || pushing) return; if (Notification.permission === "denied") { $("#gs").textContent = "للحين مقفلة من إعدادات الجوال"; return; }
+  b.disabled = true; const k = await pushOn(); if ($("#gate .b")) $("#gate .b").disabled = false; if (k === "fail") { gateSkip = true; toast(($("#gs")?.textContent || "").replace("صور هذه الرسالة", "تقدر تكمل الحين"), 8000); } if (k === "granted") toast("اشتغلت الإشعارات"); if (k !== "default") gate();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !pushing) gate(); });
+async function pushOff() { ls.set("mahamPush", null); ls.set("mahamSub", null); try { const r = await limit(navigator.serviceWorker?.getRegistration("./"), 5000), s = r && await limit(r.pushManager.getSubscription(), 5000); if (s) { await limit(be.commit([["del", "push_subs/" + await subId(s.endpoint)]]), 6000); await limit(s.unsubscribe(), 5000); } } catch (e) { console.error(e); } }
 
 /* ---------- التحديث: نقارن تاريخ النسخة المفتوحة بتاريخ النسخة المنشورة ---------- */
 const loadedAt = Date.parse(document.lastModified) || Date.now(); let newer = 0, touched = 0, picked = 0, going = false;
@@ -715,7 +738,7 @@ const doA = {
   adm: () => login(true), emp: () => login(), as: async d => enter(await be.as(d.id)), swap: () => be.logout(),
   acc: () => { sheet(`<h2>${esc(S.me.name)}</h2><p class="sm">${ROLE[S.me.role]}</p>${S.me.role === "admin" ? `<label>اسمي<input id="an" maxlength="60" value="${esc(S.me.name)}"></label><button class="b">حفظ الاسم</button>` : `<div class="box" style="padding:10px 12px"><div class="lab">رقمك السري</div><div class="sm">${S.me.pinAt ? "اخترته: " + esc(when(S.me.pinAt)) : ""}</div>${S.me.pinLog?.length ? `<div class="sm" style="margin-top:6px">المدير سوى لك رقم مؤقت جديد:<br>${S.me.pinLog.slice(-10).reverse().map(t => esc(when(t))).join("<br>")}</div>` : `<div class="sm">ما غيره أحد غيرك</div>`}</div><button type="button" class="b l" data-a="mypin">تغيير رقمي السري</button>`}<div class="box" style="padding:10px 12px"><div class="lab">إشعارات الجوال</div><div class="sm" id="ps" role="status">…</div><button type="button" class="b l f" data-a="push" style="margin-top:8px">تشغيل إشعارات الجوال</button></div><button type="button" class="b d" data-a="out">تسجيل خروج</button><button type="button" class="b l" data-a="close">رجوع</button>`, async () => { const name = $("#an")?.value.trim(); return name ? send([["update", "members/admin", { name }]], "انحفظ الاسم").then(k => { if (k) { S.me = { ...S.me, name }; render(); } return k; }) : false; }); pushState().then(m => { if (!pushing && $("#ps")) $("#ps").textContent = m; }); },
   mypin: () => sheet(`<h2>تغيير رقمي السري</h2>${pinFields}<div class="sm">8 أرقام أو أكثر. لا تختار رقم جوالك أو تاريخ ميلادك.</div>${foot("حفظ")}`, async bad => { const k = await savePin(bad); if (k) { toast("تغير رقمك السري"); setTimeout(() => be.demo ? be.get("members/" + S.me.id).then(enter) : location.reload(), 900); } return k; }),
-  push: pushOn, upd: () => hasWork() ? updBar(true) : updGo(), updyes: updGo, updno: () => updBar(), out: async () => { if (!be.demo) await pushOff(); be.logout(); },
+  push: () => pushOn(), gate: gateGo, nag: () => { ls.set("mahamNag", Date.now()); render(); }, upd: () => hasWork() ? updBar(true) : updGo(), updyes: updGo, updno: () => updBar(), out: async () => { if (!be.demo) await pushOff(); be.logout(); },
   before: () => pick("before"), after: () => pick("after"), extra: () => pick("extra", "#alb"), start: () => act("start"),
   review: () => !taskOf(chat.id)?.afterId ? toast(taskOf(chat.id)?.rfq ? "أضف تسعيرة فيها القيمة والمرفق أول" : taskOf(chat.id)?.placeId === "errand" ? "صور التسليم أو الاستلام أول، بعدها أرسلها" : "صور صورة وحدة أول، بعدها أرسلها للاعتماد", 4000) : ask("إرسال للاعتماد", "", "أرسل", false, x => act("review", { text: x })), blocked: () => ask("ما قدرت تنفذها؟", "", "أرسل السبب", true, x => act("blocked", { text: x }), "d"),
   approved: () => ask("اعتماد المهمة", `بعد الاعتماد تنقفل المهمة، وتنحذف صورها بعد 3 شهور.`, "اعتماد", false, x => act("approved", { text: x })), rejected: () => ask("رفض", "ترجع للموظف ولازم يصور من جديد.", "رفض", true, x => act("rejected", { text: x }), "d"),

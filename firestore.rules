@@ -149,7 +149,9 @@ service cloud.firestore {
       }
     }
 
+    // المدراء يشوفون مين إشعاراته شغالة
     match /push_subs/{id} {
+      allow read: if boss();
       allow create, update: if (admin() || live()) && request.resource.data.pid == pid();
       allow delete: if (admin() || live()) && resource.data.pid == pid();
     }
