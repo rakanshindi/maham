@@ -6,9 +6,12 @@ const priv = crypto.createHash("sha256").update("tasks-vapid|" + sa.private_key)
 const pub = dh.getPublicKey().toString("base64url"); fs.writeFileSync("vapid-public.txt", pub + "\n");
 webpush.setVapidDetails("https://github.com", pub, priv.toString("base64url"));
 const queue = [], ob = await db.collection("outbox").limit(300).get();
-for (const d of ob.docs) { const o = d.data(); if (now - o.at < 6 * HOUR) { const t = (await db.doc("tasks/" + o.task).get()).data(), m = t && message(o, t); if (m) for (const to of m.to) queue.push({ ...m, to }); } }
-const st = db.doc("state/notify"), last = (await st.get()).data() || {};
-if (now - (last.scan || 0) > HOUR * .9) {
+// الموقوف ما يستلم شيء. المدير الأساسي شغال دائما
+const st = db.doc("state/notify"), last = (await st.get()).data() || {}, scan = now - (last.scan || 0) > HOUR * .9;
+const members = new Map((ob.size || scan ? (await db.collection("members").get()).docs : []).map(d => [d.id, d.data()])), active = id => id === "admin" || members.get(id)?.active === true;
+const managers = ["admin", ...[...members].filter(([, m]) => m.role === "manager" && m.active).map(([id]) => id)];
+for (const d of ob.docs) { const o = d.data(); if (now - o.at < 6 * HOUR) { const t = (await db.doc("tasks/" + o.task).get()).data(), m = t && message(o, t, managers); if (m) for (const to of m.to) queue.push({ ...m, to }); } }
+if (scan) {
   for (const d of (await db.collection("tasks").where("open", "==", true).get()).docs) { const r = reminder(d.id, d.data(), now); if (r) { queue.push(...r.msgs); await d.ref.update(r.mark); } }
   // حذف صور المهام المنتهية من 90 يوم، والسجل يبقى
   const old = await db.collection("tasks").where("purgeAt", "<=", now).limit(100).get(); let n = 0;
@@ -18,9 +21,11 @@ if (now - (last.scan || 0) > HOUR * .9) {
 if (process.env.TEST === "true") queue.push({ to: "admin", title: "إشعار تجريبي", body: "الإشعارات شغالة في مهام شركة غسان القابضة", tag: "test" });
 let sent = 0, failed = 0; const by = {};
 for (const m of queue) {
+  if (!active(m.to)) continue;
   by[m.to] ??= (await db.collection("push_subs").where("pid", "==", m.to).get()).docs;
   for (const s of by[m.to]) try { await webpush.sendNotification({ endpoint: s.get("endpoint"), keys: s.get("keys") }, JSON.stringify(m), { TTL: 86400, urgency: "high" }); sent++; } catch (e) { failed++; console.log("سبب الفشل:", e.statusCode || e.code || e.message); if ([404, 410].includes(e.statusCode)) await s.ref.delete(); }
 }
 for (const d of ob.docs) await d.ref.delete();
+if (members.size) for (const s of (await db.collection("push_subs").get()).docs) if (!active(s.get("pid"))) await s.ref.delete();
 console.log("أجهزة المدير الأساسي:", (await db.collection("push_subs").where("pid", "==", "admin").count().get()).data().count, "— كل الأجهزة:", (await db.collection("push_subs").count().get()).data().count);
 console.log(`أحداث: ${ob.size}، انرسل: ${sent}، فشل: ${failed}`);

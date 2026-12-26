@@ -189,7 +189,7 @@ async function fireBackend() {
       return m;
     },
     async start() { await auth.authStateReady(); return auth.currentUser ? this.who(auth.currentUser) : null; },
-    async logout() { const u = auth.currentUser; if (u?.isAnonymous) await F.deleteDoc(ref("sessions/" + u.uid)).catch(() => {}); await A.signOut(auth); await F.terminate(db); await F.clearIndexedDbPersistence(db).catch(() => {}); location.replace(location.pathname); }
+    async logout() { const u = auth.currentUser; if (u?.isAnonymous) await limit(F.deleteDoc(ref("sessions/" + u.uid)), 5000).catch(() => {}); await A.signOut(auth); await limit(F.terminate(db), 5000).catch(() => {}); await limit(F.clearIndexedDbPersistence(db), 5000).catch(() => {}); location.replace(location.pathname); }
   };
 }
 
@@ -241,13 +241,24 @@ const all = () => uniq([Object.values(S.closed).flat(), S.open]);
 // المكلف بها أنا تطلع في "مهامي" فقط، وباقي الشاشات لمهام الناس
 const others = l => l.filter(t => t.emp !== S.me.id);
 const taskOf = id => all().find(t => t.id === id);
-function go(v) { closeChat(); stack.push(v); try { history.pushState({ n: stack.length }, ""); } catch {} render(); }
-function tab(v) { closeChat(); stack.splice(0, stack.length, v); render(); }
-const back = () => { if (stack.length > 1) history.back(); };
-addEventListener("popstate", () => { if ($("#full").classList.contains("on")) { $("#full").classList.remove("on"); } $("#pk").classList.remove("on"); if ($("#ov").classList.contains("on")) closeSheet(); if (stack.length > 1) { closeChat(); stack.pop(); render(); } });
+// الرجوع: كل صفحة أو نافذة مفتوحة لها خطوة وحدة، فزر رجوع الجوال يقفل آخر شيء انفتح بس
+const layers = ["#full", "#pk", "#ov"], opened = () => layers.filter(q => $(q).classList.contains("on"));
+let depth = history.state?.n || 0, moving = 0, syncT = 0, leaveAt = 0;
+function sync() { clearTimeout(syncT); syncT = setTimeout(() => { if (moving || going) return; const want = stack.length - 1 + opened().length; try { while (depth < want) history.pushState({ n: ++depth }, ""); if (depth > want) { const k = want - depth; depth = want; moving = setTimeout(() => { moving = 0; sync(); }, 600); history.go(k); } } catch (e) { console.error(e); } }); }
+new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"], subtree: true });
+const typed = () => $$("#sheet input:not([type=checkbox]), #sheet textarea").some(e => e.value !== e.defaultValue);
+function go(v) { closeChat(); stack.push(v); render(); sync(); }
+function tab(v) { closeChat(); stack.splice(0, stack.length, v); render(); sync(); }
+const back = () => { if (stack.length > 1) { closeChat(); stack.pop(); render(); sync(); } };
+addEventListener("popstate", e => {
+  if (moving) { clearTimeout(moving); moving = 0; depth = e.state?.n || 0; return sync(); } depth = e.state?.n || 0; const top = opened()[0];
+  if (top === "#full") $("#full").classList.remove("on"); else if (top === "#pk") { $("#pk").classList.remove("on"); $("#pk").innerHTML = ""; }
+  else if (top) { if (busy) return sync(); if (typed() && Date.now() - leaveAt > 4000) { leaveAt = Date.now(); toast("اللي كتبته ما انحفظ. اضغط رجوع مرة ثانية إذا تبغى تتركه", 4000); return sync(); } closeSheet(); } else back();
+  sync();
+});
 function stopAll() { subs.forEach(u => u()); subs = []; closeChat(); S.members = []; S.places = []; S.kinds = []; S.open = []; S.closed = {}; S.months = new Set(); S.f = {}; S.seg = "now"; S.showF = false; S.ready = false; S.phones = null; closeSheet(); gateOff(); }
 const fail = e => { console.error(e); if (S.me) toast("تعذر تحميل البيانات. تأكد من النت وافتح الموقع مرة ثانية"); };
-function month(m) { if (S.months.has(m)) return; S.months.add(m); watchTasks(["closedMonth", "==", m], r => { S.closed[m] = r; refresh(); }); }
+function month(m) { if (S.months.has(m)) return; S.months.add(m); watchTasks(["closedMonth", "==", m], r => { S.closed[m] = r; refresh(); if (S.ready) deep(); }); }
 function enter(me) {
   stopAll(); S.me = me; stack.splice(0, stack.length, {});
   if (me.temp) return pinPage();
@@ -261,7 +272,8 @@ function enter(me) {
   gate();
 }
 let deepId = new URLSearchParams(location.search).get("t");
-function deep() { if (!deepId) return; const id = deepId; const t = taskOf(id); if (t) { deepId = null; go(t.rfq && t.emp !== S.me.id ? { rfq: t.rfq } : { task: id }); } }
+let deepAsk = false;
+function deep() { if (!deepId) return; if (!taskOf(deepId)) { if (deepAsk) return; deepAsk = true; be.get("tasks/" + deepId).then(t => { if (t?.closedMonth) month(t.closedMonth); }, console.error); return; } const id = deepId; const t = taskOf(id); if (t) { deepId = null; go(t.rfq && t.emp !== S.me.id ? { rfq: t.rfq } : { task: id }); } }
 const refresh = () => { if (!S.me) return; cur().task ? paintTask() : render(); };
 
 /* ---------- الشاشات ---------- */
@@ -294,6 +306,7 @@ function login(admin) {
   <div class="err" role="alert"></div><button class="b l">دخول</button>${be.demo ? "" : `<button type="button" class="lk" data-a="${admin ? "emp" : "adm"}">${admin ? "دخول بالرقم السري" : "دخول المدير الأساسي"}</button>`}${homeA("b w")}</form></div>`;
   $("#lf").onsubmit = async e => {
     e.preventDefault(); const er = $(".login .err"), b = $("#lf .b"); er.textContent = ""; b.disabled = true;
+    ls.set("mahamAt", null); // دخول جديد يسجل الجوال للإشعارات من جديد
     try { enter(admin ? await be.adminLogin($("#em").value.trim(), $("#pw").value) : await be.login(digits($("#code").value) || "0")); }
     catch (x) { console.error(x); b.disabled = false; er.textContent = x.message === "bad-code" ? "الرقم السري غير صحيح" : x.message === "off" || x.code === "permission-denied" ? "الحساب موقوف، كلم المدير" : /credential|password|user-not/.test(x.code) ? "الإيميل أو كلمة المرور غير صحيحة" : /too-many/.test(x.code) ? "محاولات كثيرة، انتظر شوي" : "ما قدرنا ندخلك، تأكد من النت وجرب مرة ثانية"; }
   };
@@ -396,8 +409,10 @@ function buttons(t) {
 async function send(ops, okMsg) {
   if (busy) return false; busy = true; $("#wait").classList.add("on");
   try {
-    const r = await Promise.race([be.commit(ops).then(() => "ok"), new Promise(z => setTimeout(() => z("slow"), navigator.onLine ? 15000 : 800))]);
-    toast(r === "ok" ? okMsg : "النت ضعيف. انحفظت في جوالك وبتنرسل أول ما يرجع النت، لا تقفل الموقع", r === "ok" ? 2500 : 6000); return true;
+    const p = be.commit(ops), name = taskOf(ops.find(o => /^tasks\/[^/]+$/.test(o[1]))?.[1].slice(6))?.title; let late = false;
+    p.then(() => late && toast("رجع النت وانرسل اللي كان معلق"), e => { if (late) { console.error(e); toast(`ما انقبل اللي أرسلته بدون نت${name ? ` في "${name}"` : ""}. يمكن تغيرت المهمة، افتحها وتأكد`, 12000); } });
+    const r = await Promise.race([p.then(() => "ok"), new Promise(z => setTimeout(() => z("slow"), navigator.onLine ? 15000 : 800))]);
+    late = r !== "ok"; toast(r === "ok" ? okMsg : "النت ضعيف. انحفظت في جوالك وبتنرسل أول ما يرجع النت، لا تقفل الموقع", r === "ok" ? 2500 : 6000); return true;
   } catch (e) { console.error(e); toast(e.code === "permission-denied" ? "ما انحفظت: يمكن تغيرت حالة المهمة أو صلاحيتك" : "ما انحفظت، جرب مرة ثانية", 5000); return false; }
   finally { busy = false; $("#wait").classList.remove("on"); }
 }
@@ -516,7 +531,7 @@ async function wipe(l) {
   }
   return true;
 }
-async function cancelAll(l, why) { for (const x of l) { const at = Date.now(); if (!await send([["update", "tasks/" + x.id, { status: "cancelled", statusAt: at, updatedAt: at, open: false, closedAt: at, closedMonth: ym(at), purgeAt: at + KEEP_DAYS * 864e5 }], ["set", `tasks/${x.id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "cancelled", text: why }], ...(x.rfq ? [["set", "outbox/" + be.newId(), { task: x.id, ev: "cancelled", by: S.me.id, at }]] : [])], "انلغت")) return false; } return true; }
+async function cancelAll(l, why) { for (const x of l) { const at = Date.now(); if (!await send([["update", "tasks/" + x.id, { status: "cancelled", statusAt: at, updatedAt: at, open: false, closedAt: at, closedMonth: ym(at), purgeAt: at + KEEP_DAYS * 864e5 }], ["set", `tasks/${x.id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "cancelled", text: why }], ...(!(x.showAt > at) ? [["set", "outbox/" + be.newId(), { task: x.id, ev: "cancelled", by: S.me.id, at }]] : [])], "انلغت")) return false; } return true; }
 
 /* المرفق: ينحفظ أجزاء لأن حد المستند في Firestore واحد ميجا */
 const FILE_MAX = 3 * 1048576, PART = 700000;
@@ -716,7 +731,7 @@ async function gateGo() {
   b.disabled = true; const k = await pushOn(); if ($("#gate .b")) $("#gate .b").disabled = false; if (k === "fail") { gateSkip = true; toast(($("#gs")?.textContent || "").replace("صور هذه الرسالة", "تقدر تكمل الحين"), 8000); } if (k === "granted") toast("اشتغلت الإشعارات"); if (k !== "default") gate();
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !pushing) gate(); });
-async function pushOff() { ls.set("mahamPush", null); ls.set("mahamSub", null); try { const r = await limit(navigator.serviceWorker?.getRegistration("./"), 5000), s = r && await limit(r.pushManager.getSubscription(), 5000); if (s) { await limit(be.commit([["del", "push_subs/" + await subId(s.endpoint)]]), 6000); await limit(s.unsubscribe(), 5000); } } catch (e) { console.error(e); } }
+async function pushOff() { ls.set("mahamPush", null); ls.set("mahamSub", null); try { const r = await limit(navigator.serviceWorker?.getRegistration("./"), 5000), s = r && await limit(r.pushManager.getSubscription(), 5000); if (s) { await limit(be.commit([["del", "push_subs/" + await subId(s.endpoint)]]), navigator.onLine ? 6000 : 500).catch(console.error); await limit(s.unsubscribe(), 5000); } } catch (e) { console.error(e); } }
 
 /* ---------- التحديث: نقارن تاريخ النسخة المفتوحة بتاريخ النسخة المنشورة ---------- */
 const loadedAt = Date.parse(document.lastModified) || Date.now(); let newer = 0, touched = 0, picked = 0, going = false;
@@ -742,7 +757,7 @@ const doA = {
   adm: () => login(true), emp: () => login(), as: async d => enter(await be.as(d.id)), swap: () => be.logout(),
   acc: () => { sheet(`<h2>${esc(S.me.name)}</h2><p class="sm">${ROLE[S.me.role]}</p>${S.me.role === "admin" ? `<label>اسمي<input id="an" maxlength="60" value="${esc(S.me.name)}"></label><button class="b">حفظ الاسم</button>` : `<div class="box" style="padding:10px 12px"><div class="lab">رقمك السري</div><div class="sm">${S.me.pinAt ? "اخترته: " + esc(when(S.me.pinAt)) : ""}</div>${S.me.pinLog?.length ? `<div class="sm" style="margin-top:6px">المدير سوى لك رقم مؤقت جديد:<br>${S.me.pinLog.slice(-10).reverse().map(t => esc(when(t))).join("<br>")}</div>` : `<div class="sm">ما غيره أحد غيرك</div>`}</div><button type="button" class="b l" data-a="mypin">تغيير رقمي السري</button>`}<div class="box" style="padding:10px 12px"><div class="lab">إشعارات الجوال</div><div class="sm" id="ps" role="status">…</div><button type="button" class="b l f" data-a="push" style="margin-top:8px">تشغيل إشعارات الجوال</button></div><button type="button" class="b d" data-a="out">تسجيل خروج</button><button type="button" class="b l" data-a="close">رجوع</button>`, async () => { const name = $("#an")?.value.trim(); return name ? send([["update", "members/admin", { name }]], "انحفظ الاسم").then(k => { if (k) { S.me = { ...S.me, name }; render(); } return k; }) : false; }); pushState().then(m => { if (!pushing && $("#ps")) $("#ps").textContent = m; }); },
   mypin: () => sheet(`<h2>تغيير رقمي السري</h2>${pinFields}<div class="sm">8 أرقام أو أكثر. لا تختار رقم جوالك أو تاريخ ميلادك.</div>${foot("حفظ")}`, async bad => { const k = await savePin(bad); if (k) { toast("تغير رقمك السري"); setTimeout(() => be.demo ? be.get("members/" + S.me.id).then(enter) : location.reload(), 900); } return k; }),
-  push: () => pushOn(), gate: gateGo, nag: () => { ls.set("mahamNag", Date.now()); render(); }, upd: () => hasWork() ? updBar(true) : updGo(), updyes: updGo, updno: () => updBar(), out: async () => { if (!be.demo) await pushOff(); be.logout(); },
+  push: () => pushOn(), gate: gateGo, nag: () => { ls.set("mahamNag", Date.now()); render(); }, upd: () => hasWork() ? updBar(true) : updGo(), updyes: updGo, updno: () => updBar(), out: async (d, sure) => { if (!navigator.onLine && !sure && !be.demo && !$("#gate").classList.contains("on")) return ask("ما فيه نت", "إذا كتبت أو صورت شيء بدون نت، بيضيع لو خرجت الحين. الأفضل تنتظر لين يرجع النت.", "اخرج", null, () => { doA.out(d, true); return true; }, "d"); $("#wait").textContent = "جاري الخروج…"; $("#wait").classList.add("on"); if (!be.demo) await pushOff(); await be.logout(); $("#wait").classList.remove("on"); $("#wait").textContent = "جاري الإرسال…"; },
   before: () => pick("before"), after: () => pick("after"), extra: () => pick("extra", "#alb"), start: () => act("start"),
   review: () => !taskOf(chat.id)?.afterId ? toast(taskOf(chat.id)?.rfq ? "أضف تسعيرة فيها القيمة والمرفق أول" : taskOf(chat.id)?.placeId === "errand" ? "صور التسليم أو الاستلام أول، بعدها أرسلها" : "صور صورة وحدة أول، بعدها أرسلها للاعتماد", 4000) : ask("إرسال للاعتماد", "", "أرسل", false, x => act("review", { text: x })), blocked: () => ask("ما قدرت تنفذها؟", "", "أرسل السبب", true, x => act("blocked", { text: x }), "d"),
   approved: () => ask("اعتماد المهمة", `بعد الاعتماد تنقفل المهمة، وتنحذف صورها بعد 3 شهور.`, "اعتماد", false, x => act("approved", { text: x })), rejected: () => ask("رفض", "ترجع للموظف ولازم يصور من جديد.", "رفض", true, x => act("rejected", { text: x }), "d"),
