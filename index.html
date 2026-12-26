@@ -91,7 +91,7 @@ label,.lab{font-size:14px;font-weight:500;display:block}label>input,label>textar
 .box{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-top:4px}
 #full{position:fixed;inset:0;background:#02211b;z-index:30;display:none;place-items:center}#full.on{display:grid}#full img{max-width:100vw;max-height:100dvh}#full button{position:absolute;top:12px;right:12px;background:#fff;padding:0 18px;font-weight:700}
 #toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:16px;right:16px;margin:auto;width:fit-content;max-width:480px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;z-index:40;visibility:hidden;pointer-events:none}#toast.on{visibility:visible}
-#gate{position:fixed;inset:0;z-index:25;display:none}#gate.on{display:block}html.up #gate{top:calc(50px + env(safe-area-inset-top))}#gate p{text-align:center;margin:0}#gate ol{margin:0;padding:16px 36px 16px 16px;background:#fff;color:var(--ink);border-radius:14px;display:flex;flex-direction:column;gap:8px}#gate .bell{display:grid;place-items:center}#gate .bell svg{width:64px;height:64px}.nag{display:flex;align-items:center;gap:8px;background:var(--orgbg);color:var(--org);border-radius:14px;padding:8px 14px;font-size:14px}.nag a{color:inherit;font-weight:700;padding:12px 4px}.nag button{background:none;color:inherit;padding:0 8px;min-height:44px}
+#gate{position:fixed;inset:0;z-index:25;display:none}#gate.on{display:block}.lock p{text-align:center;margin:0}.lock h2{font-size:17px;margin:4px 0 0}.lock ol{margin:0;padding:12px 36px 12px 14px;background:#fff;color:var(--ink);border-radius:16px}.lock a.b{text-decoration:none;display:flex;align-items:center;justify-content:center}html.up #gate{top:calc(50px + env(safe-area-inset-top))}#gate p{text-align:center;margin:0}#gate ol{margin:0;padding:16px 36px 16px 16px;background:#fff;color:var(--ink);border-radius:14px;display:flex;flex-direction:column;gap:8px}#gate .bell{display:grid;place-items:center}#gate .bell svg{width:64px;height:64px}.nag{display:flex;align-items:center;gap:8px;background:var(--orgbg);color:var(--org);border-radius:14px;padding:8px 14px;font-size:14px}.nag a{color:inherit;font-weight:700;padding:12px 4px}.nag button{background:none;color:inherit;padding:0 8px;min-height:44px}
 #upd{position:fixed;top:var(--vt,0);left:0;right:0;z-index:26;height:calc(50px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:#ffd98a;color:#3d2a00;font-weight:700;display:none;align-items:center;gap:8px}#upd button{background:#3d2a00;color:#fff;min-height:38px;padding:0 16px;font-weight:700}.up #upd{display:flex}.up #app,.up #ov,.up #pk{padding-top:calc(50px + env(safe-area-inset-top))}
 .wait{position:fixed;inset:0;z-index:35;background:rgba(4,40,33,.45);display:none;place-items:center;color:#fff;font-weight:700}.wait.on{display:grid}
 </style>
@@ -259,11 +259,13 @@ addEventListener("popstate", e => {
   else if (top) { if (busy) return sync(); if (typed() && Date.now() - leaveAt > 4000) { leaveAt = Date.now(); toast("اللي كتبته ما تم حفظه. اضغط رجوع مرة ثانية إذا تبغى تتركه", 4000); return sync(); } closeSheet(); } else back();
   sync();
 });
-function stopAll() { subs.forEach(u => u()); subs = []; closeChat(); S.members = []; S.places = []; S.kinds = []; S.open = []; S.closed = {}; S.months = new Set(); S.f = {}; S.seg = "now"; S.showF = false; S.ready = false; S.phones = null; closeSheet(); gateOff(); }
+function stopAll() { subs.forEach(u => u()); subs = []; closeChat(); S.members = []; S.places = []; S.kinds = []; S.open = []; S.closed = {}; S.months = new Set(); S.f = {}; S.seg = "now"; S.showF = false; S.ready = false; S.phones = null; S.lock = false; closeSheet(); gateOff(); }
 const fail = e => { console.error(e); if (S.me) toast("تعذر تحميل البيانات. تأكد من النت وافتح الموقع مرة ثانية"); };
 function month(m) { if (S.months.has(m)) return; S.months.add(m); watchTasks(["closedMonth", "==", m], r => { S.closed[m] = r; refresh(); if (S.ready) deep(); }); }
 function enter(me) {
   stopAll(); S.me = me; stack.splice(0, stack.length, {});
+  // الموظف والمشرف من التطبيق فقط. المدراء من الموقع والتطبيق
+  S.lock = !boss() && !inApp && !be.demo; if (S.lock) return render();
   if (me.temp) return pinPage();
   subs.push(be.watchDoc("members/" + me.id, m => { if (!S.me || !m) return; if (!m.active || m.role !== S.me.role) { toast("تغيرت صلاحية حسابك، سجل دخولك من جديد"); setTimeout(() => be.logout(), 1500); } else S.me = m; }, () => be.logout()));
   watchTasks(["open", "==", true], (r, full) => { S.open = r; if (full) S.ready = true; refresh(); if (full) deep(); }); month(ym(Date.now())); month(ym(Date.now() - HIDE_H * 3600e3));
@@ -281,7 +283,7 @@ const refresh = () => { if (!S.me) return; cur().task ? paintTask() : render(); 
 
 /* ---------- الشاشات ---------- */
 // زر الرجوع لتطبيق غسان القابضة، داخل التطبيق فقط
-const inApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const inApp = ["standalone", "fullscreen", "minimal-ui"].some(m => matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone === true;
 const homeA = c => inApp && !be.demo ? `<a href="/rawabit/" class="${c}" aria-label="الرئيسية">${ic("home")}${c === "ib" ? "" : "الرئيسية"}</a>` : "";
 const nag = () => inApp || be.demo || Date.now() - (+ls.get("mahamNag") || 0) < 7 * 864e5 ? "" : `<div class="nag"><span class="g1">الإشعارات توصلك من التطبيق على جوالك</span><a href="/rawabit/">ثبت التطبيق</a><button type="button" data-a="nag" aria-label="إخفاء التنبيه">✕</button></div>`;
 const demoBar = () => be.demo ? `<div class="demo"><span>نسخة تجربة، بيانات وهمية</span><button type="button" data-a="swap">تغيير الدور</button></div>` : "";
@@ -295,7 +297,12 @@ const inPlace = (t, id) => (t.places?.length ? t.places : [t.placeId || "none"])
 const order = (a, b) => (b.open - a.open) || (a.open ? (waits(b) - waits(a)) * (staff() ? 1 : -1) || (b.urgent - a.urgent) || (a.due || Infinity) - (b.due || Infinity) || b.createdAt - a.createdAt : b.closedAt - a.closedAt);
 const nav = v => !staff() ? "" : `<nav>${[["home", "home", "الأماكن"], ["list", "list", "المهام"], ["people", "people", "الموظفين"], ...(S.me.role === "supervisor" ? [["mine", "user", "مهامي"]] : [])].map(([k, i, n]) => `<button type="button" data-a="tab" data-v="${k}" ${v === k ? 'aria-current="page"' : ""}>${ic(i)}${n}</button>`).join("")}</nav>`;
 
+function lockPage() {
+  const li = l => `<ol>${l.map(x => `<li>${x}</li>`).join("")}</ol>`, ios = /iPhone|iPad|Macintosh/.test(navigator.userAgent), a = `<h2>الآيفون</h2>${li(["افتح صفحة التطبيق من الزر تحت في سفاري", "اضغط زر المشاركة", "اختر إضافة إلى الشاشة الرئيسية"])}`, b = `<h2>الأندرويد</h2>${li(["افتح صفحة التطبيق من الزر تحت في كروم", "اضغط تثبيت التطبيق"])}`;
+  $("#app").dataset.v = ""; $("#app").innerHTML = `<div class="login lock"><div class="bx"><h1>الدخول من التطبيق فقط</h1><p>افتح تطبيق غسان القابضة من شاشة جوالك، ثم مهام الموظفين.</p><p>إذا ما عندك التطبيق ثبته:</p>${ios ? a + b : b + a}<a class="b w" href="/rawabit/">صفحة تثبيت التطبيق</a><button type="button" class="lk" data-a="out">خروج من الحساب</button></div></div>`;
+}
 function render() {
+  if (S.me && S.lock) return lockPage();
   const app = $("#app"), v = cur(), keep = $("main")?.scrollTop || 0, same = app.dataset.v === JSON.stringify(v);
   app.dataset.v = JSON.stringify(v);
   if (!S.me) return login();
@@ -306,7 +313,7 @@ function render() {
 function login(admin) {
   $("#app").innerHTML = `<div class="login">${be.demo ? `<div class="bx" style="margin-bottom:28px"><h1>مهام شركة غسان القابضة</h1><p>نسخة تجربة. ادخل بأي دور وجرب، والبيانات تروح إذا حدثت الصفحة.</p>${[["admin", "المدير الأساسي"], ["sp", "مشرف"], ["e1", "موظف (سالم)"]].map(([i, n]) => `<button type="button" class="b w" data-a="as" data-id="${i}">${n}</button>`).join("")}</div>` : ""}
   <form id="lf">${be.demo ? "" : "<h1>مهام شركة غسان القابضة</h1>"}${admin ? `<label>الإيميل<input id="em" type="email" autocomplete="username" dir="ltr" required></label><label>كلمة المرور<input id="pw" type="password" autocomplete="current-password" dir="ltr" required></label>` : `<label>الرقم السري<input id="code" class="code" inputmode="numeric" autocomplete="off" maxlength="12" required></label>`}
-  <div class="err" role="alert"></div><button class="b l">دخول</button>${be.demo ? "" : `<button type="button" class="lk" data-a="${admin ? "emp" : "adm"}">${admin ? "دخول بالرقم السري" : "دخول المدير الأساسي"}</button>`}${homeA("b w")}</form></div>`;
+  <div class="err" role="alert"></div><button class="b l">دخول</button>${be.demo ? "" : `<button type="button" class="lk" data-a="${admin ? "emp" : "adm"}">${admin ? "دخول بالرقم السري" : "دخول المدير الأساسي"}</button>${inApp ? "" : `<p style="text-align:center;margin:0;font-size:14px">الموظفين والمشرفين دخولهم من تطبيق غسان القابضة فقط</p>`}`}${homeA("b w")}</form></div>`;
   $("#lf").onsubmit = async e => {
     e.preventDefault(); const er = $(".login .err"), b = $("#lf .b"); er.textContent = ""; b.disabled = true;
     ls.set("mahamAt", null); // دخول جديد يسجل الجوال للإشعارات من جديد
@@ -719,19 +726,30 @@ async function pushOn(quiet) {
 }
 // التسجيل القديم ينحذف عشان ما يطلع الموظف "شغالة" وهي مقفلة
 async function subDel() { const id = ls.get("mahamSub"); if (!id) return; await limit(be.commit([["del", "push_subs/" + id]]), 6000).then(() => ls.set("mahamSub", null), console.error); }
-// إلزام الإشعارات داخل التطبيق: ما يدخل لين يسمح. العطل والجوال اللي ما يدعمها ما يوقفون الشغل
-let gateSkip = false;
+// إلزام الإشعارات داخل التطبيق: ما يدخل لين يتسجل جواله فعلا، والسماح من إعدادات الجوال لحاله ما يكفي.
+// بعد محاولتين فاشلتين يقدر يكمل عشان العطل ما يوقف شغله، وترجع له الشاشة المرة الجاية
+let gateSkip = false, gateFails = 0, gateFresh = "";
+const gateOn = () => $("#gate").classList.contains("on");
 function gateOff() { const g = $("#gate"); g.classList.remove("on"); g.innerHTML = ""; g.dataset.s = ""; $("#app").inert = false; }
+async function pushOk(me) { const g = await limit(navigator.serviceWorker.getRegistration("./"), 5000).catch(() => null), s = g && await limit(g.pushManager.getSubscription(), 5000).catch(() => null); return !!s && ls.get("mahamPush") === me && ls.get("mahamSub") === await subId(s.endpoint); }
+function gatePaint(k) {
+  const g = $("#gate"); if (g.dataset.s === k) return false; g.dataset.s = k; const no = k === "denied", ios = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+  const say = k === "none" ? `<p>جوالك ما يدعم الإشعارات من التطبيق. حدث نظام الجوال، وإذا ما ضبطت بلغ المدير.</p>` : no ? `<p>افتحها من جوالك وارجع هنا:</p><ol>${(ios ? ["افتح إعدادات الآيفون", "اضغط الإشعارات", "اختر غسان القابضة", "شغل السماح بالإشعارات"] : ["اضغط مطولا على أيقونة غسان القابضة", "اضغط معلومات التطبيق", "اضغط الإشعارات وشغلها"]).map(x => `<li>${x}</li>`).join("")}</ol><p class="sm" style="color:var(--mint)">إذا ما ضبطت، احذف التطبيق من جوالك وثبته من جديد.</p>` : k === "granted" ? `<p>جوالك سامح بالإشعارات، وباقي تسجيله في موقع المهام.</p>` : `<p>عشان توصلك مهامك أول بأول. اضغط الزر، وإذا سألك الجوال اختر سماح.</p>`;
+  g.innerHTML = `<div class="login"><div class="bx"><div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></div><h1>${k === "none" ? "الإشعارات ما تشتغل على جوالك" : no ? "الإشعارات مقفلة" : "فعّل الإشعارات عشان تكمل"}</h1>${say}${k === "none" ? "" : `<button type="button" class="b w" data-a="gate">${no ? "فتحتها، كمل" : "تفعيل الإشعارات"}</button>`}<div class="err" id="gs" role="status" style="text-align:center;color:#fff"></div><button type="button" class="b l" id="gk" data-a="gateskip" ${k === "none" || gateFails > 1 ? "" : "hidden"}>كمل الحين</button><button type="button" class="lk" data-a="out">خروج من الحساب</button></div></div>`;
+  g.classList.add("on"); $("#app").inert = true; return true;
+}
 async function gate() {
-  if (!S.me || S.me.temp || be.demo || !inApp || gateSkip || !canPush()) return gateOff(); const p = Notification.permission, me = S.me.id;
-  if (p === "granted") { gateOff(); const g = await limit(navigator.serviceWorker.getRegistration("./"), 5000).catch(() => null), s = g && await limit(g.pushManager.getSubscription(), 5000).catch(() => null); if (S.me?.id === me && !(s && ls.get("mahamPush") === me && ls.get("mahamSub") && Date.now() - ls.get("mahamAt") < 72e6)) pushOn(true); return; }
-  const g = $("#gate"); if (g.dataset.s === p) return; g.dataset.s = p; const no = p === "denied", ios = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
-  g.innerHTML = `<div class="login"><div class="bx"><div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></div><h1>${no ? "الإشعارات مقفلة" : "فعّل الإشعارات عشان تكمل"}</h1>${no ? `<p>افتحها من جوالك وارجع هنا:</p><ol>${(ios ? ["افتح إعدادات الآيفون", "اضغط الإشعارات", "اختر غسان القابضة", "شغل السماح بالإشعارات"] : ["اضغط مطولا على أيقونة غسان القابضة", "اضغط معلومات التطبيق", "اضغط الإشعارات وشغلها"]).map(x => `<li>${x}</li>`).join("")}</ol><p class="sm" style="color:var(--mint)">إذا ما ضبطت، احذف التطبيق من جوالك وثبته من جديد.</p>` : `<p>عشان توصلك مهامك أول بأول. اضغط الزر، وإذا سألك الجوال اختر سماح.</p>`}<button type="button" class="b w" data-a="gate">${no ? "فتحتها، كمل" : "تفعيل الإشعارات"}</button><div class="err" id="gs" role="status" style="text-align:center;color:#fff"></div><button type="button" class="lk" data-a="out">خروج من الحساب</button></div></div>`;
-  g.classList.add("on"); $("#app").inert = true; subDel();
+  if (!S.me || S.me.temp || S.lock || be.demo || !inApp || gateSkip) return gateOff(); if (!canPush()) return void gatePaint("none");
+  const p = Notification.permission, me = S.me.id; if (p !== "granted") { if (gatePaint(p)) subDel(); return; }
+  if (await pushOk(me)) { if (S.me?.id !== me) return; gateOff(); // نجدد التسجيل مع كل فتحة، عشان لو انحذف من السحابة يرجع
+    if (gateFresh !== me || Date.now() - ls.get("mahamAt") > 72e6) { gateFresh = me; pushOn(true); } return; }
+  if (S.me?.id === me && !pushing && gatePaint("granted")) gateGo();
 }
 async function gateGo() {
-  const b = $("#gate .b"); if (!b || pushing) return; if (Notification.permission === "denied") { $("#gs").textContent = "للحين مقفلة من إعدادات الجوال"; return; }
-  b.disabled = true; const k = await pushOn(); if ($("#gate .b")) $("#gate .b").disabled = false; if (k === "fail") { gateSkip = true; toast(($("#gs")?.textContent || "").replace("صور هذه الرسالة", "تقدر تكمل الحين"), 8000); } if (k === "granted") toast("اشتغلت الإشعارات"); if (k !== "default") gate();
+  const b = $("#gate .b.w"); if (!b || pushing) return; if (Notification.permission === "denied") { gatePaint("denied"); $("#gs").textContent = "للحين مقفلة من إعدادات الجوال"; return; }
+  b.disabled = true; const who = S.me?.id, k = await pushOn(), c = $("#gate .b.w"); if (S.me?.id !== who || !gateOn()) return; if (c) c.disabled = false;
+  if (k === "fail") { gateFails++; if (c) c.textContent = "حاول مرة ثانية"; if (gateFails > 1) $("#gk").hidden = false; return; }
+  if (k === "granted") { gateFails = 0; gateFresh = who; toast("اشتغلت الإشعارات"); } if (k !== "default") gate();
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !pushing) gate(); });
 async function pushOff() { ls.set("mahamPush", null); ls.set("mahamSub", null); try { const r = await limit(navigator.serviceWorker?.getRegistration("./"), 5000), s = r && await limit(r.pushManager.getSubscription(), 5000); if (s) { await limit(be.commit([["del", "push_subs/" + await subId(s.endpoint)]]), navigator.onLine ? 6000 : 500).catch(console.error); await limit(s.unsubscribe(), 5000); } } catch (e) { console.error(e); } }
@@ -760,7 +778,7 @@ const doA = {
   adm: () => login(true), emp: () => login(), as: async d => enter(await be.as(d.id)), swap: () => be.logout(),
   acc: () => { sheet(`<h2>${esc(S.me.name)}</h2><p class="sm">${ROLE[S.me.role]}</p>${S.me.role === "admin" ? `<label>اسمي<input id="an" maxlength="60" value="${esc(S.me.name)}"></label><button class="b">حفظ الاسم</button>` : `<div class="box" style="padding:10px 12px"><div class="lab">رقمك السري</div><div class="sm">${S.me.pinAt ? "اخترته: " + esc(when(S.me.pinAt)) : ""}</div>${S.me.pinLog?.length ? `<div class="sm" style="margin-top:6px">المدير سوى لك رقم مؤقت جديد:<br>${S.me.pinLog.slice(-10).reverse().map(t => esc(when(t))).join("<br>")}</div>` : `<div class="sm">ما غيره أحد غيرك</div>`}</div><button type="button" class="b l" data-a="mypin">تغيير رقمي السري</button>`}<div class="box" style="padding:10px 12px"><div class="lab">إشعارات الجوال</div><div class="sm" id="ps" role="status">…</div><button type="button" class="b l f" data-a="push" style="margin-top:8px">تشغيل إشعارات الجوال</button></div><button type="button" class="b d" data-a="out">تسجيل خروج</button><button type="button" class="b l" data-a="close">رجوع</button>`, async () => { const name = $("#an")?.value.trim(); return name ? send([["update", "members/admin", { name }]], "تم حفظ الاسم").then(k => { if (k) { S.me = { ...S.me, name }; render(); } return k; }) : false; }); pushState().then(m => { if (!pushing && $("#ps")) $("#ps").textContent = m; }); },
   mypin: () => sheet(`<h2>تغيير رقمي السري</h2>${pinFields}<div class="sm">8 أرقام أو أكثر. لا تختار رقم جوالك أو تاريخ ميلادك.</div>${foot("حفظ")}`, async bad => { const k = await savePin(bad); if (k) { toast("تغير رقمك السري"); setTimeout(() => be.demo ? be.get("members/" + S.me.id).then(enter) : location.reload(), 900); } return k; }),
-  push: () => pushOn(), gate: gateGo, nag: () => { ls.set("mahamNag", Date.now()); render(); }, upd: () => hasWork() ? updBar(true) : updGo(), updyes: updGo, updno: () => updBar(), out: async (d, sure) => { if (!navigator.onLine && !sure && !be.demo && !$("#gate").classList.contains("on")) return ask("ما فيه نت", "إذا كتبت أو صورت شيء بدون نت، بيضيع لو خرجت الحين. الأفضل تنتظر لين يرجع النت.", "اخرج", null, () => { doA.out(d, true); return true; }, "d"); $("#wait").textContent = "جاري الخروج…"; $("#wait").classList.add("on"); if (!be.demo) await pushOff(); await be.logout(); $("#wait").classList.remove("on"); $("#wait").textContent = "جاري الإرسال…"; },
+  push: () => pushOn(), gate: gateGo, gateskip: () => { gateSkip = true; gateOff(); }, nag: () => { ls.set("mahamNag", Date.now()); render(); }, upd: () => hasWork() ? updBar(true) : updGo(), updyes: updGo, updno: () => updBar(), out: async (d, sure) => { if (!navigator.onLine && !sure && !be.demo && !$("#gate").classList.contains("on")) return ask("ما فيه نت", "إذا كتبت أو صورت شيء بدون نت، بيضيع لو خرجت الحين. الأفضل تنتظر لين يرجع النت.", "اخرج", null, () => { doA.out(d, true); return true; }, "d"); $("#wait").textContent = "جاري الخروج…"; $("#wait").classList.add("on"); if (!be.demo) await pushOff(); await be.logout(); $("#wait").classList.remove("on"); $("#wait").textContent = "جاري الإرسال…"; },
   before: () => pick("before"), after: () => pick("after"), extra: () => pick("extra", "#alb"), start: () => act("start"),
   review: () => !taskOf(chat.id)?.afterId ? toast(taskOf(chat.id)?.rfq ? "أضف تسعيرة فيها القيمة والمرفق أول" : taskOf(chat.id)?.placeId === "errand" ? "صور التسليم أو الاستلام أول، بعدها أرسلها" : "صور صورة وحدة أول، بعدها أرسلها للاعتماد", 4000) : ask("إرسال للاعتماد", "", "أرسل", false, x => act("review", { text: x })), blocked: () => ask("ما قدرت تنفذها؟", "", "أرسل السبب", true, x => act("blocked", { text: x }), "d"),
   approved: () => ask("اعتماد المهمة", `بعد الاعتماد يتم إغلاق المهمة، وحذف صورها بعد 3 شهور.`, "اعتماد", false, x => act("approved", { text: x })), rejected: () => ask("رفض", "ترجع للموظف ولازم يصور من جديد.", "رفض", true, x => act("rejected", { text: x }), "d"),
