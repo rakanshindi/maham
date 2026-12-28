@@ -25,6 +25,11 @@ service cloud.firestore {
       allow get: if request.auth != null;
       allow list: if admin();
       allow create: if (admin() && request.resource.data.temp == true)
+        // المدير ينشئ رقم مؤقت لحساب جديد فقط، مع إنشاء الحساب نفسه
+        || (boss() && request.resource.data.keys().hasOnly(['pid', 'cv', 'temp'])
+          && request.resource.data.temp == true && request.resource.data.cv == 1
+          && !exists(/databases/$(db)/documents/members/$(request.resource.data.pid))
+          && getAfter(/databases/$(db)/documents/members/$(request.resource.data.pid)).data.role in ['employee', 'supervisor'])
         || (!admin() && sesOk() && request.resource.data.keys().hasOnly(['pid', 'cv', 'temp'])
           && request.resource.data.pid == ses().pid && request.resource.data.temp == false
           && request.resource.data.cv == me().cv + 1
@@ -41,7 +46,15 @@ service cloud.firestore {
     }
     match /members/{id} {
       allow read: if boss() || (sesOk() && ses().pid == id) || (sup() && ses().pid in resource.data.sups);
-      allow create, delete: if admin();
+      allow delete: if admin();
+      // المدير يضيف موظف أو مشرف فقط. حساب المدير وتعديل الحسابات للمدير الأساسي
+      allow create: if admin() || (boss() && id != 'admin' && newStaff(request.resource.data));
+      function newStaff(n) {
+        return n.keys().hasOnly(['name', 'role', 'sups', 'phone', 'active', 'cv', 'temp', 'pinLog'])
+          && n.name is string && n.name.size() > 0 && n.name.size() <= 60 && n.role in ['employee', 'supervisor']
+          && n.sups is list && n.phone is string && n.phone.size() <= 20
+          && n.active == true && n.cv == 1 && n.temp == true && n.pinLog == [];
+      }
       // أي رقم مؤقت جديد من المدير لازم ينكتب في السجل، والسجل ما ينقص
       allow update: if (admin() && adminEdit()) || (sesOk() && ses().pid == id && ownPin());
       function adminEdit() {
