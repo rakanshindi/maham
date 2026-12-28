@@ -8,6 +8,13 @@
 <meta name="theme-color" content="#085041">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="المهام">
+<!-- تسريع: نجهز الاتصال بسيرفر Google وملفات Firebase بدري. لو تغيّر رقم الإصدار تحت غيّره هنا -->
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
@@ -113,7 +120,7 @@ main.flat{padding:0 0 calc(16px + var(--sb));gap:0;background:#fff}main.flat:has
 .pt.hd{min-height:44px;background:var(--pale);color:var(--deep);font-size:14px;font-weight:700;border:0;position:sticky;top:0;z-index:2}.pt b{font-size:16px;line-height:1.4;display:block;overflow-wrap:anywhere}.pt .v{font-size:22px;font-weight:700;color:var(--deep)}.pt .v.l{color:var(--red);background:var(--redbg);width:40px;height:40px;border-radius:12px;display:grid;place-items:center}.pt.ft2{border:0;font-weight:700;color:var(--deep)}.pt.ft2 .v.l{background:none}.pt.ft2 .c{font-size:13px;line-height:1.4}
 .wait{position:fixed;inset:0;z-index:35;background:rgba(4,40,33,.45);display:none;place-items:center;color:#fff;font-weight:700}.wait.on{display:grid}
 </style>
-<div id="app"></div>
+<div id="app"><div class="empty" role="status" style="margin:auto">جاري التحميل…</div></div>
 <div id="ov"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
 <div id="pk" role="dialog" aria-modal="true"></div>
 <div id="full"><img alt="الصورة مكبرة"><button type="button">إغلاق</button></div>
