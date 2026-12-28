@@ -1,10 +1,12 @@
 export const HOUR = 3600e3;
 // مين يستلم الإشعار ووش نصه
 // managers: المدراء الشغالين مع المدير الأساسي، يوصلهم طلب الاعتماد إذا ما تحدد معتمد
-export function message(o, t, managers = []) {
-  const to = ["created", "edited", "approved", "rejected", "returned", "cancelled", "lost"].includes(o.ev) ? t.emp : ["review", "blocked"].includes(o.ev) ? (t.apv?.length ? t.apv : t.mgr ? [t.by, ...managers] : t.by) : o.by === t.emp ? t.by : t.emp;
-  const list = [...new Set([to].flat())].filter(x => x !== o.by && !(["review", "blocked"].includes(o.ev) && x === t.emp)); if (!list.length) return null;
-  const title = { created: t.urgent ? "مهمة عاجلة جديدة" : "مهمة جديدة", edited: "تعديل على مهمتك", approved: "تم اعتماد مهمتك", rejected: "تم رفض مهمتك", returned: "رجعت لك المهمة", cancelled: "تم إلغاء المهمة", review: "مهمة تنتظر اعتمادك", blocked: "مهمة متعذرة", msg: "رسالة جديدة على مهمة", lost: "تم اختيار سعر ثاني", ...(t.rfq ? { created: "طلب تسعير جديد", review: "وصلت تسعيرة تنتظر اعتمادك", approved: "تم اعتماد تسعيرتك", rejected: "تم رفض تسعيرتك" } : {}) }[o.ev];
+// q: التسعيرة نفسها، لإشعار كل تسعيرة
+export function message(o, t, managers = [], q = null) {
+  const to = ["created", "edited", "approved", "rejected", "returned", "cancelled", "lost"].includes(o.ev) ? t.emp : ["review", "blocked", "quote"].includes(o.ev) ? (t.apv?.length ? t.apv : t.mgr ? [t.by, ...managers] : t.by) : o.by === t.emp ? t.by : t.emp;
+  const list = [...new Set([to].flat())].filter(x => x !== o.by && !(["review", "blocked", "quote"].includes(o.ev) && x === t.emp)); if (!list.length) return null;
+  const title = { created: t.urgent ? "مهمة عاجلة جديدة" : "مهمة جديدة", edited: "تعديل على مهمتك", approved: "تم اعتماد مهمتك", rejected: "تم رفض مهمتك", returned: "رجعت لك المهمة", cancelled: "تم إلغاء المهمة", review: "مهمة تنتظر اعتمادك", blocked: "مهمة متعذرة", msg: "رسالة جديدة على مهمة", lost: "تم اختيار سعر ثاني", ...(t.rfq ? { created: "طلب تسعير جديد", quote: `تسعيرة جديدة من ${t.empName}`, review: `${t.empName} خلص التسعير وينتظر اعتمادك`, approved: "تم اعتماد تسعيرتك", rejected: "تم رفض تسعيرتك" } : {}) }[o.ev];
+  if (o.ev === "quote") { if (!title || !t.open || !q) return null; const p = Math.round(q.price * (q.vat ? 1 : 1.15) * 100) / 100; return { to: list, title, body: `${q.shop}، ${p.toLocaleString("en-US")} ريال شامل الضريبة\n${t.title}`, tag: o.task + o.ev + o.at, task: o.task }; }
   return title ? { to: list, title, body: `${t.title}\n${t.placeName}`, tag: o.task + o.ev, task: o.task } : null;
 }
 // التذكير قبل الموعد بثلاث ساعات، ثم عند التأخير (للموظف ولمن كلفه)

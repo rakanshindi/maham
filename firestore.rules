@@ -84,9 +84,9 @@ service cloud.firestore {
         && (boss() || (request.resource.data.sups == mem(request.resource.data.emp).sups
           && request.resource.data.emp != ses().pid
           && request.resource.data.get('mgr', false) == false && request.resource.data.get('apv', []).size() == 0));
-      allow update: if (staffOf(resource.data) && (admin() || !isMine(resource.data)) && staffChange()) || (isMine(resource.data) && empChange(id));
+      allow update: if (staffOf(resource.data) && (admin() || !isMine(resource.data)) && staffChange(id)) || (isMine(resource.data) && empChange(id));
 
-      function staffChange() {
+      function staffChange(id) {
         let o = resource.data; let n = request.resource.data;
         return o.open == true && n.by == o.by && n.createdAt == o.createdAt
           && (boss() || (n.get('mgr', false) == o.get('mgr', false) && n.get('apv', []) == o.get('apv', [])
@@ -94,6 +94,9 @@ service cloud.firestore {
             && (o.get('mgr', false) == false || n.diff(o).affectedKeys().hasOnly(['status', 'statusAt', 'updatedAt', 'afterId', 'open', 'closedAt', 'closedMonth', 'purgeAt', 'pick', 'was']))))
           && (n.status == o.status
             || (n.status == 'approved' && o.status == 'review' && n.open == false && canOk(o))
+            // التسعيرة تنعتمد قبل ما يخلص الموظف، بشرط إنها موجودة وما انرفضت
+            || (n.status == 'approved' && o.get('rfq', '') != '' && o.status in ['new', 'doing', 'rejected'] && n.open == false && canOk(o)
+              && !('st' in get(/databases/$(db)/documents/tasks/$(id)/quotes/$(n.pick)).data))
             || (n.status == 'rejected' && o.status == 'review' && canOk(o))
             || (n.status == 'new' && (boss() || canOk(o)))
             || (n.status == 'lost' && n.open == false && o.get('rfq', '') != '' && canOk(o))

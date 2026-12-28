@@ -13,7 +13,7 @@ const queue = [], ob = await db.collection("outbox").limit(300).get();
 const st = db.doc("state/notify"), last = (await st.get()).data() || {}, scan = now - (last.scan || 0) > HOUR * .9;
 const members = new Map((ob.size || scan ? (await db.collection("members").get()).docs : []).map(d => [d.id, d.data()])), active = id => id === "admin" || members.get(id)?.active === true;
 const managers = ["admin", ...[...members].filter(([, m]) => m.role === "manager" && m.active).map(([id]) => id)];
-for (const d of ob.docs) { const o = d.data(); if (now - o.at < 48 * HOUR) { const t = (await db.doc("tasks/" + o.task).get()).data(), m = t && message(o, t, managers); if (m) for (const to of m.to) queue.push({ ...m, to }); } }
+for (const d of ob.docs) { const o = d.data(); if (now - o.at < 48 * HOUR) { const t = (await db.doc("tasks/" + o.task).get()).data(), q = t && o.ev === "quote" ? (await db.collection(`tasks/${o.task}/quotes`).where("at", "==", o.at).limit(1).get()).docs[0]?.data() : null, m = t && message(o, t, managers, q); if (m) for (const to of m.to) queue.push({ ...m, to }); } }
 if (scan) {
   for (const d of (await db.collection("tasks").where("open", "==", true).get()).docs) { const r = reminder(d.id, d.data(), now); if (r) { queue.push(...r.msgs); await d.ref.update(r.mark); } }
   // حذف صور المهام المنتهية من 90 يوم، والسجل يبقى
