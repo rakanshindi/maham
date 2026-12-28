@@ -30,6 +30,14 @@ service cloud.firestore {
           && request.resource.data.temp == true && request.resource.data.cv == 1
           && !exists(/databases/$(db)/documents/members/$(request.resource.data.pid))
           && getAfter(/databases/$(db)/documents/members/$(request.resource.data.pid)).data.role in ['employee', 'supervisor'])
+        // أو رقم مؤقت جديد لموظف أو مشرف موجود، ولازم يتسجل في حسابه بنفس العملية
+        || (boss() && request.resource.data.keys().hasOnly(['pid', 'cv', 'temp'])
+          && request.resource.data.temp == true
+          && exists(/databases/$(db)/documents/members/$(request.resource.data.pid))
+          && mem(request.resource.data.pid).role in ['employee', 'supervisor']
+          && request.resource.data.cv == mem(request.resource.data.pid).cv + 1
+          && getAfter(/databases/$(db)/documents/members/$(request.resource.data.pid)).data.cv == request.resource.data.cv
+          && getAfter(/databases/$(db)/documents/members/$(request.resource.data.pid)).data.temp == true)
         || (!admin() && sesOk() && request.resource.data.keys().hasOnly(['pid', 'cv', 'temp'])
           && request.resource.data.pid == ses().pid && request.resource.data.temp == false
           && request.resource.data.cv == me().cv + 1
@@ -47,7 +55,7 @@ service cloud.firestore {
     match /members/{id} {
       allow read: if boss() || (sesOk() && ses().pid == id) || (sup() && ses().pid in resource.data.sups);
       allow delete: if admin();
-      // المدير يضيف موظف أو مشرف فقط. حساب المدير وتعديل الحسابات للمدير الأساسي
+      // المدير يضيف ويعدل الموظفين والمشرفين فقط. حسابات المدراء والحذف للمدير الأساسي
       allow create: if admin() || (boss() && id != 'admin' && newStaff(request.resource.data));
       function newStaff(n) {
         return n.keys().hasOnly(['name', 'role', 'sups', 'phone', 'active', 'cv', 'temp', 'pinLog'])
@@ -56,12 +64,22 @@ service cloud.firestore {
           && n.active == true && n.cv == 1 && n.temp == true && n.pinLog == [];
       }
       // أي رقم مؤقت جديد من المدير لازم ينكتب في السجل، والسجل ما ينقص
-      allow update: if (admin() && adminEdit()) || (sesOk() && ses().pid == id && ownPin());
+      allow update: if (admin() && adminEdit()) || (boss() && mgrEdit()) || (sesOk() && ses().pid == id && ownPin());
       function adminEdit() {
         let o = resource.data; let n = request.resource.data;
         return id == 'admin' || (n.get('pinLog', []).size() >= o.get('pinLog', []).size() && n.get('pinAt', 0) == o.get('pinAt', 0)
           && (n.cv == o.cv && n.get('temp', false) == o.get('temp', false)
             || (n.temp == true && n.cv == o.cv + 1 && n.pinLog.size() == o.get('pinLog', []).size() + 1)));
+      }
+      // المدير يعدل بيانات الموظف أو المشرف، أو يسوي له رقم مؤقت مسجل، وما يرفع أحد لمدير
+      function mgrEdit() {
+        let o = resource.data; let n = request.resource.data; let ch = n.diff(o).affectedKeys();
+        return id != 'admin' && o.role in ['employee', 'supervisor'] && n.role in ['employee', 'supervisor']
+          && ((ch.hasOnly(['name', 'role', 'sups', 'phone', 'active'])
+              && n.name is string && n.name.size() > 0 && n.name.size() <= 60 && n.sups is list
+              && n.get('phone', '') is string && n.get('phone', '').size() <= 20 && n.active is bool)
+            || (ch.hasOnly(['cv', 'temp', 'pinLog']) && n.temp == true && n.cv == o.cv + 1
+              && n.pinLog.size() == o.get('pinLog', []).size() + 1 && n.pinLog.hasAll(o.get('pinLog', []))));
       }
       function ownPin() {
         let o = resource.data; let n = request.resource.data;
