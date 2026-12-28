@@ -39,9 +39,9 @@ main{flex:1;overflow-y:auto;padding:16px 16px calc(16px + var(--sb));display:fle
 main:has(+nav),main.chat{padding-bottom:16px}nav{display:flex;background:#fff;border-top:1px solid var(--line);padding:4px 8px calc(4px + var(--sb))}.an nav{padding-bottom:calc(10px + var(--sb))}
 nav button{flex:1;font-size:13px;color:var(--soft);display:flex;flex-direction:column;align-items:center;padding:5px}
 nav button[aria-current=page]{color:var(--deep);background:var(--pale);font-weight:700}
-.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.sum button{background:#fff;padding:10px 6px;line-height:1.3;font-size:14px}.sum b{display:block;font-size:26px}
-.sum .on1{background:var(--redbg);color:var(--red)}.sum .on2{background:var(--orgbg);color:var(--org)}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sum button{background:#fff;padding:10px 3px;line-height:1.3;font-size:13px}.sum b{display:block;font-size:26px}
+.sum .on3{background:#e3ecfd;color:#1a4fb4}.sum .on1{background:var(--redbg);color:var(--red)}.sum .on2{background:var(--orgbg);color:var(--org)}
 .places{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 @media(min-width:620px){.places{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .pl{background:#fff;border-radius:14px;padding:10px 4px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;font-size:12px;min-height:84px;overflow-wrap:anywhere}
@@ -99,11 +99,18 @@ label,.lab{font-size:14px;font-weight:500;display:block}label>input,label>textar
 /* أزرار الرئيسية والتكبير والتصغير، داخل التطبيق فقط */
 #app,#ov,#pk,#gate,#upd{zoom:var(--z,1)}
 html.hz input:not(.code),html.hz textarea,html.hz select{font-size:calc(16px / min(1,var(--z,1)))}
-html.hz main:not(.chat){padding-bottom:calc(158px / var(--z,1) + var(--sb))}html.hz main.chat{padding-left:calc(58px / var(--z,1))}
-html.zl .places{grid-template-columns:repeat(3,minmax(0,1fr))}html.zl .top h1{font-size:18px}html.zl .top .r{gap:4px}html.zl .top .r .b{padding:8px 10px;gap:4px}
-#hbar{position:fixed;left:8px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:27;display:flex;flex-direction:column;gap:6px}
-#hbar button{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;background:var(--deep);color:#fff;border:1.5px solid rgba(255,255,255,.75);box-shadow:0 3px 10px rgba(0,0,0,.25);display:grid;place-items:center}#hbar button:active{transform:scale(.92)}#hbar svg{width:22px;height:22px;stroke-width:2.2}
-#ov.on~#hbar,#pk.on~#hbar,#full.on~#hbar,html.kb #hbar,#hbar.off{display:none}
+.br.ha{display:flex;align-items:center;gap:4px;padding-bottom:4px}.br.ha>span{flex:1;font-size:16px;line-height:1.35}.br.ha>div{width:88px;flex:none;display:flex}.br.ha>div:last-child{justify-content:flex-end}@media(max-width:380px){.br.ha>span{font-size:13px}}
+.br.ha button{width:44px;height:44px;padding:0;display:grid;place-items:center;color:#fff}.br.ha button:active{background:rgba(255,255,255,.15)}
+html.zl .places{grid-template-columns:repeat(3,minmax(0,1fr))}html.zl .top h1{font-size:18px}html.zl .top .r{gap:4px;flex-wrap:wrap}html.zl .top .g1{flex:1 1 38%}html.zl .br.ha{flex-wrap:wrap;justify-content:space-between}html.zl .br.ha>span{order:3;flex:1 0 100%}html.zl .pt{grid-template-columns:minmax(0,1fr) 32px 44px 46px}html.zl .pt.n3{grid-template-columns:minmax(0,1fr) 38px 48px}html.zl .pt.hd{font-size:12px}html.zl .pt b{font-size:14px}html.zl .tabs{gap:10px}html.zl .sum{grid-template-columns:repeat(2,minmax(0,1fr))}html.zl .top .r .b{padding:8px 10px;gap:4px}
+/* صفحات المهام والموظفين: أسطر بعرض الصفحة */
+main.flat{padding:0 0 calc(16px + var(--sb));gap:0;background:#fff}main.flat:has(+nav){padding-bottom:16px}main.flat>.nag,main.flat>.fl,main.flat>.b,main.flat>.sm{margin:12px 16px;flex:none}main.flat>.fl{background:var(--bg)}
+.tabs{display:flex;justify-content:space-between;gap:4px;padding:0 12px;border-bottom:1px solid var(--line);overflow-x:auto;flex:none;position:sticky;top:0;background:#fff;z-index:2}.tabs button{flex:none;min-height:48px;padding:0 4px;font-size:15px;color:var(--soft);border-radius:0;white-space:nowrap}.tabs button.l1{color:var(--red);font-weight:500}.tabs button[aria-pressed=true]{color:var(--deep);font-weight:700;box-shadow:inset 0 -3px 0 var(--deep)}
+.gh{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--pale);color:var(--deep);font-size:16px;flex:none}.gh i{width:32px;height:32px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-style:normal;font-size:15px;flex:none}.gh .red{font-size:14px}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:9px 16px;border-radius:0;border-bottom:1px solid var(--line);text-align:start;flex:none}.row b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:15px;line-height:1.45}.row .sm{display:block;font-size:13px;line-height:1.5}.row .sm strong{font-weight:700}
+.row .ring,.dot{width:60px;height:60px;flex:none}.row .ring svg{stroke-width:3.5}.row .ring>span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px}.row .ring>span em{font-style:normal;font-size:18px;line-height:1}.row .ring.x{font-size:11px;background:var(--redbg);border-radius:50%}
+.dot{border-radius:50%;display:grid;place-items:center;background:var(--pale);color:var(--teal)}.dot.review,.dot.blocked{background:var(--orgbg);color:var(--org)}.dot.approved{background:var(--teal);color:#fff}.dot.cancelled,.dot.lost{background:#e7eae9;color:#4b5653}
+.pt{display:grid;grid-template-columns:minmax(0,1fr) 46px 58px 62px;align-items:center;gap:4px;width:100%;padding:0 16px;border-radius:0;border-bottom:1px solid var(--line);min-height:72px;text-align:start;flex:none}.pt.n3{grid-template-columns:minmax(0,1fr) 56px 64px}.pt>*{text-align:center;justify-self:center}.pt>:first-child{text-align:start;justify-self:stretch}
+.pt.hd{min-height:44px;background:var(--pale);color:var(--deep);font-size:14px;font-weight:700;border:0;position:sticky;top:0;z-index:2}.pt b{font-size:16px;line-height:1.4;display:block;overflow-wrap:anywhere}.pt .v{font-size:22px;font-weight:700;color:var(--deep)}.pt .v.l{color:var(--red);background:var(--redbg);width:40px;height:40px;border-radius:12px;display:grid;place-items:center}.pt.ft2{border:0;font-weight:700;color:var(--deep)}.pt.ft2 .v.l{background:none}.pt.ft2 .c{font-size:13px;line-height:1.4}
 .wait{position:fixed;inset:0;z-index:35;background:rgba(4,40,33,.45);display:none;place-items:center;color:#fff;font-weight:700}.wait.on{display:grid}
 </style>
 <div id="app"></div>
@@ -133,7 +140,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const P = {
   home: "M4 11l8-7 8 7v9H4zM10 20v-6h4v6", list: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", people: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-4 2.500-6 6-6s6 2 6 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3 2.700 3 5.500",
   building: "M5 21V4h10v17M15 9h4v12M3 21h18M8 8h4M8 12h4M8 16h4", project: "M4 21h16M8 21V4h3v17M4 8h16M11 4l9 4M17 8v5M15 13h4v3h-4z", errand: "M3 16v-4l2-5h11l4 5v4zM3 12h17M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM16.500 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
-  quote: "M4 4h8l8 8-8 8-8-8zM8 8h.01", maintenance: "M14 6a4 4 0 0 1 5-3l-2.500 3 1.500 2L21 7a4 4 0 0 1-5.500 4.500L7 20a2 2 0 0 1-3-3l8.500-8.500A4 4 0 0 1 14 6z", back: "M9 5l7 7-7 7", plus: "M12 5v14M5 12h14", cam: "M4 8h4l1.500-3h5L16 8h4v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z", img: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01", send: "M20 4L3 11l7 3zM20 4l-7 17-3-7", user: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 3-7 8-7s8 2 8 7", edit: "M4 20l1-5L16 4l4 4L9 19z", check: "M5 12l5 5 9-10"
+  quote: "M4 4h8l8 8-8 8-8-8zM8 8h.01", maintenance: "M14 6a4 4 0 0 1 5-3l-2.500 3 1.500 2L21 7a4 4 0 0 1-5.500 4.500L7 20a2 2 0 0 1-3-3l8.500-8.500A4 4 0 0 1 14 6z", back: "M9 5l7 7-7 7", plus: "M12 5v14M5 12h14", minus: "M5 12h14", bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4", nobell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4M3 3l18 18", clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2", cam: "M4 8h4l1.500-3h5L16 8h4v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z", img: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01", send: "M20 4L3 11l7 3zM20 4l-7 17-3-7", user: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 3-7 8-7s8 2 8 7", edit: "M4 20l1-5L16 4l4 4L9 19z", check: "M5 12l5 5 9-10"
 };
 const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const ST = { new: "جديدة", doing: "قيد التنفيذ", review: "بانتظار الاعتماد", rejected: "مرفوضة", blocked: "متعذرة", approved: "معتمدة", cancelled: "ملغية", lost: "تم اختيار سعر ثاني" };
@@ -314,7 +321,8 @@ const inApp = ["standalone", "fullscreen", "minimal-ui"].some(m => matchMedia(`(
 const homeA = c => inApp && !be.demo ? `<a href="/rawabit/" class="${c}" aria-label="الرئيسية">${ic("home")}${c === "ib" ? "" : "الرئيسية"}</a>` : "";
 const nag = () => inApp || be.demo || Date.now() - (+ls.get("mahamNag") || 0) < 7 * 864e5 ? "" : `<div class="nag"><span class="g1">الإشعارات توصلك من التطبيق على جوالك</span><a href="/rawabit/">ثبت التطبيق</a><button type="button" data-a="nag" aria-label="إخفاء التنبيه">✕</button></div>`;
 const demoBar = () => be.demo ? `<div class="demo"><span>نسخة تجربة، بيانات وهمية</span><button type="button" data-a="swap">تغيير الدور</button></div>` : "";
-const top = (t, s, r = "") => `${demoBar()}<header class="top">${cur().task ? "" : `<div class="br">مهام شركة غسان القابضة</div>`}<div class="r">${stack.length > 1 ? `<button type="button" class="ib" data-a="back" aria-label="رجوع">${ic("back")}</button>` : ""}<div class="g1"><h1>${esc(t)}</h1>${s ? `<div class="sm">${esc(s)}</div>` : ""}</div>${r}</div></header>`;
+const appBar = t => inApp ? `<div class="br ha"><div><button type="button" data-h="home" aria-label="الرئيسية">${ic("home")}</button></div><span>${t}</span><div><button type="button" data-h="in" aria-label="تكبير">${ic("plus")}</button><button type="button" data-h="out" aria-label="تصغير">${ic("minus")}</button></div></div>` : t ? `<div class="br">${t}</div>` : "";
+const top = (t, s, r = "") => `${demoBar()}<header class="top">${appBar(cur().task ? "" : "مهام شركة غسان القابضة")}<div class="r">${stack.length > 1 ? `<button type="button" class="ib" data-a="back" aria-label="رجوع">${ic("back")}</button>` : ""}<div class="g1"><h1>${esc(t)}</h1>${s ? `<div class="sm">${esc(s)}</div>` : ""}</div>${r}</div></header>`;
 const addB = () => `<button type="button" class="b w" data-a="add">${ic("plus")} مهمة</button>`;
 const accB = () => `<button type="button" class="ib" data-a="acc" aria-label="حسابي">${ic("user")}</button>`;
 const stTag = t => isLate(t) ? `<span class="st late">متأخرة</span>` : `<span class="st ${t.status}">${ST[t.status]}</span>`;
@@ -327,10 +335,25 @@ const cdIn = t => {
   const left = t.due - Date.now(), late = left < 0, k = late ? 1 : Math.min(1, left / Math.max(MIN, t.due - t.from)), C = 131.9;
   return `<span class="ring ${late ? "x" : k <= .25 ? "o" : ""}" role="img" aria-label="${late ? "فات الموعد" : "باقي " + spanTxt(left)}"><svg viewBox="0 0 50 50" aria-hidden="true"><circle class="bg" cx="25" cy="25" r="21"/><circle cx="25" cy="25" r="21" stroke-linecap="round" stroke-dasharray="${(C * k).toFixed(1)} ${C}"/></svg><span>${late ? "!" : leftTxt(left)}</span></span>` + (late ? `<span class="st late">متأخرة ${spanTxt(-left)}</span>` : stTag(t));
 };
+// دايرة الوقت في القائمة: الرقم وتحته الوحدة، والمتأخرة حمراء فيها كم تأخرت
+const unitOf = ms => { const [n, a, b] = ms < HR ? [Math.max(1, Math.floor(ms / MIN)), "دقيقة", "دقايق"] : ms < 2 * DAY ? [Math.floor(ms / HR), "ساعة", "ساعات"] : [Math.floor(ms / DAY), "يوم", "أيام"]; return [n, n > 1 && n < 11 ? b : a]; };
+const cdRow = t => {
+  if (!["new", "doing", "rejected"].includes(t.status)) return `<span class="dot ${esc(t.status)}">${ic(t.status === "approved" ? "check" : t.status === "review" ? "send" : "clock")}</span>`;
+  if (!t.due) return `<span class="dot">${ic("clock")}</span>`;
+  const left = t.due - Date.now(), late = left < 0, k = late ? 1 : Math.min(1, left / Math.max(MIN, t.due - t.from)), C = 131.9, [n, u] = unitOf(Math.abs(left));
+  return `<span class="ring ${late ? "x" : k <= .25 ? "o" : ""}" role="img" aria-label="${late ? "متأخرة " : "باقي "}${spanTxt(Math.abs(left))}"><svg viewBox="0 0 50 50" aria-hidden="true"><circle class="bg" cx="25" cy="25" r="21"/><circle cx="25" cy="25" r="21" stroke-linecap="round" stroke-dasharray="${(C * k).toFixed(1)} ${C}"/></svg><span><em>${n}</em>${u}</span></span>`;
+};
 const cdTag = t => { const d = { due: t.due || 0, from: Math.max(t.createdAt || 0, t.showAt || 0), status: t.status }; return `<span class="cd" data-due="${d.due}" data-from="${d.from}" data-status="${esc(d.status)}">${cdIn(d)}</span>`; };
-const cdTick = () => $$(".cd").forEach(e => { const h = cdIn({ due: +e.dataset.due, from: +e.dataset.from, status: e.dataset.status }); if (e._h !== h) { e._h = h; e.innerHTML = h; } });
-const sentTxt = t => t.status === "review" && !t.emps && t.statusAt ? `<br>أرسلها: ${esc(when(t.statusAt))}` : "";
-const card = t => `<button type="button" class="task" data-a="${t.emps ? "rfq" : "task"}" data-id="${esc(t.emps ? t.rfq : t.id)}">${kindIc(t)}<span class="g1"><b>${esc(t.title)}</b><span class="sm">${t.urgent && t.open ? '<b class="red" style="display:inline">عاجل</b>، ' : ""}${esc([t.placeName, staff() ? t.empName : ""].filter(Boolean).join("، ") || kindOf(t.kind).name)}<br>${t.open ? esc(dueTxt(t)) : "انتهت " + esc(dayName(t.closedAt))}${sentTxt(t)}</span></span>${cdTag(t)}</button>`;
+const cdTick = () => $$(".cd").forEach(e => { const h = (e.dataset.row ? cdRow : cdIn)({ due: +e.dataset.due, from: +e.dataset.from, status: e.dataset.status }); if (e._h !== h) { e._h = h; e.innerHTML = h; } });
+const row = t => { const d = { due: t.due || 0, from: Math.max(t.createdAt || 0, t.showAt || 0), status: t.status }, w = isLate(t) || t.status === "new" ? "" : ST[t.status];
+  return `<button type="button" class="row" data-a="${t.rfq && staff() && t.emp !== S.me.id ? "rfq" : "task"}" data-id="${esc(t.rfq && staff() && t.emp !== S.me.id ? t.rfq : t.id)}"><span class="cd" data-row="1" data-due="${d.due}" data-from="${d.from}" data-status="${esc(d.status)}">${cdRow(d)}</span><span class="g1"><b>${esc(t.title)}</b><span class="sm">${t.urgent && t.open ? '<strong class="red">عاجل</strong>، ' : ""}${esc([t.placeName || kindOf(t.kind).name, t.open ? dueTxt(t) : "انتهت " + dayName(t.closedAt)].join("، "))}</span>${w ? `<span class="sm"><strong class="${t.status === "rejected" ? "red" : waits(t) ? "org" : ""}">${w}</strong>${t.status === "review" && t.statusAt ? "، أرسلها " + esc(when(t.statusAt)) : ""}</span>` : ""}</span></button>`; };
+// المهام تحت اسم كل موظف. طلب التسعير تطلع نسخة كل موظف تحت اسمه
+function byEmp(r) {
+  const f = S.f, s = f.st || "open", d = day0(), fits = t => s === "open" ? t.open : s === "late" ? isLate(t) : s === "wait" ? waitsMe(t) : s === "done" ? t.status === "approved" && t.closedAt >= d : s === "all" || t.status === s, g = new Map();
+  for (const t of r) { let l = [t]; if (t.emps) { const c = copiesOf(t.rfq).filter(x => x.emp !== S.me.id && (!f.emp || x.emp === f.emp)); l = c.filter(fits); if (!l.length) l = c; } for (const x of l) { if (!g.has(x.emp)) g.set(x.emp, { name: x.empName, l: [] }); g.get(x.emp).l.push(x); } }
+  return [...g.values()].map(e => ({ ...e, late: e.l.filter(isLate).length, w: e.l.filter(waitsMe).length })).sort((a, b) => b.late - a.late || b.w - a.w || b.l.length - a.l.length || a.name.localeCompare(b.name, "ar"))
+    .map(e => `<h2 class="gh"><i aria-hidden="true">${esc([...e.name.trim()][0] || "")}</i><span class="g1">${esc(e.name)}</span>${e.late ? `<span class="red">${e.late} متأخرة</span>` : ""}</h2>${e.l.sort(order).map(row).join("")}`).join("");
+}
 // المهمة ممكن تكون على مكان واحد أو أكثر
 // التسعير اللي بدون مكان ينعرض في مربع تسعيرات، والباقي في بدون مكان. عرض فقط، والمحفوظ في المهمة ما يتغير
 const NOPL = { quotes: "تسعيرات", none: "بدون مكان" };
@@ -372,13 +395,13 @@ async function savePin(bad) {
   try { await be.setPin(a, S.me); return true; } catch (e) { console.error(e); return bad(e.code === "permission-denied" ? "هذا الرقم ما ينفع، اختر رقم ثاني" : "ما تم الحفظ، تأكد من النت وجرب مرة ثانية"); }
 }
 function pinPage() {
-  $("#app").innerHTML = `<div class="login"><form id="pf"><h1>أهلا ${esc(S.me.name)}</h1><p>اختر رقمك السري الخاص. ما يشوفه أحد غيرك، ولا المدير. كل شيء يُرسل منه يُحسب عليك، فلا تعطيه أحد.</p>${pinFields}<div class="sm" style="color:var(--mint)">8 أرقام أو أكثر. لا تختار رقم جوالك أو تاريخ ميلادك.</div><div class="err" role="alert"></div><button class="b l">حفظ والدخول</button><button type="button" class="lk" data-a="out">خروج</button></form></div>`;
+  $("#app").innerHTML = `<div class="login"><form id="pf"><h1>أهلا ${esc(S.me.name)}</h1><p>اختر رقمك السري الخاص. ما يشوفه أحد غيرك، ولا المدير. كل شيء يُرسل منه يُحسب عليك، فلا تعطيه أحد.</p>${pinFields}<div class="sm" style="color:var(--mint)">8 أرقام أو أكثر. لا تختار رقم جوالك أو تاريخ ميلادك.</div><div class="err" role="alert"></div><button class="b l">حفظ والدخول</button>${homeA("b w")}<button type="button" class="lk" data-a="out">خروج</button></form></div>`;
   $("#pf").onsubmit = async e => { e.preventDefault(); const b = $("#pf .b"), er = $("#pf .err"); er.textContent = ""; b.disabled = true; if (await savePin(m => { er.textContent = m; return false; })) { toast("تم حفظ رقمك السري"); enter({ ...S.me, temp: false, cv: S.me.cv + 1, pinAt: Date.now() }); } else b.disabled = false; };
 }
 function home() {
   const o = groupQ(others(S.open)), late = o.filter(isLate).length, w = o.filter(waitsMe).length, d = day0(), done = groupQ(others(all())).filter(t => t.status === "approved" && t.closedAt >= d).length;
   const groups = [...S.places.filter(p => p.active || boss() || o.some(t => inPlace(t, p.id))), ...(o.some(t => t.placeId === "errand") || S.me.role !== "supervisor" ? [{ id: "errand", name: destName(), type: "errand" }] : []), ...Object.entries(NOPL).filter(([id]) => o.some(t => inPlace(t, id))).map(([id, name]) => ({ id, name, type: id === "quotes" ? "quote" : "list" }))].map(p => { const ts = o.filter(t => inPlace(t, p.id)); return { ...p, n: ts.length, l: ts.filter(isLate).length, w: ts.filter(waitsMe).length }; }).sort((a, b) => (a.active === false) - (b.active === false) || (b.l + b.w) - (a.l + a.w) || b.n - a.n);
-  return top("الأماكن", S.me.name, addB() + accB()) + `<main>${nag()}${trouble()}<div class="sum"><button type="button" data-a="quick" data-v="late" class="${late ? "on1" : ""}"><b>${late}</b>متأخرة</button><button type="button" data-a="quick" data-v="wait" class="${w ? "on2" : ""}"><b>${w}</b>تنتظر الاعتماد</button><button type="button" data-a="quick" data-v="done"><b>${done}</b>خلصت اليوم</button></div>
+  return top("الأماكن", S.me.name, addB() + accB()) + `<main>${nag()}${trouble()}<div class="sum"><button type="button" data-a="quick" data-v="late" class="${late ? "on1" : ""}"><b>${late}</b>متأخرة</button><button type="button" data-a="quick" data-v="wait" class="${w ? "on2" : ""}"><b>${w}</b>تنتظر الاعتماد</button><button type="button" data-a="quick" data-v="open" class="on3"><b>${o.length}</b>المفتوحة</button><button type="button" data-a="quick" data-v="done"><b>${done}</b>خلصت اليوم</button></div>
   <div class="places">${groups.map(p => `<button type="button" class="pl" data-a="place" data-id="${esc(p.id)}">${ic(p.type)}<b>${esc(p.name)}</b>${p.active === false ? `<span class="sm">مخفي</span>` : ""}${p.n ? `<span class="sm">${tasksTxt(p.n)}</span>` : ""}${p.l ? `<i class="bl" aria-label="${p.l} متأخرة">${p.l}</i>` : ""}${p.w ? `<i class="bw" aria-label="${p.w} تنتظر الاعتماد">${p.w}</i>` : ""}</button>`).join("")}</div>
   ${boss() ? `<div class="r"><button type="button" class="b l g1" data-a="newplace">${ic("plus")} مكان جديد</button><button type="button" class="b l g1" data-a="kinds">أنواع المهام</button></div>` : ""}</main>` + nav("home");
 }
@@ -393,19 +416,22 @@ function filtered() {
 function listV(v) {
   const f = S.f, r = filtered(), pl = v.place && (v.place === "errand" ? { name: destName(), id: "errand" } : NOPL[v.place] ? { name: NOPL[v.place], id: v.place } : S.places.find(p => p.id === v.place) || { name: "" }), op = (o, x) => o.map(([k, n]) => `<option value="${esc(k)}" ${x === k ? "selected" : ""}>${esc(n)}</option>`).join("");
   const n = ["emp", "kind", "from", "to"].filter(k => f[k]).length + (!v.place && f.place ? 1 : 0), pb = pl && boss() && pl.id !== "errand" && !NOPL[pl.id] ? `<button type="button" class="ib" data-a="editplace" data-id="${esc(pl.id)}" aria-label="تعديل المكان">${ic("edit")}</button>` : "";
-  return top(pl ? pl.name : "المهام", tasksTxt(r.length), addB() + pb) + `<main>${trouble()}<div class="seg">${[["open", "المفتوحة"], ["late", "المتأخرة"], ["wait", "تنتظر"], ["done", "اليوم"], ["all", "الكل"]].map(([k, x]) => `<button type="button" data-a="st" data-v="${k}" aria-pressed="${(f.st || "open") === k}">${x}</button>`).join("")}</div>
-  <button type="button" class="b l" data-a="flt" aria-expanded="${!!S.showF}">${S.showF ? "إخفاء الفلاتر" : "فلاتر" + (n ? ` (${n})` : "")}</button>
+  const flt = `<button type="button" class="b l" data-a="flt" aria-expanded="${!!S.showF}">${S.showF ? "إخفاء الفلاتر" : "فلاتر" + (n ? ` (${n})` : "")}</button>`, base = groupQ(others(all())).filter(t => !f.place || inPlace(t, f.place)), num = { open: base.filter(t => t.open).length, late: base.filter(isLate).length };
+  return top(pl ? pl.name : "المهام", tasksTxt(r.length), (pl ? "" : flt.replace("إخفاء الفلاتر", "إخفاء")) + addB() + pb) + `<main class="flat">${trouble()}<div class="tabs">${[["open", "المفتوحة"], ["late", "المتأخرة"], ["wait", "تنتظر"], ["done", "اليوم"], ["all", "الكل"]].map(([k, x]) => `<button type="button" data-a="st" data-v="${k}" class="${k === "late" && num.late ? "l1" : ""}" aria-pressed="${(f.st || "open") === k}">${x}${num[k] ? " " + num[k] : ""}</button>`).join("")}</div>
+  ${pl ? flt : ""}
   ${S.showF ? `<div class="fl"><label>الموظف<select id="f-emp">${op([["", "الكل"], ...S.members.filter(m => m.role === "employee" || (boss() && m.role === "supervisor")).map(m => [m.id, m.name])], f.emp || "")}</select></label>${v.place ? "" : `<label>المكان<select id="f-place">${op([["", "الكل"], ...S.places.map(p => [p.id, p.name]), ["errand", destName()], ...Object.entries(NOPL)], f.place || "")}</select></label>`}<label>النوع<select id="f-kind">${op([["", "الكل"], ...kinds().map(k => [k.id, k.name])], f.kind || "")}</select></label><label>الحالة<select id="f-st">${op([["open", "المفتوحة"], ["late", "المتأخرة"], ["wait", "تنتظر الاعتماد أو متعذرة"], ["done", "خلصت اليوم"], ["all", "الكل"], ...Object.entries(ST).filter(([k]) => k !== "lost")], f.st || "open")}</select></label><label class="wd">من تاريخ<input type="date" id="f-from" value="${esc(f.from || "")}"></label><label class="wd">إلى تاريخ<input type="date" id="f-to" value="${esc(f.to || "")}"></label><button type="button" class="b l cl" data-a="clr">مسح الفلاتر</button></div>` : ""}
-  ${r.map(card).join("") || (S.ready ? `<div class="empty">ما فيه مهام بهذا الاختيار</div>` : loading())}
+  ${byEmp(r) || (S.ready ? `<div class="empty">ما فيه مهام بهذا الاختيار</div>` : loading())}
   ${["all", "approved", "cancelled"].includes(f.st) && !f.from ? `<p class="sm" style="text-align:center">المنتهية هنا من هذا الشهر. للأقدم، اختر "من تاريخ" من الفلاتر.</p>` : ""}</main>` + nav("list");
 }
 function mine() {
   const my = all().filter(t => t.emp === S.me.id), o = my.filter(t => t.open && !(t.showAt > Date.now())), c = my.filter(t => !t.open && t.closedAt > Date.now() - HIDE_H * 3600e3), g = { now: o.filter(t => !waits(t)), wait: o.filter(waits), end: c }, r = g[S.seg].sort(order);
-  return top("مهامي", S.me.name, accB()) + `<main>${nag()}${trouble()}<div class="seg">${[["now", "الحالية"], ["wait", "تنتظر الاعتماد"], ["end", "خلصت"]].map(([k, n]) => `<button type="button" data-a="seg" data-v="${k}" aria-pressed="${S.seg === k}">${n}${k !== "end" && g[k].length ? ` (${g[k].length})` : ""}</button>`).join("")}</div>${r.map(card).join("") || (S.ready ? `<div class="empty">${S.seg === "now" ? "ما عليك مهام الحين" : "ما فيه شيء هنا"}</div>` : loading())}${S.seg === "end" && r.length ? `<p class="sm" style="text-align:center">المنتهية تختفي من هنا بعد يومين</p>` : ""}</main>` + (staff() ? nav("mine") : "");
+  return top("مهامي", S.me.name, accB()) + `<main class="flat">${nag()}${trouble()}<div class="tabs">${[["now", "الحالية"], ["wait", "تنتظر الاعتماد"], ["end", "خلصت"]].map(([k, n]) => `<button type="button" data-a="seg" data-v="${k}" aria-pressed="${S.seg === k}">${n}${k !== "end" && g[k].length ? ` (${g[k].length})` : ""}</button>`).join("")}</div>${r.map(row).join("") || (S.ready ? `<div class="empty">${S.seg === "now" ? "ما عليك مهام الحين" : "ما فيه شيء هنا"}</div>` : loading())}${S.seg === "end" && r.length ? `<p class="sm" style="text-align:center">المنتهية تختفي من هنا بعد يومين</p>` : ""}</main>` + (staff() ? nav("mine") : "");
 }
 function people() {
-  const ad = S.me.role === "admin", ms = S.members.filter(m => m.role !== "admin"), rank = { manager: 0, supervisor: 1, employee: 2 };
-  return top("الموظفين", cnt(ms.length, "حساب واحد", "حسابين", "حسابات", "حساب"), ad ? `<button type="button" class="b w" data-a="newmem">${ic("plus")} حساب</button>` : "") + `<main>${ms.sort((a, b) => b.active - a.active || rank[a.role] - rank[b.role]).map(m => { const ts = S.open.filter(t => t.emp === m.id), l = ts.filter(isLate).length; return `<button type="button" class="task" data-a="${ad ? "mem" : "memt"}" data-id="${esc(m.id)}">${ic("user")}<span class="g1"><b>${esc(m.name)}</b><span class="sm">${ROLE[m.role]}${m.role === "employee" || ts.length ? "، " + tasksTxt(ts.length) : ""}${l ? `، <span class="red">${l} متأخرة</span>` : ""}${S.phones && m.active ? `<br>${S.phones.has(m.id) ? "الإشعارات شغالة" : '<span class="org">الإشعارات مو شغالة</span>'}` : ""}</span></span>${m.active ? "" : '<span class="st cancelled">موقوف</span>'}</button>`; }).join("") || `<div class="empty">ما فيه حسابات للحين</div>`}</main>` + nav("people");
+  const ad = S.me.role === "admin", ph = !!S.phones, rank = { employee: 0, supervisor: 1, manager: 2 };
+  const ms = S.members.filter(m => m.role !== "admin").map(m => { const ts = S.open.filter(t => t.emp === m.id); return { ...m, n: ts.length, l: ts.filter(isLate).length }; }).sort((a, b) => b.active - a.active || rank[a.role] - rank[b.role] || b.l - a.l || b.n - a.n), on = ms.filter(m => m.active), sum = k => ms.reduce((x, m) => x + m[k], 0), c = ph ? "pt" : "pt n3";
+  const bell = m => !ph ? "" : !m.active ? "<span></span>" : S.phones.has(m.id) ? `<span role="img" aria-label="الإشعارات شغالة" style="color:var(--teal)">${ic("bell")}</span>` : `<span role="img" aria-label="الإشعارات مو شغالة" class="org">${ic("nobell")}</span>`;
+  return top("الموظفين", cnt(ms.length, "حساب واحد", "حسابين", "حسابات", "حساب"), ad ? `<button type="button" class="b w" data-a="newmem">${ic("plus")} حساب</button>` : "") + `<main class="flat">${ms.length ? `<div class="${c} hd"><span>الاسم</span><span>مهام</span><span>متأخرة</span>${ph ? "<span>إشعارات</span>" : ""}</div>${ms.map(m => `<button type="button" class="${c}" data-a="${ad ? "mem" : "memt"}" data-id="${esc(m.id)}"><span><b>${esc(m.name)}</b><span class="sm">${ROLE[m.role]}</span>${m.active ? "" : ' <span class="st cancelled">موقوف</span>'}</span><span class="v">${m.role === "employee" || m.n ? m.n : ""}</span>${m.l ? `<span class="v l">${m.l}</span>` : "<span></span>"}${bell(m)}</button>`).join("")}<div class="${c} ft2"><span>المجموع</span><span class="v">${sum("n")}</span><span class="v l">${sum("l")}</span>${ph ? `<span class="c">${on.filter(m => S.phones.has(m.id)).length} من ${on.length} شغالة</span>` : ""}</div>` : `<div class="empty">ما فيه حسابات للحين</div>`}</main>` + nav("people");
 }
 
 /* ---------- المهمة كمحادثة ---------- */
@@ -776,7 +802,7 @@ async function pushOk(me) { const g = await limit(navigator.serviceWorker.getReg
 function gatePaint(k) {
   const g = $("#gate"); if (g.dataset.s === k) return false; g.dataset.s = k; const no = k === "denied", ios = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
   const say = k === "none" ? `<p>جوالك ما يدعم الإشعارات من التطبيق. حدث نظام الجوال، وإذا ما ضبطت بلغ المدير.</p>` : no ? `<p>افتحها من جوالك وارجع هنا:</p><ol>${(ios ? ["افتح إعدادات الآيفون", "اضغط الإشعارات", "اختر غسان القابضة", "شغل السماح بالإشعارات"] : ["اضغط مطولا على أيقونة غسان القابضة", "اضغط معلومات التطبيق", "اضغط الإشعارات وشغلها"]).map(x => `<li>${x}</li>`).join("")}</ol><p class="sm" style="color:var(--mint)">إذا ما ضبطت، احذف التطبيق من جوالك وثبته من جديد.</p>` : k === "granted" ? `<p>جوالك سامح بالإشعارات، وباقي تسجيله في موقع المهام.</p>` : `<p>عشان توصلك مهامك أول بأول. اضغط الزر، وإذا سألك الجوال اختر سماح.</p>`;
-  g.innerHTML = `<div class="login"><div class="bx"><div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></div><h1>${k === "none" ? "الإشعارات ما تشتغل على جوالك" : no ? "الإشعارات مقفلة" : "فعّل الإشعارات عشان تكمل"}</h1>${say}${k === "none" ? "" : `<button type="button" class="b w" data-a="gate">${no ? "فتحتها، كمل" : "تفعيل الإشعارات"}</button>`}<div class="err" id="gs" role="status" style="text-align:center;color:#fff"></div><button type="button" class="b l" id="gk" data-a="gateskip" ${k === "none" || gateFails > 1 ? "" : "hidden"}>كمل الحين</button><button type="button" class="lk" data-a="out">خروج من الحساب</button></div></div>`;
+  g.innerHTML = `<div class="login"><div class="bx"><div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></div><h1>${k === "none" ? "الإشعارات ما تشتغل على جوالك" : no ? "الإشعارات مقفلة" : "فعّل الإشعارات عشان تكمل"}</h1>${say}${k === "none" ? "" : `<button type="button" class="b w" data-a="gate">${no ? "فتحتها، كمل" : "تفعيل الإشعارات"}</button>`}<div class="err" id="gs" role="status" style="text-align:center;color:#fff"></div><button type="button" class="b l" id="gk" data-a="gateskip" ${k === "none" || gateFails > 1 ? "" : "hidden"}>كمل الحين</button>${homeA("b l")}<button type="button" class="lk" data-a="out">خروج من الحساب</button></div></div>`;
   g.classList.add("on"); $("#app").inert = true; return true;
 }
 async function gate() {
@@ -839,28 +865,14 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && S.
 
 /* ---------- أزرار التطبيق: الرئيسية والتكبير والتصغير ---------- */
 if (inApp) {
-  const d = document.documentElement, bar = document.createElement("div"); bar.id = "hbar"; d.classList.add("hz");
-  bar.innerHTML = `<button type="button" data-h="home" aria-label="الرئيسية">${ic("home")}</button><button type="button" data-h="in" aria-label="تكبير"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-h="out" aria-label="تصغير"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>`;
-  document.body.append(bar);
-  let z = +ls.get("mahamZoom") || 1, tall = 0, wide = 0, raf = 0;
-  // فوق القائمة السفلية وفوق خانة الكتابة دايم، وتختفي وقت الكتابة
-  const place = () => {
-    raf = 0; const h = vv?.height || innerHeight, a = document.activeElement;
-    if (wide !== innerWidth) { wide = innerWidth; tall = 0; } tall = Math.max(tall, h);
-    bar.classList.toggle("off", !!a?.matches?.("input,textarea") && tall - h > 120);
-    const e = $("#app nav") || $("#act"), r = e?.getBoundingClientRect();
-    bar.style.bottom = r?.height ? Math.max(90, innerHeight - r.top + 10) + "px" : "";
-  };
-  const soon = () => { raf ||= requestAnimationFrame(place); };
-  const zoom = v => { z = Math.round(Math.min(1.6, Math.max(.7, v)) * 10) / 10; d.style.setProperty("--z", z); d.classList.toggle("zl", z >= 1.3); ls.set("mahamZoom", z); fit(); soon(); };
-  new MutationObserver(soon).observe($("#app"), { childList: true, subtree: true, attributes: true });
-  addEventListener("resize", soon); vv?.addEventListener("resize", soon); addEventListener("focusin", soon); addEventListener("focusout", soon);
-  bar.onclick = e => {
-    const h = e.target.closest("button")?.dataset.h; if (!h) return;
+  const d = document.documentElement; d.classList.add("hz"); let z = +ls.get("mahamZoom") || 1;
+  const zoom = v => { z = Math.round(Math.min(1.6, Math.max(.7, v)) * 10) / 10; d.style.setProperty("--z", z); d.classList.toggle("zl", z >= 1.3); ls.set("mahamZoom", z); fit(); };
+  document.addEventListener("click", e => {
+    const h = e.target.closest("[data-h]")?.dataset.h; if (!h) return;
     if (h !== "home") { zoom(z + (h === "in" ? .1 : -.1)); return toast(`حجم الصفحة ${Math.round(z * 100)}%`, 1200); }
     const leave = () => { location.href = "/rawabit/"; };
     if (S.me && (busy || pushing || $("#txt")?.value.trim())) ask("ترجع للرئيسية؟", "عندك شيء ما أرسلته، وبيروح لو طلعت الحين.", "ارجع للرئيسية", null, () => { leave(); return true; }, "d"); else leave();
-  };
+  });
   zoom(z);
 }
 
