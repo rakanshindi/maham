@@ -187,7 +187,7 @@ const newCode = () => { const a = new Uint32Array(1); crypto.getRandomValues(a);
 /* ---------- التخزين: Firebase ---------- */
 async function fireBackend() {
   const [{ initializeApp }, A, F] = await Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]);
-  const app = initializeApp(FIREBASE), auth = A.getAuth(app);
+  const app = initializeApp(FIREBASE), auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence, A.browserSessionPersistence] }); // بدون نافذة دخول قوقل (ما نستخدمها): الآيفون كان ينتظرها قبل ما يفتح الحساب
   let db; try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); } catch { db = F.getFirestore(app); }
   const ref = p => F.doc(db, p), q = (c, w) => F.query(F.collection(db, c), ...w.map(x => F.where(...x)));
   const row = d => ({ id: d.id, ...d.data() });
