@@ -457,6 +457,7 @@ function lockPage() {
 }
 function render() {
   if (S.me && S.lock) return lockPage();
+  if (S.me?.temp) return $("#pf") ? undefined : pinPage(); // صاحب الرقم المؤقت يبقى على صفحة اختيار الرقم، وما ينمسح اللي كتبه
   const app = $("#app"), v = cur(), keep = $("main")?.scrollTop || 0, same = app.dataset.v === JSON.stringify(v);
   app.dataset.v = JSON.stringify(v);
   if (!S.me) return login();
@@ -951,7 +952,7 @@ const doA = {
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) doA[b.dataset.a]?.(b.dataset); });
 document.addEventListener("change", e => { const m = /^f-(\w+)$/.exec(e.target.id); if (!m) return; S.f[m[1]] = e.target.value; const { from, to } = S.f; if (from) { const d = new Date(from + "T00:00"), end = to ? new Date(to + "T00:00") : new Date(); for (d.setDate(1); d <= end && S.months.size < 60; d.setMonth(d.getMonth() + 1)) month(ym(d)); } render(); });
 $("#full").onclick = () => $("#full").classList.remove("on");
-setInterval(() => { if (S.me) { month(ym(Date.now())); if (cur().tab === "log") return; if (!cur().task && !S.showF) render(); else cdTick(); } }, 60000);
+setInterval(() => { if (S.me && !S.me.temp && !S.lock) { month(ym(Date.now())); if (cur().tab === "log") return; if (!cur().task && !S.showF) render(); else cdTick(); } }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me) cdTick(); });
 
 /* ---------- أزرار التطبيق: الرئيسية والتكبير والتصغير ---------- */
