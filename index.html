@@ -110,6 +110,7 @@ html.hz input:not(.code),html.hz textarea,html.hz select{font-size:calc(16px / m
 .br.ha button{width:44px;height:44px;padding:0;display:grid;place-items:center;color:#fff}.br.ha button:active{background:rgba(255,255,255,.15)}
 html.zl .places{grid-template-columns:repeat(3,minmax(0,1fr))}html.zl .top h1{font-size:18px}html.zl .top .r{gap:4px;flex-wrap:wrap}html.zl .top .g1{flex:1 1 38%}html.zl .br.ha{flex-wrap:wrap;justify-content:space-between}html.zl .br.ha>span{order:3;flex:1 0 100%}html.zl .pt{grid-template-columns:minmax(0,1fr) 32px 44px 46px}html.zl .pt.n3{grid-template-columns:minmax(0,1fr) 38px 48px}html.zl .pt.hd{font-size:12px}html.zl .pt b{font-size:14px}html.zl .tabs{gap:10px}html.zl .sum{grid-template-columns:repeat(2,minmax(0,1fr))}html.zl .top .r .b{padding:8px 10px;gap:4px}
 /* صفحات المهام والموظفين: أسطر بعرض الصفحة */
+.lgh{padding:12px 16px}.lgh select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 12px}.lgr{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;padding:10px 16px;border-bottom:1px solid var(--line);flex:none}.lgr time,.lgr small{color:var(--soft);font-size:13px}.lgr time{direction:ltr}.lgr span{flex:1 1 100%;white-space:pre-line;overflow-wrap:anywhere;font-size:15px}
 main.flat{padding:0 0 calc(16px + var(--sb));gap:0;background:#fff}main.flat:has(+nav){padding-bottom:16px}main.flat>.nag,main.flat>.fl,main.flat>.b,main.flat>.sm{margin:12px 16px;flex:none}main.flat>.fl{background:var(--bg)}
 .tabs{display:flex;justify-content:space-between;gap:4px;padding:0 12px;border-bottom:1px solid var(--line);overflow-x:auto;flex:none;position:sticky;top:0;background:#fff;z-index:2}.tabs button{flex:none;min-height:48px;padding:0 4px;font-size:15px;color:var(--soft);border-radius:0;white-space:nowrap}.tabs button.l1{color:var(--red);font-weight:500}.tabs button[aria-pressed=true]{color:var(--deep);font-weight:700;box-shadow:inset 0 -3px 0 var(--deep)}
 .gh{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--pale);color:var(--deep);font-size:16px;flex:none}.gh i{width:32px;height:32px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-style:normal;font-size:15px;flex:none}.gh .red{font-size:14px}
@@ -147,7 +148,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const P = {
   home: "M4 11l8-7 8 7v9H4zM10 20v-6h4v6", list: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", people: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-4 2.500-6 6-6s6 2 6 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3 2.700 3 5.500",
   building: "M5 21V4h10v17M15 9h4v12M3 21h18M8 8h4M8 12h4M8 16h4", project: "M4 21h16M8 21V4h3v17M4 8h16M11 4l9 4M17 8v5M15 13h4v3h-4z", errand: "M3 16v-4l2-5h11l4 5v4zM3 12h17M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM16.500 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
-  quote: "M4 4h8l8 8-8 8-8-8zM8 8h.01", maintenance: "M14 6a4 4 0 0 1 5-3l-2.500 3 1.500 2L21 7a4 4 0 0 1-5.500 4.500L7 20a2 2 0 0 1-3-3l8.500-8.500A4 4 0 0 1 14 6z", back: "M9 5l7 7-7 7", plus: "M12 5v14M5 12h14", minus: "M5 12h14", bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4", nobell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4M3 3l18 18", clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2", cam: "M4 8h4l1.500-3h5L16 8h4v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z", img: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01", send: "M20 4L3 11l7 3zM20 4l-7 17-3-7", user: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 3-7 8-7s8 2 8 7", edit: "M4 20l1-5L16 4l4 4L9 19z", check: "M5 12l5 5 9-10"
+  quote: "M4 4h8l8 8-8 8-8-8zM8 8h.01", maintenance: "M14 6a4 4 0 0 1 5-3l-2.500 3 1.500 2L21 7a4 4 0 0 1-5.500 4.500L7 20a2 2 0 0 1-3-3l8.500-8.500A4 4 0 0 1 14 6z", back: "M9 5l7 7-7 7", plus: "M12 5v14M5 12h14", minus: "M5 12h14", bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4", nobell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4M3 3l18 18", clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2", cam: "M4 8h4l1.500-3h5L16 8h4v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z", img: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01", send: "M20 4L3 11l7 3zM20 4l-7 17-3-7", user: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 3-7 8-7s8 2 8 7", edit: "M4 20l1-5L16 4l4 4L9 19z", check: "M5 12l5 5 9-10", log: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"
 };
 const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const ST = { new: "جديدة", doing: "قيد التنفيذ", review: "بانتظار الاعتماد", rejected: "مرفوضة", blocked: "متعذرة", approved: "معتمدة", cancelled: "ملغية", lost: "تم اختيار سعر ثاني" };
@@ -195,6 +196,8 @@ async function fireBackend() {
   return {
     get, newId: () => F.doc(F.collection(db, "x")).id,
     list: async (c, w = []) => (await F.getDocs(q(c, w))).docs.map(row),
+    logAdd: d => F.setDoc(ref("push_subs/log_" + F.doc(F.collection(db, "x")).id), { ...d, lgAt: F.serverTimestamp() }),
+    logPage: async (last, n) => { const s = await F.getDocsFromServer(F.query(F.collection(db, "push_subs"), F.orderBy("lgAt", "desc"), ...(last ? [F.startAfter(last)] : []), F.limit(n))); return { last: s.docs[s.docs.length - 1] || last, more: s.size === n, rows: s.docs.map(d => ({ ...d.data(), ms: d.data().lgAt?.toMillis?.() || 0 })) }; },
     watch: (c, w, cb, bad) => F.onSnapshot(q(c, w), { includeMetadataChanges: true }, s => cb(s.docs.map(d => ({ ...row(d), _p: d.metadata.hasPendingWrites }))), bad),
     watchDoc: (p, cb, bad) => F.onSnapshot(ref(p), s => cb(s.exists() ? row(s) : null), bad),
     commit(ops) { const b = F.writeBatch(db); for (const [t, p, d] of ops) t === "del" ? b.delete(ref(p)) : t === "set" ? b.set(ref(p), d) : b.update(ref(p), d); const done = b.commit(); if (ops.some(o => o[1].startsWith("outbox/"))) done.then(ping, () => {}); return done; },
@@ -252,6 +255,7 @@ function demoBackend() {
     async commit(ops) { for (const [t, p, d] of ops) t === "del" ? D.delete(p) : D.set(p, t === "set" ? d : { ...D.get(p), ...d }); fire(); },
     async login(code) { const c = get("codes/" + code), m = c && get("members/" + c.pid); if (!c) throw new Error("bad-code"); if (!m.active) throw new Error("off"); return m; },
     codeId: async c => c,
+    logAdd: async d => { D.set("push_subs/log_" + ++n, { ...d, lgAt: Date.now() + n / 1000 }); }, logPage: async () => ({ last: null, more: false, rows: list("push_subs").filter(x => x.lgAt).map(x => ({ ...x, ms: x.lgAt })).sort((a, b) => b.ms - a.ms) }),
     async setPin(code, m) { const old = list("codes", [["pid", "==", m.id]]); if (D.has("codes/" + code)) throw Object.assign(new Error("used"), { code: "permission-denied" }); const cv = m.cv + 1; await this.commit([...old.map(o => ["del", "codes/" + o.id]), ["set", "codes/" + code, { pid: m.id, cv, temp: false }], ["update", "members/" + m.id, { cv, temp: false, pinAt: Date.now() }]]); },
     async as(id) { return get("members/" + id); }, async start() { return null; }, async logout() { stopAll(); S.me = null; stack.length = 1; stack[0] = {}; render(); }
   };
@@ -284,7 +288,7 @@ addEventListener("popstate", e => {
   else if (top) { if (busy) return sync(); if (typed() && Date.now() - leaveAt > 4000) { leaveAt = Date.now(); toast("اللي كتبته ما تم حفظه. اضغط رجوع مرة ثانية إذا تبغى تتركه", 4000); return sync(); } closeSheet(); } else back();
   sync();
 });
-function stopAll() { subs.forEach(u => u()); subs = []; closeChat(); S.members = []; S.places = []; S.kinds = []; S.open = []; S.closed = {}; S.months = new Set(); S.f = {}; S.seg = "now"; S.showF = false; S.ready = false; S.slow = false; S.bad.clear(); clearTimeout(slowT); S.phones = null; S.lock = false; closeSheet(); gateOff(); }
+function stopAll() { subs.forEach(u => u()); subs = []; closeChat(); S.members = []; S.places = []; S.kinds = []; S.open = []; S.closed = {}; S.months = new Set(); S.f = {}; S.seg = "now"; S.showF = false; S.ready = false; S.slow = false; S.bad.clear(); clearTimeout(slowT); S.phones = null; S.lock = false; Object.assign(LG, { rows: null, last: null, more: false, who: "", err: "" }); closeSheet(); gateOff(); }
 // المتابعة توقف نهائيا إذا رجع خطأ، فنعيدها لحالها. وإذا تكرر الخطأ يطلع سببه في الصفحة
 const RETRY = [1500, 4000, 10000, 30000];
 function watch(c, w, cb) {
@@ -312,15 +316,85 @@ function enter(me) {
   watchTasks(["open", "==", true], (r, full) => { S.open = r; if (full) S.ready = true; refresh(); if (full) deep(); }); month(ym(Date.now())); month(ym(Date.now() - HIDE_H * 3600e3));
   subs.push(watch("kinds", [], r => { S.kinds = r; refresh(); if ($("#kl")) kindsSheet(); }));
   if (staff()) { subs.push(watch("places", [], r => { S.places = r.sort((a, b) => a.name.localeCompare(b.name, "ar", { numeric: true })); refresh(); })); subs.push(watch("members", boss() ? [] : [["sups", "array-contains", me.id]], r => { S.members = r.sort((a, b) => a.name.localeCompare(b.name, "ar")); refresh(); })); }
-  if (boss() && !be.demo) subs.push(be.watch("push_subs", [], r => { S.phones = new Set(r.map(x => x.pid)); refresh(); }, console.error));
+  if (boss() && !be.demo) subs.push(be.watch("push_subs", [["endpoint", ">", ""]], r => { S.phones = new Set(r.map(x => x.pid)); refresh(); }, console.error));
   let v = null; try { v = JSON.parse(sessionStorage.getItem("mahamView")); sessionStorage.removeItem("mahamView"); } catch {}
+  if (v?.tab === "log") v = null; // السجل ينفتح من أيقونته فقط
   if (v?.tab) stack[0] = v; render(); if (v && (v.task || v.rfq || v.place)) go(v);
-  gate();
+  gate(); lgVisit();
 }
 let deepId = new URLSearchParams(location.search).get("t");
 let deepAsk = false;
 function deep() { if (!deepId) return; if (!taskOf(deepId)) { if (deepAsk) return; deepAsk = true; be.get("tasks/" + deepId).then(t => { if (t?.closedMonth) month(t.closedMonth); }, console.error); return; } const id = deepId; const t = taskOf(id); if (t) { deepId = null; go(t.rfq && t.emp !== S.me.id ? { rfq: t.rfq } : { task: id }); } }
-const refresh = () => { if (!S.me) return; cur().task ? paintTask() : render(); };
+const refresh = () => { if (!S.me || cur().tab === "log") return; cur().task ? paintTask() : render(); };
+
+/* ---------- سجل التعديلات (يظهر للمدير الأساسي فقط) ----------
+   كل حفظ يمر من be.commit، وبعد ما يأكده السيرفر ينكتب سطر: مين، متى، وايش سوى.
+   السطر ينحفظ في push_subs (مكان تسجيل الجوالات) لأن صلاحياته تسمح بدون تغيير Firebase، ويتميز بـ lgAt وما فيه endpoint.
+   الأرقام السرية ما تنكتب فيه أبدا */
+function lgSend(m) { if (!m || !S.me) return; be.logAdd({ pid: S.me.id, n: String(S.me.name || "").slice(0, 80), r: S.me.role, m: String(m).slice(0, 3000) }).catch(e => console.warn("log", e)); }
+function lgHook() {
+  const c = be.commit.bind(be);
+  be.commit = ops => {
+    let m = ""; try { if (S.me) m = lgDesc(ops); } catch (e) { console.error("log", e); }
+    const p = c(ops); if (!m) return p;
+    // بدون نت: السطر ينتظر في الجوال مع العملية نفسها ويرسلون سوا
+    if (!navigator.onLine) lgSend("بدون نت: " + m); else p.then(() => lgSend(m), () => {});
+    return p;
+  };
+}
+function lgDesc(ops) {
+  const out = [], df = (k, a, b) => String(a ?? "") !== String(b ?? "") ? [`${k} من ${a || "فاضي"} إلى ${b || "فاضي"}`] : [], nm = id => id === "admin" ? S.members.find(m => m.id === id)?.name || "المدير الأساسي" : S.members.find(m => m.id === id)?.name || "محذوف";
+  const J = x => JSON.stringify(x || []), T = t => t ? `«${t.title}»${t.emp && t.emp !== S.me.id && t.empName ? ` (${t.empName})` : ""}` : "مهمة", onOff = (o, d, a, b) => (o.active !== false) !== (d.active !== false) ? [d.active !== false ? a : b] : [];
+  const mem = ops.find(([t, p, d]) => p.startsWith("members/") && (t === "set" || d?.name));
+  for (const [t, path, d] of ops) {
+    const p = path.split("/"), [c, id] = p;
+    if (c === "tasks" && p.length === 2) {
+      const o = taskOf(id);
+      if (t === "set") { if (!(d.nth > 1)) out.push(`${d.rfq ? "طلب تسعير" : "أضاف مهمة"} «${d.title}» وكلف ${d.empName}${d.placeName ? "، " + d.placeName : ""}، الموعد: ${dueTxt(d)}${d.of ? `، تكرار ${d.of} مرات` : ""}`); }
+      else if (t === "del") out.push(`حذف نهائيا مهمة ${T(o)}`);
+      else if (d.title && o) {
+        const L = [...df("العنوان", o.title, d.title), ...df("الموظف", o.empName, d.empName), ...df("المكان", o.placeName, d.placeName), ...(o.due !== d.due ? df("الموعد", dueTxt(o), dueTxt(d)) : []), ...df("النوع", kindOf(o.kind).name, kindOf(d.kind).name), ...df("التفاصيل", o.desc, d.desc), ...(!!o.urgent !== !!d.urgent ? [d.urgent ? "صارت عاجلة" : "ما عادت عاجلة"] : []), ...("apvNames" in d ? df("المعتمدين", (o.apvNames || []).join("، "), (d.apvNames || []).join("، ")) : []), ...("fileId" in d ? df("المرفق", o.file?.name, d.file?.name) : [])];
+        out.push(`عدّل مهمة ${T(o)}${L.length ? " — " + L.join("، ") : ""}`);
+      }
+    } else if (c === "tasks" && p[2] === "msgs") {
+      const o = taskOf(id); if (t !== "set") continue;
+      if (d.kind === "text") out.push(`كتب ملاحظة في ${T(o)}: ${d.text}`);
+      else if (d.kind === "photo") out.push(`رفع صورة ${d.phase === "before" ? "قبل" : d.phase === "after" ? "بعد" : "مرفقة"} في ${T(o)}`);
+      else if (!["created", "edited"].includes(d.ev)) out.push(`${{ started: "بدأ العمل في", review: "أرسل للاعتماد", approved: "اعتمد", rejected: "رفض", blocked: "اعتذر عن", returned: "رجع للموظف", cancelled: "ألغى" }[d.ev] || "حدّث"} مهمة ${T(o)}${d.text ? ": " + d.text : ""}`);
+    } else if (c === "tasks" && p[2] === "quotes") {
+      const o = taskOf(id), q = (rq?.q[id] || chat?.quotes || []).find(x => x.id === p[3]);
+      if (t === "set") out.push(`أضاف تسعيرة ${d.shop} بـ ${money(total(d))} في ${T(o)}`); else if (t === "del" && ops.some(x => x[0] === "update" && x[1] === "tasks/" + id)) out.push(`حذف تسعيرة${q ? ` ${q.shop} بـ ${money(total(q))}` : ""} من ${T(o)}`);
+    } else if (c === "places" || c === "kinds") {
+      const w = c === "places" ? "مكان" : "نوع مهمة", o = (c === "places" ? S.places : kinds()).find(x => x.id === id);
+      if (t === "del") out.push(`حذف ${w} ${o?.name || ""}`); else if (!o) out.push(`أضاف ${w} ${d.name}`);
+      else { const ty = x => x === "project" ? "مشروع" : "عمارة", L = [...df("الاسم", o.name, d.name), ...(c === "places" ? df("النوع", ty(o.type), ty(d.type)) : !!o.dest !== !!d.dest ? [d.dest ? "صار وجهة مكتوبة" : "صار مكان من القائمة"] : []), ...onOff(o, d, "أظهره", "أخفاه")]; if (L.length) out.push(`عدّل ${w} ${o.name} — ${L.join("، ")}`); }
+    } else if (c === "members") {
+      const o = S.members.find(m => m.id === id) || (id === S.me.id ? S.me : null);
+      if (t === "set") out.push(`أضاف حساب ${d.name} (${ROLE[d.role]})`);
+      else if (d.pinAt) out.push(S.me.temp ? "اختار رقمه السري" : "غيّر رقمه السري"); else if (d.temp) out.push(`سوى رقم مؤقت جديد لـ ${o?.name || "موظف"}`);
+      else if (mem && mem[1] === path && o) { const L = [...df("الاسم", o.name, d.name), ...("role" in d ? df("الدور", ROLE[o.role], ROLE[d.role]) : []), ...("phone" in d ? df("الجوال", o.phone, d.phone) : []), ...("sups" in d && J(o.sups) !== J(d.sups) ? df("المشرفين", (o.sups || []).map(nm).join("، "), d.sups.map(nm).join("، ")) : []), ...("active" in d ? onOff(o, d, "شغّل الحساب", "أوقف الحساب") : [])]; if (L.length) out.push(`عدّل حساب ${o.name} — ${L.join("، ")}`); }
+    }
+  }
+  return out.join("\n");
+}
+// الدخول: مرة وحدة كل نص ساعة لكل حساب على الجهاز
+const lgDev = () => /iPhone|iPod/.test(navigator.userAgent) ? "آيفون" : /iPad/.test(navigator.userAgent) ? "آيباد" : /Android/.test(navigator.userAgent) ? "جوال أندرويد" : "كمبيوتر";
+function lgVisit() { if (!S.me || S.lock || S.me.temp) return; const k = "mahamLgV_" + S.me.id; if (Date.now() - (+ls.get(k) || 0) < 18e5) return; ls.set(k, Date.now()); lgSend("دخل الموقع من " + lgDev()); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) lgVisit(); });
+const LG = { rows: null, last: null, more: false, busy: false, err: "", who: "" };
+const lgOwn = () => S.me?.role === "admin", lgName = x => S.members.find(m => m.id === x.pid)?.name || x.n || "بدون اسم";
+const lgTime = ms => { const d = new Date(ms); return `${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+async function lgLoad(more) {
+  if (LG.busy || !lgOwn()) return; const me = S.me.id; LG.busy = true; LG.err = ""; if (!more) { LG.rows = null; LG.last = null; LG.more = false; } if (cur().tab === "log") render();
+  try { const s = await limit(be.logPage(more ? LG.last : null, 100), 20000); if (S.me?.id !== me) return; LG.last = s.last; LG.more = s.more; LG.rows = [...(more ? LG.rows || [] : []), ...s.rows]; }
+  catch (e) { console.error("log", e); LG.err = e.code === "resource-exhausted" ? "خلص حد Firebase اليومي، جرب بكرة" : e.code === "permission-denied" ? "السيرفر ما سمح بعرض السجل" : "ما قدرنا نحمل السجل، تأكد من النت"; }
+  finally { LG.busy = false; if (S.me && cur().tab === "log") render(); }
+}
+function logV() {
+  const all = LG.rows || [], who = [...new Set([...all.map(lgName), ...(LG.who ? [LG.who] : [])])], l = LG.who ? all.filter(x => lgName(x) === LG.who) : all;
+  return top("سجل التعديلات", "يظهر لك أنت فقط", `<button type="button" class="b w" data-a="lgre">تحديث</button>`) + `<main class="flat"><div class="lgh"><select id="lgw" aria-label="عرض تعديلات"><option value="">الكل</option>${who.map(x => `<option ${x === LG.who ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>${LG.err ? `<div class="empty" role="alert">${LG.err}</div>` : ""}${l.map(x => `<div class="lgr"><time>${lgTime(x.ms)}</time><b>${esc(lgName(x))}</b><small>(${ROLE[x.r] || "موظف"})</small><span>${esc(x.m)}</span></div>`).join("")}${LG.busy ? `<div class="empty">جاري التحميل…</div>` : !l.length && !LG.err ? `<div class="empty">ما فيه حركات مسجلة للحين. أي دخول أو إضافة أو تعديل من الآن يظهر هنا.</div>` : ""}${LG.more && !LG.busy ? `<button type="button" class="b l" data-a="lgmore">عرض الأقدم</button>` : ""}</main>`;
+}
+document.addEventListener("change", e => { if (e.target.id === "lgw") { LG.who = e.target.value; render(); } });
 
 /* ---------- الشاشات ---------- */
 // زر الرجوع لتطبيق غسان القابضة، داخل التطبيق فقط
@@ -378,7 +452,7 @@ function render() {
   app.dataset.v = JSON.stringify(v);
   if (!S.me) return login();
   if (v.task) return openTask(v.task); if (!v.rfq) closeRq();
-  app.innerHTML = v.rfq ? rfqPage(v.rfq) : !staff() || v.tab === "mine" ? mine() : v.tab === "list" || v.place ? listV(v) : v.tab === "people" ? people() : home();
+  app.innerHTML = v.tab === "log" && lgOwn() ? logV() : v.rfq ? rfqPage(v.rfq) : !staff() || v.tab === "mine" ? mine() : v.tab === "list" || v.place ? listV(v) : v.tab === "people" ? people() : home();
   if (same && $("main")) $("main").scrollTop = keep;
 }
 function login(admin) {
@@ -408,7 +482,7 @@ function pinPage() {
 function home() {
   const o = groupQ(others(S.open)), late = o.filter(isLate).length, w = o.filter(waitsMe).length, d = day0(), done = groupQ(others(all())).filter(t => t.status === "approved" && t.closedAt >= d).length;
   const groups = [...S.places.filter(p => p.active || boss() || o.some(t => inPlace(t, p.id))), ...(o.some(t => t.placeId === "errand") || S.me.role !== "supervisor" ? [{ id: "errand", name: destName(), type: "errand" }] : []), ...Object.entries(NOPL).filter(([id]) => o.some(t => inPlace(t, id))).map(([id, name]) => ({ id, name, type: id === "quotes" ? "quote" : "list" }))].map(p => { const ts = o.filter(t => inPlace(t, p.id)); return { ...p, n: ts.length, l: ts.filter(isLate).length, w: ts.filter(waitsMe).length }; }).sort((a, b) => (a.active === false) - (b.active === false) || (b.l + b.w) - (a.l + a.w) || b.n - a.n);
-  return top("الأماكن", S.me.name, addB() + accB()) + `<main>${nag()}${trouble()}<div class="sum"><button type="button" data-a="quick" data-v="late" class="${late ? "on1" : ""}"><b>${late}</b>متأخرة</button><button type="button" data-a="quick" data-v="wait" class="${w ? "on2" : ""}"><b>${w}</b>تنتظر الاعتماد</button><button type="button" data-a="quick" data-v="open" class="on3"><b>${o.length}</b>المفتوحة</button><button type="button" data-a="quick" data-v="done"><b>${done}</b>خلصت اليوم</button></div>
+  return top("الأماكن", S.me.name, addB() + (lgOwn() ? `<button type="button" class="ib" data-a="log" aria-label="سجل التعديلات" title="سجل التعديلات">${ic("log")}</button>` : "") + accB()) + `<main>${nag()}${trouble()}<div class="sum"><button type="button" data-a="quick" data-v="late" class="${late ? "on1" : ""}"><b>${late}</b>متأخرة</button><button type="button" data-a="quick" data-v="wait" class="${w ? "on2" : ""}"><b>${w}</b>تنتظر الاعتماد</button><button type="button" data-a="quick" data-v="open" class="on3"><b>${o.length}</b>المفتوحة</button><button type="button" data-a="quick" data-v="done"><b>${done}</b>خلصت اليوم</button></div>
   <div class="places">${groups.map(p => `<button type="button" class="pl" data-a="place" data-id="${esc(p.id)}">${ic(p.type)}<b>${esc(p.name)}</b>${p.active === false ? `<span class="sm">مخفي</span>` : ""}${p.n ? `<span class="sm">${tasksTxt(p.n)}</span>` : ""}${p.l ? `<i class="bl" aria-label="${p.l} متأخرة">${p.l}</i>` : ""}${p.w ? `<i class="bw" aria-label="${p.w} تنتظر الاعتماد">${p.w}</i>` : ""}</button>`).join("")}</div>
   ${boss() ? `<div class="r"><button type="button" class="b l g1" data-a="newplace">${ic("plus")} مكان جديد</button><button type="button" class="b l g1" data-a="kinds">أنواع المهام</button></div>` : ""}</main>` + nav("home");
 }
@@ -850,6 +924,7 @@ const doA = {
   task: d => go({ task: d.id }), place: d => { S.f = { place: d.id }; S.showF = false; go({ place: d.id }); }, quick: d => { S.f = { st: d.v }; tab({ tab: "list" }); }, memt: d => { closeSheet(); S.f = { emp: d.id }; tab({ tab: "list" }); },
   st: d => { S.f.st = d.v; render(); }, flt: () => { S.showF = !S.showF; render(); }, clr: () => { S.f = cur().place ? { place: cur().place } : {}; render(); }, seg: d => { S.seg = d.v; render(); },
   file: () => openFile(taskOf(chat.id).file), newplace: () => placeSheet(), kinds: kindsSheet, kind: d => kindSheet(kinds().find(k => k.id === d.id)), editplace: d => placeSheet(S.places.find(p => p.id === d.id)), newmem: () => memSheet(), mem: d => memSheet(S.members.find(m => m.id === d.id)),
+  log: () => { LG.who = ""; go({ tab: "log" }); lgLoad(); }, lgre: () => lgLoad(), lgmore: () => lgLoad(true),
   adm: () => login(true), emp: () => login(), as: async d => enter(await be.as(d.id)), swap: () => be.logout(),
   acc: () => { sheet(`<h2>${esc(S.me.name)}</h2><p class="sm">${ROLE[S.me.role]}</p>${S.me.role === "admin" ? `<label>اسمي<input id="an" maxlength="60" value="${esc(S.me.name)}"></label><button class="b">حفظ الاسم</button>` : `<div class="box" style="padding:10px 12px"><div class="lab">رقمك السري</div><div class="sm">${S.me.pinAt ? "اخترته: " + esc(when(S.me.pinAt)) : ""}</div>${S.me.pinLog?.length ? `<div class="sm" style="margin-top:6px">المدير سوى لك رقم مؤقت جديد:<br>${S.me.pinLog.slice(-10).reverse().map(t => esc(when(t))).join("<br>")}</div>` : `<div class="sm">ما غيره أحد غيرك</div>`}</div><button type="button" class="b l" data-a="mypin">تغيير رقمي السري</button>`}<div class="box" style="padding:10px 12px"><div class="lab">إشعارات الجوال</div><div class="sm" id="ps" role="status">…</div><button type="button" class="b l f" data-a="push" style="margin-top:8px">تشغيل إشعارات الجوال</button></div><button type="button" class="b d" data-a="out">تسجيل خروج</button><button type="button" class="b l" data-a="close">رجوع</button>`, async () => { const name = $("#an")?.value.trim(); return name ? send([["update", "members/admin", { name }]], "تم حفظ الاسم").then(k => { if (k) { S.me = { ...S.me, name }; render(); } return k; }) : false; }); pushState().then(m => { if (!pushing && $("#ps")) $("#ps").textContent = m; }); },
   mypin: () => sheet(`<h2>تغيير رقمي السري</h2>${pinFields}<div class="sm">8 أرقام أو أكثر. لا تختار رقم جوالك أو تاريخ ميلادك.</div>${foot("حفظ")}`, async bad => { const k = await savePin(bad); if (k) { toast("تغير رقمك السري"); setTimeout(() => be.demo ? be.get("members/" + S.me.id).then(enter) : location.reload(), 900); } return k; }),
@@ -867,7 +942,7 @@ const doA = {
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) doA[b.dataset.a]?.(b.dataset); });
 document.addEventListener("change", e => { const m = /^f-(\w+)$/.exec(e.target.id); if (!m) return; S.f[m[1]] = e.target.value; const { from, to } = S.f; if (from) { const d = new Date(from + "T00:00"), end = to ? new Date(to + "T00:00") : new Date(); for (d.setDate(1); d <= end && S.months.size < 60; d.setMonth(d.getMonth() + 1)) month(ym(d)); } render(); });
 $("#full").onclick = () => $("#full").classList.remove("on");
-setInterval(() => { if (S.me) { month(ym(Date.now())); if (!cur().task && !S.showF) render(); else cdTick(); } }, 60000);
+setInterval(() => { if (S.me) { month(ym(Date.now())); if (cur().tab === "log") return; if (!cur().task && !S.showF) render(); else cdTick(); } }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me) cdTick(); });
 
 /* ---------- أزرار التطبيق: الرئيسية والتكبير والتصغير ---------- */
@@ -883,7 +958,7 @@ if (inApp) {
   zoom(z);
 }
 
-try { be = FIREBASE ? await fireBackend() : demoBackend(); let me = null; try { me = await be.start(); } catch (e) { console.error(e); if (e.message === "off" || e.code === "permission-denied") toast("ادخل من جديد: تغير رقمك السري أو توقف الحساب", 6000); } me ? enter(me) : render(); }
+try { be = FIREBASE ? await fireBackend() : demoBackend(); lgHook(); let me = null; try { me = await be.start(); } catch (e) { console.error(e); if (e.message === "off" || e.code === "permission-denied") toast("ادخل من جديد: تغير رقمك السري أو توقف الحساب", 6000); } me ? enter(me) : render(); }
 catch (e) { console.error(e); $("#app").innerHTML = `<div class="empty">ما قدرنا نفتح الموقع. تأكد من النت وحدث الصفحة.</div>`; }
 </script>
 </body>

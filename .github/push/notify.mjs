@@ -6,6 +6,8 @@ const priv = crypto.createHash("sha256").update("tasks-vapid|" + sa.private_key)
 const pub = dh.getPublicKey().toString("base64url"); fs.writeFileSync("vapid-public.txt", pub + "\n");
 webpush.setVapidDetails("https://github.com", pub, priv.toString("base64url"));
 // الإشعار المتأخر ينتظر يومين، بعدها ما يرسل
+// الأجهزة فقط: سطور سجل التعديلات محفوظة في push_subs كمان وما فيها endpoint، وما تنحذف
+const devices = db.collection("push_subs").where("endpoint", ">", ""); let devs; const allDevs = async () => devs ??= (await devices.get()).docs;
 const queue = [], ob = await db.collection("outbox").limit(300).get();
 // الموقوف ما يستلم شيء. المدير الأساسي شغال دائما
 const st = db.doc("state/notify"), last = (await st.get()).data() || {}, scan = now - (last.scan || 0) > HOUR * .9;
@@ -23,10 +25,10 @@ if (process.env.TEST === "true") queue.push({ to: "admin", title: "إشعار ت
 let sent = 0, failed = 0; const by = {};
 for (const m of queue) {
   if (!active(m.to)) continue;
-  by[m.to] ??= (await db.collection("push_subs").where("pid", "==", m.to).get()).docs;
+  by[m.to] ??= (await allDevs()).filter(d => d.get("pid") === m.to);
   for (const s of by[m.to]) try { await webpush.sendNotification({ endpoint: s.get("endpoint"), keys: s.get("keys") }, JSON.stringify(m), { TTL: 86400, urgency: "high" }); sent++; } catch (e) { failed++; console.log("سبب الفشل:", e.statusCode || e.code || e.message); if ([404, 410].includes(e.statusCode)) await s.ref.delete(); }
 }
 for (const d of ob.docs) await d.ref.delete();
-if (members.size) for (const s of (await db.collection("push_subs").get()).docs) if (!active(s.get("pid"))) await s.ref.delete();
-console.log("أجهزة المدير الأساسي:", (await db.collection("push_subs").where("pid", "==", "admin").count().get()).data().count, "— كل الأجهزة:", (await db.collection("push_subs").count().get()).data().count);
+if (members.size) for (const s of await allDevs()) if (!active(s.get("pid"))) await s.ref.delete();
+console.log("أجهزة المدير الأساسي:", (await allDevs()).filter(d => d.get("pid") === "admin").length, "— كل الأجهزة:", (await allDevs()).length);
 console.log(`أحداث: ${ob.size}، انرسل: ${sent}، فشل: ${failed}`);
