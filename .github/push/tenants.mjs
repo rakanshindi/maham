@@ -10,7 +10,7 @@ export async function tenants(A, M, now, who, log = console.log) {
   for (const id of gone) await purge(A, M, id);
   const evs = (await M.collection("tevs").where("sy", "==", false).get()).docs.sort((a, b) => a.get("at") - b.get("at"));
   const opens = (await A.collection("reqs").where("st", "in", OPEN).get()).docs, mineDocs = (await M.collection("treqs").where("open", "==", true).get()).docs, says = (await A.collection("rmsgs").where("sy", "==", false).get()).docs;
-  if (!evs.length && !opens.length && !mineDocs.length && !says.length) { await dirs(A, M, now); log(`طلبات المستأجرين: ما فيه جديد${gone.size ? `، انحذف ${gone.size}` : ""}`); return { push, tell }; }
+  if (!evs.length && !opens.length && !mineDocs.length && !says.length) { await dirs(A, M, now); log(`طلبات المستأجرين: ما فيه جديد${gone.size ? `، انحذف ${gone.size}` : ""}`); return { push, tell, busy: gone.size > 0 }; }
   const { bosses, active } = await who(), cfg = (await M.doc("tcfg/main").get()).data() || {}, staff = (cfg.staff || []).filter(active);
   const line = r => `${r.tn}، ${r.pn} ${r.un}`, to = (l, r, title, body, tag) => [...new Set(l)].filter(active).forEach(x => push.push({ to: x, title, body, tag: "r_" + r.id + tag, task: "r_" + r.id }));
   const say = (t, r, title, body, tag) => tell.push({ t, title, body, tag: r + tag });
@@ -85,14 +85,18 @@ export async function tenants(A, M, now, who, log = console.log) {
   // 5) قائمة العمائر والمستأجرين لاختيار الموظف الثابت: كل ربع ساعة، وفورا إذا كانت فاضية أو وصل نقل جديد من العقارات
   await dirs(A, M, now);
   log(`طلبات المستأجرين: مفتوحة ${[...cur.values()].filter(r => r && OPEN.includes(r.st)).length}، حركات ${evs.length}${gone.size ? `، انحذف ${gone.size}` : ""}`);
-  return { push, tell };
+  return { push, tell, busy: !!(gone.size || evs.length || says.length || push.length || tell.length) };
 }
+// قائمة العقارات والمستأجرين لاختيار الموظف الثابت. العقارات تنقارن كل مرة، والمستأجرين إذا تغير شي أو كل ربع ساعة
 async function dirs(A, M, now) {
-  const dir = (await M.doc("tcfg/dir").get()).data(), moved = (await A.doc("sync/state").get()).data()?.at || 0;
-  if (!dir?.b?.length || !dir.t?.length || moved > dir.at || now - dir.at > H / 4) {
-    const [p, t] = await Promise.all([A.collection("props").get(), A.collection("people").where("kind", "==", "tenant").get()]);
-    await M.doc("tcfg/dir").set({ at: now, b: p.docs.map(d => ({ id: d.id, n: d.get("name") })), t: t.docs.filter(d => d.get("ps")?.length).map(d => ({ id: d.id, n: d.get("name"), b: d.get("ps") })) });
-  }
+  const ref = M.doc("tcfg/dir"), [d0, st, p] = await Promise.all([ref.get(), A.doc("sync/state").get(), A.collection("props").get()]), dir = d0.data(), b = p.docs.map(d => ({ id: d.id, n: d.get("name"), o: Object.values(d.get("on") || {}).join(" و ") }));
+  if (dir?.t?.length && JSON.stringify(dir.b) === JSON.stringify(b) && (st.data()?.at || 0) <= dir.at && now - dir.at <= H / 4) return;
+  const t = (await A.collection("people").where("kind", "==", "tenant").get()).docs.filter(d => d.get("ps")?.length).map(d => ({ id: d.id, n: d.get("name"), b: d.get("ps") }));
+  await ref.set({ at: now, b, t });
+  // العقار أو المستأجر اللي انحذف يتشال تحديد موظفه
+  const c = (await M.doc("tcfg/main").get()).data(); if (!c || !b.length) return; const up = {};
+  for (const [k, l] of [["b", b], ["t", t]]) { const ids = new Set(l.map(x => x.id)), keep = Object.fromEntries(Object.entries(c[k] || {}).filter(([id]) => ids.has(id))); if (Object.keys(keep).length !== Object.keys(c[k] || {}).length) up[k] = keep; }
+  if (Object.keys(up).length) await M.doc("tcfg/main").update(up);
 }
 async function purge(A, M, id) {
   const [r, q, ms, ev, ex] = await Promise.all([A.doc("reqs/" + id).get(), M.doc("treqs/" + id).get(), A.collection("rmsgs").where("r", "==", id).get(), M.collection("tevs").where("r", "==", id).get(), A.collection("exps").where("r", "==", id).get()]), f = new Map();

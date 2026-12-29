@@ -8,12 +8,17 @@ concurrency: { group: notify, cancel-in-progress: false }
 jobs:
   notify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm install --prefix .github/push --no-save --silent firebase-admin@13 web-push@3
+      # المكتبات محفوظة، عشان التشغيل يبدأ أسرع
+      - id: lib
+        uses: actions/cache@v4
+        with: { path: .github/push/node_modules, key: push-lib-1 }
+      - if: steps.lib.outputs.cache-hit != 'true'
+        run: npm install --prefix .github/push --no-save --silent firebase-admin@13 web-push@3
       - run: node .github/push/notify.mjs
         env: { FIREBASE_SERVICE_ACCOUNT: "${{ secrets.FIREBASE_SERVICE_ACCOUNT }}", AMLAK_SERVICE_ACCOUNT: "${{ secrets.AMLAK_SERVICE_ACCOUNT }}", TEST: "${{ inputs.test }}" }
       # حفظ المفتاح العام أول مرة، وتحديث صغير كل 45 يوم لأن GitHub يوقف الجدولة بعد 60 يوم خمول
