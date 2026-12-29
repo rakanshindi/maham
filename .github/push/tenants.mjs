@@ -2,8 +2,16 @@
 export const H = 3600e3, DAY = 24 * H, LIMIT = 500;
 const OPEN = ["new", "wait", "rej", "work", "done"];
 const day = t => new Date(t + 3 * H).toISOString().slice(0, 10);
-export async function tenants(A, M, now, bosses, active, log = console.log) {
-  const push = [], tell = [], cfg = (await M.doc("tcfg/main").get()).data() || {}, staff = (cfg.staff || []).filter(active);
+// who: يقرأ قائمة الموظفين، وما يشتغل إلا إذا فيه طلب أو حركة (توفير في القراءات)
+export async function tenants(A, M, now, who, log = console.log) {
+  const push = [], tell = [], gone = new Set();
+  // حذف نهائي من المدير الرئيسي، من أي موقع: ينحذف من الاثنين بصوره ومحادثته
+  for (const db of [M.collection("treqs"), A.collection("reqs")]) for (const d of (await db.where("del", "==", true).get()).docs) gone.add(d.id);
+  for (const id of gone) await purge(A, M, id);
+  const evs = (await M.collection("tevs").where("sy", "==", false).get()).docs.sort((a, b) => a.get("at") - b.get("at"));
+  const opens = (await A.collection("reqs").where("st", "in", OPEN).get()).docs, mineDocs = (await M.collection("treqs").where("open", "==", true).get()).docs, says = (await A.collection("rmsgs").where("sy", "==", false).get()).docs;
+  if (!evs.length && !opens.length && !mineDocs.length && !says.length) { await dirs(A, M, now); log(`طلبات المستأجرين: ما فيه جديد${gone.size ? `، انحذف ${gone.size}` : ""}`); return { push, tell }; }
+  const { bosses, active } = await who(), cfg = (await M.doc("tcfg/main").get()).data() || {}, staff = (cfg.staff || []).filter(active);
   const line = r => `${r.tn}، ${r.pn} ${r.un}`, to = (l, r, title, body, tag) => [...new Set(l)].filter(active).forEach(x => push.push({ to: x, title, body, tag: "r_" + r.id + tag, task: "r_" + r.id }));
   const say = (t, r, title, body, tag) => tell.push({ t, title, body, tag: r + tag });
   const copy = async (src, dst, f) => { for (let i = 0; i < f.k; i++) { const s = await src(f.fid, i).get(); if (s.exists) await dst(f.fid, i, s.data()); } };
@@ -12,7 +20,6 @@ export async function tenants(A, M, now, bosses, active, log = console.log) {
   const toA = (l, r) => Promise.all((l || []).map(f => copy(mPart, (id, i, d) => aBlob(id, i).set({ c: "reqs", pid: r, by: "maham", d: d.data }), f)));
 
   // 1) حركات الموظفين تنتقل للمستأجر. الملاحظة الداخلية ما تنتقل أبدا
-  const evs = (await M.collection("tevs").where("sy", "==", false).get()).docs.sort((a, b) => a.get("at") - b.get("at"));
   for (const d of evs) {
     const e = d.data(), ref = A.doc("reqs/" + e.r);
     if (e.k === "note") { await d.ref.update({ sy: true }); continue; }
@@ -38,7 +45,7 @@ export async function tenants(A, M, now, bosses, active, log = console.log) {
   }
 
   // 2) الطلبات المفتوحة: الإقفال بعد 3 أيام من "تم الإنجاز"، والتذكير قبله بيوم
-  const cur = new Map((await A.collection("reqs").where("st", "in", OPEN).get()).docs.map(d => [d.id, { id: d.id, ...d.data() }]));
+  const cur = new Map((evs.length ? (await A.collection("reqs").where("st", "in", OPEN).get()).docs : opens).map(d => [d.id, { id: d.id, ...d.data() }]));
   for (const r of cur.values()) if (r.st === "done") {
     const ref = A.doc("reqs/" + r.id); if (!r.doneAt) { r.doneAt = now; await ref.update({ doneAt: now }); continue; }
     if (now - r.doneAt >= 3 * DAY) {
@@ -48,7 +55,7 @@ export async function tenants(A, M, now, bosses, active, log = console.log) {
   }
 
   // 3) نسخة الطلب في المهام
-  const mine = new Map((await M.collection("treqs").where("open", "==", true).get()).docs.map(d => [d.id, { id: d.id, ...d.data() }]));
+  const mine = new Map(mineDocs.map(d => [d.id, { id: d.id, ...d.data() }]));
   for (const id of mine.keys()) if (!cur.has(id)) { const s = await A.doc("reqs/" + id).get(); cur.set(id, s.exists ? { id, ...s.data() } : null); }
   const ph = new Map(), onm = new Map(), person = async t => { if (!ph.has(t)) ph.set(t, (await A.doc("people/" + t).get()).data() || {}); return ph.get(t); }, owner = async o => { if (!onm.has(o)) onm.set(o, (await person(o)).name || ""); return onm.get(o); };
   for (const [id, r] of cur) {
@@ -76,13 +83,23 @@ export async function tenants(A, M, now, bosses, active, log = console.log) {
   }
 
   // 5) قائمة العمائر والمستأجرين لاختيار الموظف الثابت: كل ربع ساعة، وفورا إذا كانت فاضية أو وصل نقل جديد من العقارات
+  await dirs(A, M, now);
+  log(`طلبات المستأجرين: مفتوحة ${[...cur.values()].filter(r => r && OPEN.includes(r.st)).length}، حركات ${evs.length}${gone.size ? `، انحذف ${gone.size}` : ""}`);
+  return { push, tell };
+}
+async function dirs(A, M, now) {
   const dir = (await M.doc("tcfg/dir").get()).data(), moved = (await A.doc("sync/state").get()).data()?.at || 0;
   if (!dir?.b?.length || !dir.t?.length || moved > dir.at || now - dir.at > H / 4) {
     const [p, t] = await Promise.all([A.collection("props").get(), A.collection("people").where("kind", "==", "tenant").get()]);
     await M.doc("tcfg/dir").set({ at: now, b: p.docs.map(d => ({ id: d.id, n: d.get("name") })), t: t.docs.filter(d => d.get("ps")?.length).map(d => ({ id: d.id, n: d.get("name"), b: d.get("ps") })) });
   }
-  log(`طلبات المستأجرين: مفتوحة ${[...cur.values()].filter(r => r && OPEN.includes(r.st)).length}، حركات ${evs.length}`);
-  return { push, tell };
+}
+async function purge(A, M, id) {
+  const [r, q, ms, ev, ex] = await Promise.all([A.doc("reqs/" + id).get(), M.doc("treqs/" + id).get(), A.collection("rmsgs").where("r", "==", id).get(), M.collection("tevs").where("r", "==", id).get(), A.collection("exps").where("r", "==", id).get()]), f = new Map();
+  for (const x of [...(r.data()?.photos || []), ...(r.data()?.after || []), ...(q.data()?.photos || []), ...ms.docs.flatMap(d => d.get("ph") || []), ...ev.docs.flatMap(d => d.get("ph") || []), ...ex.docs.map(d => d.get("img"))]) if (x?.fid) f.set(x.fid, x.k);
+  for (const [fid, k] of f) for (let i = 0; i < k; i++) { await A.doc(`blobs/${fid}_${i}`).delete(); await M.doc(`files/${fid}/parts/${i}`).delete(); }
+  // الطلب نفسه آخر شي، عشان لو توقف النص يكمل المرة الجاية
+  for (const d of [...ms.docs, ...ev.docs, ...ex.docs]) await d.ref.delete(); await A.doc("reqfin/" + id).delete(); await A.doc("reqs/" + id).delete(); await M.doc("treqs/" + id).delete();
 }
 // إشعارات المستأجر على جواله
 export async function tellTenants(A, tell, send) {

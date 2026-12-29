@@ -188,7 +188,9 @@ service cloud.firestore {
     function seesT(q) { return boss() || sup() || (live() && pid() in q.emps); }
     match /treqs/{id} {
       allow read: if seesT(resource.data);
-      allow update: if resource.data.open == true && seesT(resource.data)
+      // الحذف النهائي للمدير الأساسي فقط: يعلّم الطلب، والربط يحذفه من الموقعين
+      allow update: if (admin() && request.resource.data.del == true && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['del', 'upd']))
+        || resource.data.open == true && seesT(resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['as', 'asName', 'emps', 'took', 'st', 'upd'])
         && (request.resource.data.st == resource.data.st
           || (resource.data.st == 'new' && request.resource.data.st == 'work')
