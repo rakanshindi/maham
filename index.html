@@ -121,6 +121,10 @@ main.flat{padding:0 0 calc(16px + var(--sb));gap:0;background:#fff}main.flat:has
 .dot{border-radius:50%;display:grid;place-items:center;background:var(--pale);color:var(--teal)}.dot.review,.dot.blocked{background:var(--orgbg);color:var(--org)}.dot.approved{background:var(--teal);color:#fff}.dot.cancelled,.dot.lost{background:#e7eae9;color:#4b5653}
 .pt{display:grid;grid-template-columns:minmax(0,1fr) 46px 58px 62px;align-items:center;gap:4px;width:100%;padding:0 16px;border-radius:0;border-bottom:1px solid var(--line);min-height:72px;text-align:start;flex:none}.pt.n3{grid-template-columns:minmax(0,1fr) 56px 64px}.pt>*{text-align:center;justify-self:center}.pt>:first-child{text-align:start;justify-self:stretch}
 .pt.hd{min-height:44px;background:var(--pale);color:var(--deep);font-size:14px;font-weight:700;border:0;position:sticky;top:0;z-index:2}.pt b{font-size:16px;line-height:1.4;display:block;overflow-wrap:anywhere}.pt .v{font-size:22px;font-weight:700;color:var(--deep)}.pt .v.l{color:var(--red);background:var(--redbg);width:40px;height:40px;border-radius:12px;display:grid;place-items:center}.pt.ft2{border:0;font-weight:700;color:var(--deep)}.pt.ft2 .v.l{background:none}.pt.ft2 .c{font-size:13px;line-height:1.4}
+/* طلبات المستأجرين: بنفسجي عشان تتميز عن المهام */
+.tqb{background:#efe9fb;color:#42268a;border:2px solid #b9a5ea;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:start;width:100%;flex:none}main.flat>.tqb{margin:12px 16px;width:auto}.tqb b{display:block;font-size:17px}.tqb i{font-style:normal;font-weight:700;background:#5b37b7;color:#fff;border-radius:14px;min-width:28px;height:28px;line-height:28px;text-align:center;padding:0 8px}.tqb i.u{background:var(--red)}
+.tqt{display:inline-block;background:#5b37b7;color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:1px 8px}.tqt.u{background:var(--red)}.tq{border-inline-start:6px solid #5b37b7}.tq.u{border-inline-start-color:var(--red);background:var(--redbg)}
+.tqf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 16px;flex:none}.m.nt{background:#fff4c9;border:1px dashed #b98a00}.m.tn{background:#efe9fb}.tqp{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.tqp button{width:110px;height:110px;padding:0;border-radius:12px;overflow:hidden;background:#cdeade}.tqp img{width:100%;height:100%;object-fit:cover;display:block}
 .wait{position:fixed;inset:0;z-index:35;background:rgba(4,40,33,.45);display:none;place-items:center;color:#fff;font-weight:700}.wait.on{display:grid}
 </style>
 <div id="app"><div class="empty" role="status" style="margin:auto">جاري التحميل…</div></div>
@@ -355,7 +359,7 @@ addEventListener("popstate", e => {
   else if (top) { if (busy) return sync(); if (typed() && Date.now() - leaveAt > 4000) { leaveAt = Date.now(); toast("اللي كتبته ما تم حفظه. اضغط رجوع مرة ثانية إذا تبغى تتركه", 4000); return sync(); } closeSheet(); } else back();
   sync();
 });
-function stopAll() { acPush(); AC.base = 0; AC.ok.clear(); subs.forEach(u => u()); subs = []; QN.forEach(x => x.un()); QN.clear(); closeChat(); S.members = []; S.places = []; S.kinds = []; S.open = []; S.closed = {}; S.months = new Set(); S.f = {}; S.seg = "now"; S.showF = false; S.ready = false; S.slow = false; S.bad.clear(); clearTimeout(slowT); S.phones = null; S.lock = false; Object.assign(LG, { rows: null, last: null, more: false, who: "", err: "" }); closeSheet(); gateOff(); }
+function stopAll() { acPush(); AC.base = 0; AC.ok.clear(); subs.forEach(u => u()); subs = []; QN.forEach(x => x.un()); QN.clear(); closeChat(); S.members = []; S.places = []; S.kinds = []; S.open = []; S.closed = {}; S.months = new Set(); S.f = {}; S.seg = "now"; S.showF = false; S.ready = false; S.slow = false; S.bad.clear(); clearTimeout(slowT); S.phones = null; S.lock = false; tqStop(); Object.assign(LG, { rows: null, last: null, more: false, who: "", err: "" }); closeSheet(); gateOff(); }
 // المتابعة توقف نهائيا إذا رجع خطأ، فنعيدها لحالها. وإذا تكرر الخطأ يطلع سببه في الصفحة
 const RETRY = [1500, 4000, 10000, 30000];
 function watch(c, w, cb) {
@@ -386,7 +390,7 @@ function enter(me) {
   S.lock = !boss() && !inApp && !be.demo; if (S.lock) return render();
   if (me.temp) return pinPage();
   subs.push(be.watchDoc("members/" + me.id, m => { if (!S.me || !m) return; if (!m.active || m.role !== S.me.role) { toast("تغيرت صلاحية حسابك، سجل دخولك من جديد"); setTimeout(() => be.logout(), 1500); } else S.me = m; }, () => be.logout()));
-  acStart();
+  acStart(); tqStart();
   slowT = setTimeout(() => { S.slow = true; if (!S.ready) refresh(); }, 12000);
   watchTasks(["open", "==", true], (r, full) => { S.open = r; if (full) S.ready = true; countQ(); acSync(); refresh(); if (full) deep(); }); month(ym(Date.now())); month(ym(Date.now() - HIDE_H * 3600e3));
   subs.push(watch("kinds", [], r => { S.kinds = r; refresh(); if ($("#kl")) kindsSheet(); }));
@@ -401,7 +405,7 @@ let deepId = new URLSearchParams(location.search).get("t");
 let deepAsk = false;
 // خانة المعتمدة تعرض كل المعتمد من أول شهر للموقع، فنحمل كل الشهور أول ما تنفتح
 function monthsAll() { const n = new Date(); for (const d = new Date(2026, 11, 1); d <= n && S.months.size < 120; d.setMonth(d.getMonth() + 1)) month(ym(d)); }
-function deep() { if (!deepId) return; if (!taskOf(deepId)) { if (deepAsk) return; deepAsk = true; be.get("tasks/" + deepId).then(t => { if (t?.closedMonth) month(t.closedMonth); }, console.error); return; } const id = deepId; const t = taskOf(id); if (t) { deepId = null; go(t.rfq && t.emp !== S.me.id ? { rfq: t.rfq } : { task: id }); } }
+function deep() { if (!deepId) return; if (deepId.startsWith("r_")) return; if (!taskOf(deepId)) { if (deepAsk) return; deepAsk = true; be.get("tasks/" + deepId).then(t => { if (t?.closedMonth) month(t.closedMonth); }, console.error); return; } const id = deepId; const t = taskOf(id); if (t) { deepId = null; go(t.rfq && t.emp !== S.me.id ? { rfq: t.rfq } : { task: id }); } }
 const refresh = () => { if (!S.me || cur().tab === "log") return; cur().task ? paintTask() : render(); };
 
 /* ---------- سجل التعديلات (يظهر للمدير الأساسي فقط) ----------
@@ -531,7 +535,7 @@ function render() {
   const app = $("#app"), v = cur(), keep = $("main")?.scrollTop || 0, same = app.dataset.v === JSON.stringify(v);
   app.dataset.v = JSON.stringify(v);
   if (!S.me) return login();
-  if (v.task) return openTask(v.task); if (!v.rfq) closeRq();
+  if (v.task) return openTask(v.task); if (v.treq || v.tab === "treqs") return tqRender(v, same ? keep : 0); if (!v.rfq) closeRq();
   app.innerHTML = v.tab === "log" && lgOwn() ? logV() : v.rfq ? rfqPage(v.rfq) : !staff() || v.tab === "mine" ? mine() : v.tab === "list" || v.place ? listV(v) : v.tab === "people" ? people() : home();
   if (same && $("main")) $("main").scrollTop = keep;
 }
@@ -562,7 +566,7 @@ function pinPage() {
 function home() {
   const o = groupQ(others(S.open)), late = o.filter(isLate).length, w = o.filter(waitsMe).length, d = day0(), done = groupQ(others(all())).filter(t => t.status === "approved" && t.closedAt >= d).length;
   const groups = [...S.places.filter(p => p.active || boss() || o.some(t => inPlace(t, p.id))), ...(o.some(t => t.placeId === "errand") || S.me.role !== "supervisor" ? [{ id: "errand", name: destName(), type: "errand" }] : []), ...Object.entries(NOPL).filter(([id]) => o.some(t => inPlace(t, id))).map(([id, name]) => ({ id, name, type: id === "quotes" ? "quote" : "list" }))].map(p => { const ts = o.filter(t => inPlace(t, p.id)); return { ...p, n: ts.length, l: ts.filter(isLate).length, w: ts.filter(waitsMe).length }; }).sort((a, b) => (a.active === false) - (b.active === false) || (b.l + b.w) - (a.l + a.w) || b.n - a.n);
-  return top("الأماكن", S.me.name, addB() + (lgOwn() ? `<button type="button" class="ib" data-a="log" aria-label="سجل التعديلات" title="سجل التعديلات">${ic("log")}</button>` : "") + accB()) + `<main>${nag()}${trouble()}<div class="sum"><button type="button" data-a="quick" data-v="late" class="${late ? "on1" : ""}"><b>${late}</b>متأخرة</button><button type="button" data-a="quick" data-v="wait" class="${w ? "on2" : ""}"><b>${w}</b>تنتظر الاعتماد</button><button type="button" data-a="quick" data-v="open" class="on3"><b>${o.length}</b>المفتوحة</button><button type="button" data-a="quick" data-v="done"><b>${done}</b>خلصت اليوم</button></div>
+  return top("الأماكن", S.me.name, addB() + (lgOwn() ? `<button type="button" class="ib" data-a="log" aria-label="سجل التعديلات" title="سجل التعديلات">${ic("log")}</button>` : "") + accB()) + `<main>${nag()}${trouble()}${tqBox()}<div class="sum"><button type="button" data-a="quick" data-v="late" class="${late ? "on1" : ""}"><b>${late}</b>متأخرة</button><button type="button" data-a="quick" data-v="wait" class="${w ? "on2" : ""}"><b>${w}</b>تنتظر الاعتماد</button><button type="button" data-a="quick" data-v="open" class="on3"><b>${o.length}</b>المفتوحة</button><button type="button" data-a="quick" data-v="done"><b>${done}</b>خلصت اليوم</button></div>
   <div class="places">${groups.map(p => `<button type="button" class="pl" data-a="place" data-id="${esc(p.id)}">${ic(p.type)}<b>${esc(p.name)}</b>${p.active === false ? `<span class="sm">مخفي</span>` : ""}${p.n ? `<span class="sm">${tasksTxt(p.n)}</span>` : ""}${p.l ? `<i class="bl" aria-label="${p.l} متأخرة">${p.l}</i>` : ""}${p.w ? `<i class="bw" aria-label="${p.w} تنتظر الاعتماد">${p.w}</i>` : ""}</button>`).join("")}</div>
   ${boss() ? `<div class="r"><button type="button" class="b l g1" data-a="newplace">${ic("plus")} مكان جديد</button><button type="button" class="b l g1" data-a="kinds">أنواع المهام</button></div>` : ""}</main>` + nav("home");
 }
@@ -586,7 +590,7 @@ function listV(v) {
 }
 function mine() {
   const my = all().filter(t => t.emp === S.me.id), o = my.filter(t => t.open && !(t.showAt > Date.now())), c = my.filter(t => !t.open && t.closedAt > Date.now() - HIDE_H * 3600e3), g = { now: o.filter(t => !waits(t)), wait: o.filter(waits), end: c }, r = g[S.seg].sort(order);
-  return top("مهامي", S.me.name, accB()) + `<main class="flat">${nag()}${trouble()}<div class="tabs">${[["now", "الحالية"], ["wait", "تنتظر الاعتماد"], ["end", "خلصت"]].map(([k, n]) => `<button type="button" data-a="seg" data-v="${k}" aria-pressed="${S.seg === k}">${n}${k !== "end" && g[k].length ? ` (${g[k].length})` : ""}${unDot(g[k].some(unOf))}</button>`).join("")}</div>${r.map(row).join("") || (S.ready ? `<div class="empty">${S.seg === "now" ? "ما عليك مهام الحين" : "ما فيه شيء هنا"}</div>` : loading())}${S.seg === "end" && r.length ? `<p class="sm" style="text-align:center">المنتهية تختفي من هنا بعد يومين</p>` : ""}</main>` + (staff() ? nav("mine") : "");
+  return top("مهامي", S.me.name, accB()) + `<main class="flat">${nag()}${trouble()}${tqBox()}<div class="tabs">${[["now", "الحالية"], ["wait", "تنتظر الاعتماد"], ["end", "خلصت"]].map(([k, n]) => `<button type="button" data-a="seg" data-v="${k}" aria-pressed="${S.seg === k}">${n}${k !== "end" && g[k].length ? ` (${g[k].length})` : ""}${unDot(g[k].some(unOf))}</button>`).join("")}</div>${r.map(row).join("") || (S.ready ? `<div class="empty">${S.seg === "now" ? "ما عليك مهام الحين" : "ما فيه شيء هنا"}</div>` : loading())}${S.seg === "end" && r.length ? `<p class="sm" style="text-align:center">المنتهية تختفي من هنا بعد يومين</p>` : ""}</main>` + (staff() ? nav("mine") : "");
 }
 // المدير يعدل الموظفين والمشرفين، وحسابات المدراء للمدير الأساسي فقط
 const canMem = m => S.me.role === "admin" || (S.me.role === "manager" && ["employee", "supervisor"].includes(m.role));
@@ -1039,10 +1043,86 @@ const doA = {
   rfqdel: () => { const l = copiesOf(rq.id); ask("حذف نهائي", `يتم حذف "${esc(l[0].title)}" بكل تسعيراته ومرفقاته وما يرجع.`, "حذف نهائي", null, async () => { const k = await wipe(l); if (k) setTimeout(back); return k; }, "d"); },
   ph: d => { const s = photos.get(d.id); if (s) { $("#full img").src = s; $("#full").classList.add("on"); } }
 };
+/* ---------- طلبات المستأجرين ----------
+   تجي من موقع إدارة الأملاك. treqs نسخة الطلب، وtevs الحركات. الملاحظة الداخلية (note) ما تنتقل للمستأجر أبدا */
+const TQ = { l: [], ev: [], un: [], evUn: null, id: "", cfg: {}, dir: null, f: { st: "open" }, old: null, ph: new Map(), scroll: 0 };
+const TS = { new: "جديد", wait: "ينتظر موافقة المالك", rej: "المالك رفض التكلفة", work: "قيد التنفيذ", done: "تم، ينتظر المستأجر", closed: "مكتمل", cancel: "ألغاه المستأجر", gone: "انحذف" };
+const TC = { new: "review", wait: "review", rej: "rejected", work: "", done: "approved", closed: "approved", cancel: "cancelled", gone: "cancelled" };
+function tqStop() { TQ.un.forEach(f => f()); TQ.un = []; TQ.evUn?.(); Object.assign(TQ, { l: [], ev: [], evUn: null, id: "", cfg: {}, dir: null, f: { st: "open" }, old: null }); }
+function tqStart() {
+  const w = [["open", "==", true], ...(staff() ? [] : [["emps", "array-contains", S.me.id]])], bad = e => console.error("treqs", e);
+  TQ.un.push(be.watch("treqs", w, r => { TQ.l = r; tqDeep(); tqSeen(); }, bad));
+  if (staff()) for (const [k, d] of [["cfg", "main"], ["dir", "dir"]]) TQ.un.push(be.watchDoc("tcfg/" + d, x => { TQ[k] = x || (k === "cfg" ? {} : null); }, bad));
+}
+function tqSeen() { const v = cur(); if (v.treq && $("#tqx")?.value) return; if (!v.task && !v.rfq && v.tab !== "log" && !S.showF) refresh(); }
+function tqDeep() { if (!deepId?.startsWith("r_")) return; const id = deepId.slice(2); deepId = null; go({ treq: id }); }
+const tqAll = () => [...TQ.l, ...(TQ.old || []).filter(x => !TQ.l.some(y => y.id === x.id))], tqOf = id => tqAll().find(x => x.id === id);
+const tqNeed = q => q.open && ["new", "work", "rej"].includes(q.st);
+function tqBox() { const l = TQ.l.filter(tqNeed), u = l.filter(q => q.urg).length; return !staff() && !TQ.l.length ? "" : `<button type="button" class="tqb" data-a="treqs">${ic("building")}<span class="g1"><b>طلبات المستأجرين</b><span class="sm">${l.length ? `${cnt(l.length, "طلب واحد", "طلبين", "طلبات", "طلب")} تحتاج شغل` : "ما فيه طلبات جديدة"}</span></span>${u ? `<i class="u" aria-label="${u} عاجلة">${u} عاجل</i>` : ""}${l.length ? `<i>${l.length}</i>` : ""}</button>`; }
+const tqTag = q => `<span class="tqt">طلب مستأجر</span>${q.urg ? ' <span class="tqt u">عاجل</span>' : ""}`;
+const tqRow = q => `<button type="button" class="row tq ${q.urg && tqNeed(q) ? "u" : ""}" data-a="treq" data-id="${esc(q.id)}"><span class="g1">${tqTag(q)}<b>${esc(q.type)}: ${esc(q.text)}</b><span class="sm"><strong>${esc(q.tn)}</strong>، ${esc(q.pn)}، شقة ${esc(q.un)}</span><span class="sm">المالك: ${esc(q.own)}${q.asName || q.as ? `، عند ${esc(tqName(q))}` : "، ما استلمه أحد"}، ${dayName(q.at)}</span></span><span class="st ${TC[q.st]}">${TS[q.st]}</span></button>`;
+const tqName = q => q.as === S.me.id ? "أنت" : S.members.find(m => m.id === q.as)?.name || q.asName || (q.as === "admin" ? "المدير الأساسي" : "موظف");
+function tqRender(v, keep) {
+  const app = $("#app");
+  if (v.treq) return tqPage(v.treq);
+  TQ.evUn?.(); TQ.evUn = null; TQ.id = "";
+  const f = TQ.f, op = (o, x) => o.map(([k, n]) => `<option value="${esc(k)}" ${x === k ? "selected" : ""}>${esc(n)}</option>`).join(""), src = f.st === "end" ? (TQ.old || []).filter(q => !q.open) : TQ.l;
+  const uq = k => [...new Set(src.map(q => q[k]))].sort((a, b) => a.localeCompare(b, "ar", { numeric: true })).map(x => [x, x]);
+  const r = src.filter(q => (!f.own || q.own === f.own) && (!f.pn || q.pn === f.pn) && (f.st !== "mine" || q.as === S.me.id) && (f.st !== "new" || (q.st === "new" && !q.took))).sort((a, b) => (b.urg && tqNeed(b)) - (a.urg && tqNeed(a)) || tqNeed(b) - tqNeed(a) || b.at - a.at);
+  app.innerHTML = top("طلبات المستأجرين", cnt(r.length, "طلب واحد", "طلبين", "طلبات", "طلب"), staff() ? `<button type="button" class="ib" data-a="tqcfg" aria-label="تحديد الموظفين">${ic("people")}</button>` : "") + `<main class="flat"><div class="tabs">${[["open", "المفتوحة"], ["new", "ما استلمها أحد"], ["mine", "عندي"], ["end", "المنتهية"]].map(([k, n]) => `<button type="button" data-a="tqst" data-v="${k}" aria-pressed="${f.st === k}">${n}</button>`).join("")}</div>
+  <div class="tqf"><select id="tq-own" aria-label="المالك">${op([["", "كل الملاك"], ...uq("own")], f.own || "")}</select><select id="tq-pn" aria-label="العمارة">${op([["", "كل العمائر"], ...uq("pn")], f.pn || "")}</select></div>
+  ${r.map(tqRow).join("") || `<div class="empty">${f.st === "end" && !TQ.old ? "جاري التحميل…" : "ما فيه طلبات هنا"}</div>`}</main>` + nav("");
+  if (keep) $("main").scrollTop = keep;
+}
+const tqPh = l => l?.length ? `<div class="tqp">${l.map(f => `<button type="button" data-a="tqph" data-id="${esc(f.fid)}" aria-label="تكبير الصورة"><img data-tq="${esc(f.fid)}" data-n="${f.k}" alt="صورة"></button>`).join("")}</div>` : "";
+async function tqImgs() { for (const im of $$("img[data-tq]")) { const id = im.dataset.tq; try { if (!TQ.ph.has(id)) { const p = await Promise.all(Array.from({ length: +im.dataset.n }, (_, i) => be.get(`files/${id}/parts/${i}`))); if (p.some(x => !x)) throw 0; TQ.ph.set(id, p.map(x => x.data).join("")); } im.src = TQ.ph.get(id); } catch { im.alt = "الصورة ما وصلت للحين"; } } }
+const TK = { take: "استلم الطلب", assign: "حوّل الطلب", done: "تم الإنجاز", solved: "أكد إنها انحلت", again: "يقول المشكلة باقية", cancel: "ألغى الطلب", auto: "تقفل لحاله بعد 3 أيام بدون رد" };
+function tqPage(id) {
+  if (TQ.id !== id) { TQ.id = id; TQ.ev = []; TQ.evUn?.(); TQ.evUn = be.watch("tevs", [["r", "==", id]], r => { TQ.ev = r.sort((a, b) => a.at - b.at); if (cur().treq === id && !$("#ov").classList.contains("on")) tqPage(id); }, e => console.error("tevs", e)); if (!tqOf(id)) be.get("treqs/" + id).then(q => { if (q) { (TQ.old ??= []).push(q); if (cur().treq === id) tqPage(id); } else toast("الطلب ما هو موجود"); }, () => toast("ما عندك صلاحية على هذا الطلب، يمكن تحول لموظف ثاني")); }
+  const q = tqOf(id), app = $("#app"); if (!q) { app.innerHTML = top("طلب مستأجر", "") + `<main><div class="empty">جاري التحميل…</div></main>`; return; }
+  const can = staff() || q.as === S.me.id, ph = q.ph || "", wa = ph.replace(/^0/, "966"), who = e => e.by === S.me.id ? "أنت" : e.byName, act = q.open && ["new", "work"].includes(q.st);
+  const bub = e => TK[e.k] ? `<div class="ev ${e.k === "done" || e.k === "solved" ? "approved" : e.k === "again" || e.k === "cancel" ? "rejected" : ""}">${esc(e.k === "auto" ? "" : who(e) + " ")}${TK[e.k]}${e.toName ? " إلى " + esc(e.toName) : ""}${e.x ? `<br>${esc(e.x)}` : ""}${tqPh(e.ph)}<time>${when(e.at)}</time></div>` : `<div class="m ${e.k === "note" ? "nt" : e.by === "tenant" ? "tn" : "me"}"><span class="who">${e.k === "note" ? "ملاحظة داخلية، " : e.by === "tenant" ? "المستأجر، " : "رد للمستأجر، "}${esc(who(e))}</span>${esc(e.x)}${tqPh(e.ph)}<time>${when(e.at)}</time></div>`;
+  app.innerHTML = top("طلب مستأجر", `${q.pn}، شقة ${q.un}`) + `<main class="chat" id="msgs"><div class="info tq ${q.urg ? "u" : ""}"><div class="r"><span class="g1">${tqTag(q)}</span><span class="st ${TC[q.st]}">${TS[q.st]}</span></div><b style="font-size:18px">${esc(q.type)}: ${esc(q.text)}</b><div>المستأجر: <b>${esc(q.tn)}</b></div><div>العمارة: <b>${esc(q.pn)}</b>، الشقة: <b>${esc(q.un)}</b></div><div>المالك: ${esc(q.own)}</div><div>الجوال: <bdi>${esc(ph || "غير مسجل")}</bdi></div>${/^05\d{8}$/.test(ph) ? `<div class="r"><a class="b l g1" href="tel:${ph}">اتصال</a><a class="b l g1" href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a></div>` : ""}<div class="sm">الموظف: ${q.as ? esc(tqName(q)) : "ما استلمه أحد"}، وصل ${when(q.at)}</div>${tqPh(q.photos)}</div>${TQ.ev.map(bub).join("")}${q.auto && !TQ.ev.some(e => e.k === "auto") ? `<div class="ev">تقفل لحاله بعد 3 أيام</div>` : ""}</main>
+  ${q.open ? `<div class="act">${act && !q.took ? `<button type="button" class="b f" data-a="tqtake">استلمتها</button>` : ""}<div class="two">${can ? `<button type="button" class="b l" data-a="tqreply">رد للمستأجر</button>` : ""}<button type="button" class="b l" data-a="tqnote">ملاحظة داخلية</button></div><div class="two">${act && can && q.took ? `<button type="button" class="b" data-a="tqdone">تم الإنجاز</button>` : ""}${staff() ? `<button type="button" class="b l" data-a="tqas">تحديد الموظف</button>` : ""}</div></div>` : ""}`;
+  tqImgs();
+}
+const tqEv = (q, k, o = {}) => ["set", "tevs/" + be.newId(), { r: q.id, by: S.me.id, byName: S.me.name, k, x: "", ph: [], at: Date.now(), sy: false, ...o }];
+async function tqSend(ops, ok) { const k = await send(ops, ok); if (k) ping(); return k; }
+// نافذة نص وصور، من الكاميرا أو من الألبوم
+function tqForm(title, sub, ok, { text = false, photo = false, cost = false } = {}, fn) {
+  const ph = []; sheet(`<h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}<label>${text ? "النص" : "ملاحظة (اختياري)"}<textarea id="tqx" maxlength="1000"></textarea></label>${cost ? `<label>التكلفة بالريال (0 إذا بدون تكلفة)<input id="tqc" inputmode="decimal"></label><p class="sm">فوق 500 ريال تروح للمالك يوافق أول.</p>` : ""}<div class="r"><button type="button" class="b l g1" id="tqcam">${ic("cam")} كاميرا</button><button type="button" class="b l g1" id="tqalb">${ic("img")} الألبوم</button></div><div class="tqp" id="tqs"></div>${foot(ok)}`, async bad => {
+    const x = $("#tqx").value.trim(), c = $("#tqc")?.value.trim(); if (text && !x && !ph.length) return bad("اكتب شي أو أرفق صورة"); if (photo && !ph.length) return bad("صور الشغل صورة وحدة على الأقل"); if (cost && (c === "" || (num(c) === 0 && !/^[0٠]+$/.test(c)))) return bad("اكتب التكلفة، أو 0");
+    if (busy) return false; const up = []; busy = true; $("#wait").classList.add("on");
+    try { for (const d of ph) { const f = await saveFile({ data: d, name: "صورة", type: "image/jpeg" }); up.push({ fid: f.id, k: f.n }); } } catch (e) { console.error(e); return bad("ما انرفعت الصور، تأكد من النت"); } finally { busy = false; $("#wait").classList.remove("on"); $("#wait").textContent = "جاري الإرسال…"; }
+    return fn(x, up, cost ? num(c) : 0);
+  });
+  const add = inp => { const i = $(inp); i.value = ""; i.onchange = async () => { const f = i.files[0]; if (!f || !$("#tqs")) return; try { ph.push(await shrink(f)); $("#tqs").innerHTML = ph.map(d => `<button type="button"><img src="${d}" alt="صورة مرفقة"></button>`).join(""); } catch { toast("ما قدرنا نقرأ الصورة"); } }; i.click(); }; $("#tqcam").onclick = () => add("#cam"); $("#tqalb").onclick = () => add("#alb");
+}
+const tqCur = () => tqOf(cur().treq), tqUp = (q, d) => ["update", "treqs/" + q.id, { upd: Date.now(), ...d }];
+const tqStaff = () => S.members.filter(m => m.active && m.role !== "admin"), tqWho = id => id === "admin" ? "المدير الأساسي" : S.members.find(m => m.id === id)?.name || "";
+function tqCfg() {
+  const c = TQ.cfg, d = TQ.dir, line = (l, o) => Object.entries(o || {}).filter(([, v]) => v).map(([k, v]) => `<div class="r" style="padding:6px 0"><span class="g1">${esc(l.find(x => x.id === k)?.n || "محذوف")}: <b>${esc(tqWho(v))}</b></span><button type="button" class="b d" data-a="tqdel" data-id="${esc(k)}">إزالة</button></div>`).join("") || `<p class="sm">ما حددت أحد</p>`;
+  sheet(`<h2>موظفين طلبات المستأجرين</h2><div class="box"><div class="lab">يشوفون الطلبات اللي ما لها موظف محدد</div><p>${esc((c.staff || []).map(tqWho).filter(Boolean).join("، ")) || "المدراء والمشرفين فقط"}</p><button type="button" class="b l f" data-a="tqpick">اختيار الموظفين</button></div><div class="box"><div class="lab">موظف ثابت لكل عمارة</div>${line(d?.b || [], c.b)}<button type="button" class="b l f" data-a="tqfix" data-v="b">إضافة عمارة</button></div><div class="box"><div class="lab">موظف ثابت لمستأجر معين (يمشي بدل موظف العمارة)</div>${line(d?.t || [], c.t)}<button type="button" class="b l f" data-a="tqfix" data-v="t">إضافة مستأجر</button></div><button type="button" class="b l" data-a="close">رجوع</button>`, async () => false);
+}
+const tqSave = async (d, m) => { const c = { staff: [], b: {}, t: {}, ...TQ.cfg, ...d }; delete c.id; if (await tqSend([["set", "tcfg/main", c]], m)) { TQ.cfg = c; lgSend(m + " (طلبات المستأجرين)"); tqCfg(); } };
+Object.assign(doA, {
+  treqs: () => { TQ.f = { st: "open" }; go({ tab: "treqs" }); }, treq: d => go({ treq: d.id }), tqcfg: tqCfg,
+  tqst: d => { TQ.f.st = d.v; if (d.v === "end" && !TQ.old?.full) be.list("treqs", [["open", "==", false], ...(staff() ? [] : [["emps", "array-contains", S.me.id]])]).then(r => { TQ.old = r; TQ.old.full = true; render(); }, e => { console.error(e); toast("ما قدرنا نحمل المنتهية"); }); render(); },
+  tqph: d => { const x = TQ.ph.get(d.id); if (x) { $("#full img").src = x; $("#full").classList.add("on"); } },
+  tqtake: () => { const q = tqCur(); ask("تستلم الطلب؟", "يصير عندك، ويشوف المستأجر إنه قيد التنفيذ.", "استلمتها", null, () => tqSend([tqUp(q, { as: S.me.id, asName: S.me.name, emps: [S.me.id], took: Date.now(), ...(q.st === "new" ? { st: "work" } : {}) }), tqEv(q, "take")], "صار الطلب عندك")); },
+  tqreply: () => { const q = tqCur(); tqForm("رد للمستأجر", "يوصل للمستأجر باسم إدارة الأملاك، واسمك ما يظهر له.", "إرسال للمستأجر", { text: true }, (x, ph) => tqSend([tqEv(q, "reply", { x, ph })], "انرسل للمستأجر")); },
+  tqnote: () => { const q = tqCur(); tqForm("ملاحظة داخلية", "للموظفين فقط، وما تظهر للمستأجر.", "حفظ الملاحظة", { text: true }, (x, ph) => tqSend([tqEv(q, "note", { x, ph })], "انحفظت الملاحظة")); },
+  tqdone: () => { const q = tqCur(), mt = !["طلب عام", "ملاحظة"].includes(q.type); tqForm("تم الإنجاز", mt ? "صور الشغل بعد ما خلصته. الصورة والملاحظة تظهر للمستأجر." : "الملاحظة تظهر للمستأجر.", "تم الإنجاز", { photo: mt, cost: !q.gh }, (x, ph, cost) => tqSend([tqUp(q, { st: "done" }), tqEv(q, "done", { x, ph, cost })], "انرسل للمستأجر يأكد")); },
+  tqas: () => { const q = tqCur(); pickPage("مين ينجز الطلب؟", tqStaff().filter(m => m.id !== q.as).map(m => [m.id, m.name]), [], false, ([id]) => ask("تحديد الموظف", `الطلب يروح لـ ${esc(tqWho(id))} ويوصله إشعار.`, "تأكيد", null, () => tqSend([tqUp(q, { as: id, asName: tqWho(id), emps: [id], took: 0 }), tqEv(q, "assign", { to: id, toName: tqWho(id) })], "تحول الطلب"))); },
+  tqpick: () => pickPage("الموظفين", tqStaff().filter(m => m.role === "employee").map(m => [m.id, m.name]), TQ.cfg.staff || [], true, l => tqSave({ staff: l }, "تم تحديد الموظفين")),
+  tqfix: d => { const k = d.v, l = TQ.dir?.[k] || [], bn = x => (x.b || []).map(b => TQ.dir.b.find(y => y.id === b)?.n).filter(Boolean).join("، "); if (!l.length) return toast("القائمة تتحدث كل ساعة من إدارة الأملاك، جرب بعد شوي", 5000); pickPage(k === "b" ? "اختر العمائر" : "اختر المستأجرين", l.map(x => [x.id, x.n + (k === "t" && bn(x) ? "، " + bn(x) : "")]), [], true, on => { if (on.length) pickPage("اختر الموظف", tqStaff().map(m => [m.id, m.name]), [], false, ([id]) => tqSave({ [k]: { ...TQ.cfg[k], ...Object.fromEntries(on.map(x => [x, id])) } }, "تم تحديد الموظف")); }); },
+  tqdel: d => { const c = structuredClone(TQ.cfg); for (const k of ["b", "t"]) if (c[k]) delete c[k][d.id]; tqSave({ b: c.b || {}, t: c.t || {} }, "تمت الإزالة"); }
+});
+document.addEventListener("change", e => { const m = /^tq-(own|pn)$/.exec(e.target.id); if (m) { TQ.f[m[1]] = e.target.value; render(); } });
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) doA[b.dataset.a]?.(b.dataset); });
 document.addEventListener("change", e => { const m = /^f-(\w+)$/.exec(e.target.id); if (!m) return; S.f[m[1]] = e.target.value; if (S.f.st === "approved") monthsAll(); const { from, to } = S.f; if (from) { const d = new Date(from + "T00:00"), end = to ? new Date(to + "T00:00") : new Date(); for (d.setDate(1); d <= end && S.months.size < 60; d.setMonth(d.getMonth() + 1)) month(ym(d)); } render(); });
 $("#full").onclick = () => $("#full").classList.remove("on");
-setInterval(() => { if (S.me && !S.me.temp && !S.lock) { month(ym(Date.now())); if (cur().tab === "log") return; if (!cur().task && !S.showF) render(); else cdTick(); } }, 60000);
+setInterval(() => { if (S.me && !S.me.temp && !S.lock) { month(ym(Date.now())); if (cur().tab === "log" || cur().treq) return; if (!cur().task && !S.showF) render(); else cdTick(); } }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me) cdTick(); });
 
 /* ---------- أزرار التطبيق: الرئيسية والتكبير والتصغير ---------- */

@@ -183,6 +183,36 @@ service cloud.firestore {
       }
     }
 
+    // طلبات المستأجرين: تنكتب من الربط مع إدارة الأملاك. الموظف يشوف المحول له، أو اللي ما استلمه أحد إذا المدير سمح له
+    function tq(id) { return get(/databases/$(db)/documents/treqs/$(id)).data; }
+    function seesT(q) { return boss() || sup() || (live() && pid() in q.emps); }
+    match /treqs/{id} {
+      allow read: if seesT(resource.data);
+      allow update: if resource.data.open == true && seesT(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['as', 'asName', 'emps', 'took', 'st', 'upd'])
+        && (request.resource.data.st == resource.data.st
+          || (resource.data.st == 'new' && request.resource.data.st == 'work')
+          || (resource.data.st in ['new', 'work'] && request.resource.data.st == 'done' && (boss() || sup() || resource.data.as == pid())))
+        // الموظف يستلم لنفسه فقط، والتحويل للمدراء والمشرفين
+        && (boss() || sup() || request.resource.data.as == resource.data.as
+          || (resource.data.as == '' && request.resource.data.as == pid() && request.resource.data.emps == [pid()]))
+        && (boss() || sup() || request.resource.data.emps == resource.data.emps || request.resource.data.emps == [pid()]);
+    }
+    match /tevs/{id} {
+      allow read: if boss() || sup() || (live() && seesT(tq(resource.data.r)));
+      allow create: if (admin() || live()) && request.resource.data.by == pid() && request.resource.data.sy == false
+        && (admin() || request.resource.data.byName == me().name)
+        && request.resource.data.k in ['take', 'assign', 'reply', 'note', 'done']
+        && request.resource.data.x is string && request.resource.data.x.size() <= 1000
+        && tq(request.resource.data.r).open == true && seesT(tq(request.resource.data.r))
+        && (request.resource.data.k != 'assign' || boss() || sup())
+        && (!(request.resource.data.k in ['reply', 'done']) || boss() || sup() || tq(request.resource.data.r).as == pid());
+    }
+    match /tcfg/{id} {
+      allow read: if boss() || sup();
+      allow write: if (boss() || sup()) && id == 'main';
+    }
+
     // المدراء يشوفون مين إشعاراته شغالة
     match /push_subs/{id} {
       allow read: if boss();
