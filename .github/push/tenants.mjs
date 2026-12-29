@@ -75,9 +75,9 @@ export async function tenants(A, M, now, bosses, active, log = console.log) {
     if (m.by === "t" && T) to(q.as ? [q.as] : q.emps?.length ? q.emps : bosses, q, T, `${m.x ? m.x.slice(0, 120) + "\n" : ""}${line(q)}`, m.k + m.at);
   }
 
-  // 5) قائمة العمائر والمستأجرين لاختيار الموظف الثابت، مرة في الساعة
-  const dir = (await M.doc("tcfg/dir").get()).data();
-  if (!dir || now - dir.at > H * .9) {
+  // 5) قائمة العمائر والمستأجرين لاختيار الموظف الثابت: كل ربع ساعة، وفورا إذا كانت فاضية أو وصل نقل جديد من العقارات
+  const dir = (await M.doc("tcfg/dir").get()).data(), moved = (await A.doc("sync/state").get()).data()?.at || 0;
+  if (!dir?.b?.length || !dir.t?.length || moved > dir.at || now - dir.at > H / 4) {
     const [p, t] = await Promise.all([A.collection("props").get(), A.collection("people").where("kind", "==", "tenant").get()]);
     await M.doc("tcfg/dir").set({ at: now, b: p.docs.map(d => ({ id: d.id, n: d.get("name") })), t: t.docs.filter(d => d.get("ps")?.length).map(d => ({ id: d.id, n: d.get("name"), b: d.get("ps") })) });
   }
