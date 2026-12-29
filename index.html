@@ -399,6 +399,8 @@ function enter(me) {
 }
 let deepId = new URLSearchParams(location.search).get("t");
 let deepAsk = false;
+// خانة المعتمدة تعرض كل المعتمد من أول شهر للموقع، فنحمل كل الشهور أول ما تنفتح
+function monthsAll() { const n = new Date(); for (const d = new Date(2026, 11, 1); d <= n && S.months.size < 120; d.setMonth(d.getMonth() + 1)) month(ym(d)); }
 function deep() { if (!deepId) return; if (!taskOf(deepId)) { if (deepAsk) return; deepAsk = true; be.get("tasks/" + deepId).then(t => { if (t?.closedMonth) month(t.closedMonth); }, console.error); return; } const id = deepId; const t = taskOf(id); if (t) { deepId = null; go(t.rfq && t.emp !== S.me.id ? { rfq: t.rfq } : { task: id }); } }
 const refresh = () => { if (!S.me || cur().tab === "log") return; cur().task ? paintTask() : render(); };
 
@@ -578,11 +580,11 @@ function listV(v) {
   const f = S.f, r = filtered(), pl = v.place && (v.place === "errand" ? { name: destName(), id: "errand" } : NOPL[v.place] ? { name: NOPL[v.place], id: v.place } : S.places.find(p => p.id === v.place) || { name: "" }), op = (o, x) => o.map(([k, n]) => `<option value="${esc(k)}" ${x === k ? "selected" : ""}>${esc(n)}</option>`).join("");
   const n = ["emp", "kind", "from", "to"].filter(k => f[k]).length + (!v.place && f.place ? 1 : 0), pb = pl && boss() && pl.id !== "errand" && !NOPL[pl.id] ? `<button type="button" class="ib" data-a="editplace" data-id="${esc(pl.id)}" aria-label="تعديل المكان">${ic("edit")}</button>` : "";
   const flt = `<button type="button" class="b l" data-a="flt" aria-expanded="${!!S.showF}">${S.showF ? "إخفاء الفلاتر" : "فلاتر" + (n ? ` (${n})` : "")}</button>`, base = groupQ(others(all())).filter(t => !f.place || inPlace(t, f.place)), num = { open: base.filter(t => t.open).length, late: base.filter(isLate).length };
-  return top(pl ? pl.name : "المهام", tasksTxt(r.length), (pl ? "" : flt.replace("إخفاء الفلاتر", "إخفاء")) + addB() + pb) + `<main class="flat">${trouble()}<div class="tabs">${[["open", "المفتوحة"], ["late", "المتأخرة"], ["wait", "تنتظر"], ["done", "المعتمدة"], ["all", "الكل"]].map(([k, x]) => `<button type="button" data-a="st" data-v="${k}" class="${k === "late" && num.late ? "l1" : ""}" aria-pressed="${(f.st || "open") === k}">${x}${num[k] ? " " + num[k] : ""}${k === "done" ? unDot(others(all()).some(t => t.status === "approved" && t.closedAt >= day0() && unOf(t))) : ""}</button>`).join("")}</div>
+  return top(pl ? pl.name : "المهام", tasksTxt(r.length), (pl ? "" : flt.replace("إخفاء الفلاتر", "إخفاء")) + addB() + pb) + `<main class="flat">${trouble()}<div class="tabs">${[["open", "المفتوحة"], ["late", "المتأخرة"], ["wait", "تنتظر"], ["approved", "المعتمدة"], ["all", "الكل"]].map(([k, x]) => `<button type="button" data-a="st" data-v="${k}" class="${k === "late" && num.late ? "l1" : ""}" aria-pressed="${(f.st || "open") === k}">${x}${num[k] ? " " + num[k] : ""}${k === "approved" ? unDot(others(all()).some(t => t.status === "approved" && unOf(t))) : ""}</button>`).join("")}</div>
   ${pl ? flt : ""}
   ${S.showF ? `<div class="fl"><label>الموظف<select id="f-emp">${op([["", "الكل"], ...S.members.filter(m => m.role === "employee" || (boss() && m.role === "supervisor")).map(m => [m.id, m.name])], f.emp || "")}</select></label>${v.place ? "" : `<label>المكان<select id="f-place">${op([["", "الكل"], ...S.places.map(p => [p.id, p.name]), ["errand", destName()], ...Object.entries(NOPL)], f.place || "")}</select></label>`}<label>النوع<select id="f-kind">${op([["", "الكل"], ...kinds().map(k => [k.id, k.name])], f.kind || "")}</select></label><label>الحالة<select id="f-st">${op([["open", "المفتوحة"], ["late", "المتأخرة"], ["wait", "تنتظر الاعتماد أو متعذرة"], ["done", "خلصت اليوم"], ["all", "الكل"], ...Object.entries(ST).filter(([k]) => k !== "lost")], f.st || "open")}</select></label><label class="wd">من تاريخ<input type="date" id="f-from" value="${esc(f.from || "")}"></label><label class="wd">إلى تاريخ<input type="date" id="f-to" value="${esc(f.to || "")}"></label><button type="button" class="b l cl" data-a="clr">مسح الفلاتر</button></div>` : ""}
-  ${byEmp(r) || (S.ready ? `<div class="empty">${f.st === "done" ? "ما فيه مهام معتمدة اليوم" : "ما فيه مهام بهذا الاختيار"}</div>` : loading())}
-  ${["all", "approved", "cancelled"].includes(f.st) && !f.from ? `<p class="sm" style="text-align:center">المنتهية هنا من هذا الشهر. للأقدم، اختر "من تاريخ" من الفلاتر.</p>` : ""}</main>` + nav("list");
+  ${byEmp(r) || (S.ready ? `<div class="empty">${f.st === "done" ? "ما فيه مهام معتمدة اليوم" : f.st === "approved" ? "ما فيه مهام معتمدة" : "ما فيه مهام بهذا الاختيار"}</div>` : loading())}
+  ${f.st === "done" ? `<p class="sm" style="text-align:center">هذي معتمدة اليوم فقط. لكل المعتمدة اضغط "المعتمدة" فوق.</p>` : ""}${["all", "cancelled"].includes(f.st) && !f.from ? `<p class="sm" style="text-align:center">المنتهية هنا من هذا الشهر. للأقدم، اختر "من تاريخ" من الفلاتر.</p>` : ""}</main>` + nav("list");
 }
 function mine() {
   const my = all().filter(t => t.emp === S.me.id), o = my.filter(t => t.open && !(t.showAt > Date.now())), c = my.filter(t => !t.open && t.closedAt > Date.now() - HIDE_H * 3600e3), g = { now: o.filter(t => !waits(t)), wait: o.filter(waits), end: c }, r = g[S.seg].sort(order);
@@ -1022,7 +1024,7 @@ const doA = {
   again: () => { try { sessionStorage.setItem("mahamView", JSON.stringify(cur())); } catch {} location.reload(); },
   back, tab: d => { S.f = {}; S.showF = false; tab(d.v === "home" ? {} : { tab: d.v }); }, add: () => taskSheet(), edit: () => taskSheet(taskOf(chat.id)), close: closeSheet,
   task: d => go({ task: d.id }), place: d => { S.f = { place: d.id }; S.showF = false; go({ place: d.id }); }, quick: d => { S.f = { st: d.v }; tab({ tab: "list" }); }, memt: d => { closeSheet(); S.f = { emp: d.id }; tab({ tab: "list" }); },
-  st: d => { S.f.st = d.v; render(); }, flt: () => { S.showF = !S.showF; render(); }, clr: () => { S.f = cur().place ? { place: cur().place } : {}; render(); }, seg: d => { S.seg = d.v; render(); },
+  st: d => { S.f.st = d.v; if (d.v === "approved") monthsAll(); render(); }, flt: () => { S.showF = !S.showF; render(); }, clr: () => { S.f = cur().place ? { place: cur().place } : {}; render(); }, seg: d => { S.seg = d.v; render(); },
   file: () => openFile(taskOf(chat.id).file), newplace: () => placeSheet(), kinds: kindsSheet, kind: d => kindSheet(kinds().find(k => k.id === d.id)), editplace: d => placeSheet(S.places.find(p => p.id === d.id)), newmem: () => memSheet(), mem: d => memSheet(S.members.find(m => m.id === d.id)),
   log: () => { LG.who = ""; go({ tab: "log" }); lgLoad(); }, lgre: () => lgLoad(), lgmore: () => lgLoad(true),
   adm: () => login(true), emp: () => login(), as: async d => enter(await be.as(d.id)), swap: () => be.logout(),
@@ -1040,7 +1042,7 @@ const doA = {
   ph: d => { const s = photos.get(d.id); if (s) { $("#full img").src = s; $("#full").classList.add("on"); } }
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) doA[b.dataset.a]?.(b.dataset); });
-document.addEventListener("change", e => { const m = /^f-(\w+)$/.exec(e.target.id); if (!m) return; S.f[m[1]] = e.target.value; const { from, to } = S.f; if (from) { const d = new Date(from + "T00:00"), end = to ? new Date(to + "T00:00") : new Date(); for (d.setDate(1); d <= end && S.months.size < 60; d.setMonth(d.getMonth() + 1)) month(ym(d)); } render(); });
+document.addEventListener("change", e => { const m = /^f-(\w+)$/.exec(e.target.id); if (!m) return; S.f[m[1]] = e.target.value; if (S.f.st === "approved") monthsAll(); const { from, to } = S.f; if (from) { const d = new Date(from + "T00:00"), end = to ? new Date(to + "T00:00") : new Date(); for (d.setDate(1); d <= end && S.months.size < 60; d.setMonth(d.getMonth() + 1)) month(ym(d)); } render(); });
 $("#full").onclick = () => $("#full").classList.remove("on");
 setInterval(() => { if (S.me && !S.me.temp && !S.lock) { month(ym(Date.now())); if (cur().tab === "log") return; if (!cur().task && !S.showF) render(); else cdTick(); } }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me) cdTick(); });
