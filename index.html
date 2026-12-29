@@ -180,6 +180,11 @@ const waits = t => t.status === "review" || t.status === "blocked";
 const canOk = t => S.me.id !== t.emp && (S.me.role === "admin" || (t.apv?.length ? t.apv.includes(S.me.id) : staff()));
 const waitsMe = t => waits(t) && canOk(t);
 const HIDE_H = 48;
+/* المهمة المشتركة: مكلف فيها أكثر من شخص، ولكل واحد نسخته برقم مشترك grp. اعتماد وحدة ينهي الباقي.
+   النسخة اللي خلصها غيره حالتها cancelled وفيها pick = اسم اللي خلصها. والمهام القديمة نعرفها من نفس المكلف والعنوان ووقت الإضافة */
+const mates = t => t.rfq ? [] : all().filter(x => x.id !== t.id && !x.rfq && x.emp !== t.emp && (t.grp ? x.grp === t.grp : !x.grp && x.by === t.by && x.title === t.title && x.createdAt === t.createdAt));
+const doneBy = t => t.status === "cancelled" && !t.rfq && t.pick || "";
+const shareOps = (l, name) => l.flatMap(x => { const at = Date.now(); return [["update", "tasks/" + x.id, { status: "cancelled", pick: name, was: x.status, statusAt: at, updatedAt: at, open: false, closedAt: at, closedMonth: ym(at), purgeAt: at + KEEP_DAYS * 864e5 }], ["set", `tasks/${x.id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "shared", text: name }], ["set", "outbox/" + be.newId(), { task: x.id, ev: "shared", by: S.me.id, at }]]; });
 // الآيفون يغطي الصفحة بلوحة المفاتيح بدون ما يصغرها، فنتبع المساحة الظاهرة فعلا
 // الآيفون اللي بدون زر رئيسية: التطبيق المثبت ما يعطي مقاس خط الشاشة السفلي، فنحدده هنا
 if (navigator.standalone === true && Math.max(screen.width, screen.height) >= 780) document.documentElement.classList.add("hb");
@@ -441,6 +446,7 @@ function lgDesc(ops) {
       const o = taskOf(id); if (t !== "set") continue;
       if (d.kind === "text") out.push(`كتب ملاحظة في ${T(o)}: ${d.text}`);
       else if (d.kind === "photo") out.push(`رفع صورة ${d.phase === "before" ? "قبل" : d.phase === "after" ? "بعد" : "مرفقة"} في ${T(o)}`);
+      else if (d.ev === "shared") out.push(`انتهت مهمة ${T(o)} لأن خلصها ${d.text}`);
       else if (!["created", "edited"].includes(d.ev)) out.push(`${{ started: "بدأ العمل في", review: "أرسل للاعتماد", approved: "اعتمد", rejected: "رفض", blocked: "اعتذر عن", returned: "رجع للموظف", cancelled: "ألغى" }[d.ev] || "حدّث"} مهمة ${T(o)}${d.text ? ": " + d.text : ""}`);
     } else if (c === "tasks" && p[2] === "quotes") {
       const o = taskOf(id), q = (rq?.q[id] || chat?.quotes || []).find(x => x.id === p[3]);
@@ -487,7 +493,7 @@ const appBar = t => inApp ? `<div class="br ha"><div><button type="button" data-
 const top = (t, s, r = "") => `${demoBar()}<header class="top">${appBar(cur().task ? "" : "مهام شركة غسان القابضة")}<div class="r">${stack.length > 1 ? `<button type="button" class="ib" data-a="back" aria-label="رجوع">${ic("back")}</button>` : ""}<div class="g1"><h1>${esc(t)}</h1>${s ? `<div class="sm">${esc(s)}</div>` : ""}</div>${r}</div></header>`;
 const addB = () => `<button type="button" class="b w" data-a="add">${ic("plus")} مهمة</button>`;
 const accB = () => `<button type="button" class="ib" data-a="acc" aria-label="حسابي">${ic("user")}</button>`;
-const stTag = t => isLate(t) ? `<span class="st late">متأخرة</span>` : `<span class="st ${t.status}">${ST[t.status]}</span>`;
+const stTag = t => isLate(t) ? `<span class="st late">متأخرة</span>` : doneBy(t) ? `<span class="st">خلصها ${esc(doneBy(t))}</span>` : `<span class="st ${t.status}">${ST[t.status]}</span>`;
 // العد التنازلي: كم باقي على الموعد، ويوقف إذا المهمة تنتظر الاعتماد أو انتهت
 const MIN = 6e4, HR = 60 * MIN, DAY = 24 * HR;
 const leftTxt = ms => ms < HR ? Math.max(1, Math.floor(ms / MIN)) + " د" : ms < 2 * DAY ? Math.floor(ms / HR) + " س" : ms < 3 * DAY ? "يومين" : Math.floor(ms / DAY) + (ms < 11 * DAY ? " أيام" : " يوم");
@@ -575,7 +581,7 @@ function filtered() {
   if (f.place) r = r.filter(t => inPlace(t, f.place)); if (f.emp) r = r.filter(t => t.emps ? t.emps.includes(f.emp) : t.emp === f.emp); if (f.kind) r = r.filter(t => t.kind === f.kind);
   if (f.from || f.to) { const a = f.from ? new Date(f.from + "T00:00").getTime() : 0, b = f.to ? new Date(f.to + "T23:59:59").getTime() : Infinity; r = r.filter(t => { const x = t.open ? t.due : t.closedAt; return !!x && x >= a && x <= b; }); }
   const s = f.st || "open";
-  r = r.filter(t => s === "open" ? t.open : s === "all" ? true : s === "late" ? isLate(t) : s === "wait" ? waitsMe(t) : s === "done" ? t.status === "approved" && t.closedAt >= d : t.status === s);
+  r = r.filter(t => s === "open" ? t.open : s === "all" ? true : s === "late" ? isLate(t) : s === "wait" ? waitsMe(t) : s === "done" ? t.status === "approved" && t.closedAt >= d : t.status === s && !(s === "cancelled" && doneBy(t)));
   return r.sort(order);
 }
 function listV(v) {
@@ -616,7 +622,12 @@ function openTask(id) {
 function watchQ(id) {
   if (!chat.qun && taskOf(id)?.rfq) chat.qun = watch(`tasks/${id}/quotes`, [], r => { if (chat?.id !== id) return; chat.quotes = r.sort((a, b) => a.at - b.at); acReadChat(); paintTask(); });
 }
-const EV = { created: "كلف بالمهمة", started: "بدأ العمل", review: "أرسلها للاعتماد", approved: "اعتمد المهمة", rejected: "رفضها", blocked: "ما قدر ينفذها", returned: "رجعها للموظف", cancelled: "ألغى المهمة", edited: "عدل المهمة" };
+const EV = { created: "كلف بالمهمة", started: "بدأ العمل", review: "أرسلها للاعتماد", approved: "اعتمد المهمة", rejected: "رفضها", blocked: "ما قدر ينفذها", returned: "رجعها للموظف", cancelled: "ألغى المهمة", edited: "عدل المهمة", shared: "اعتمد المهمة، وانتهت هنا لأن خلصها" };
+// المكلفين مع بعض. وإذا وحدة معتمدة من قبل والثانية مفتوحة، المدير يقرر ينهيها
+function mateBox(t) {
+  const l = mates(t), ok = l.find(x => x.status === "approved"); if (!l.length) return t.grp ? `<div class="sm">مهمة مشتركة مع موظفين ثانيين، يكفي واحد يخلصها</div>` : "";
+  return `<div class="sm"><b>مهمة مشتركة مع:</b> ${l.map(x => `${esc(x.empName)} (${doneBy(x) ? "خلصها " + esc(doneBy(x)) : ST[x.status]})`).join("، ")}</div>${ok && t.open && boss() && t.emp !== S.me.id ? `<button type="button" class="b l" data-a="mateend">خلصها ${esc(ok.empName)}، أنهها هنا كمان</button>` : ""}`;
+}
 function paintTask(scroll) {
   const t = taskOf(chat?.id); if (!chat || !$("#th")) return;
   if (!t) { $("#th").innerHTML = top("المهمة", ""); $("#msgs").innerHTML = S.ready ? `<div class="empty">هذه المهمة ما عادت موجودة عندك</div>` : trouble() || loading(); $("#act").style.display = "none"; return; }
@@ -624,7 +635,7 @@ function paintTask(scroll) {
   $("#act").style.display = t.open ? "" : "none"; $("#cmp").hidden = lockedFor(t);
   $("#th").innerHTML = top(t.title, [t.placeName, t.empName].filter(Boolean).join("، "), canEdit(t) ? `<button type="button" class="ib" data-a="edit" aria-label="تعديل المهمة">${ic("edit")}</button>` : "");
   const box = $("#msgs"), low = scroll || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-  box.innerHTML = trouble() + `<div class="info"><div class="r"><span class="g1 sm">${esc(kindOf(t.kind).name)}${t.urgent ? '، <b class="red">عاجل</b>' : ""}</span>${cdTag(t)}</div>${t.desc ? `<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.desc)}</div>` : ""}<div class="sm ${isLate(t) ? "red" : ""}">الموعد: ${esc(dueTxt(t))}${t.of ? `، تكرار ${t.nth} من ${t.of}` : ""}</div>${t.apvNames?.length ? `<div class="sm">يعتمدها: ${esc(t.apvNames.join("، "))}</div>` : ""}${t.file ? `<button type="button" class="b l" data-a="file">المرفق: ${esc(t.file.name)}</button>` : ""}${S.me.role === "admin" && !t.rfq ? `<button type="button" class="b d" data-a="del">حذف المهمة نهائيا</button>` : ""}</div>${t.rfq ? (chat.quotes || []).map(q => quoteCard(q, qFile(q, t.id) + (S.me.id === t.emp && mineOpen(t) && q.st !== "rejected" ? `<button type="button" class="b d" data-a="qdel" data-id="${esc(q.id)}" data-t="${esc(t.id)}">حذف</button>` : ""))).join("") : ""}` + chat.msgs.map(m => {
+  box.innerHTML = trouble() + `<div class="info"><div class="r"><span class="g1 sm">${esc(kindOf(t.kind).name)}${t.urgent ? '، <b class="red">عاجل</b>' : ""}</span>${cdTag(t)}</div>${t.desc ? `<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.desc)}</div>` : ""}<div class="sm ${isLate(t) ? "red" : ""}">الموعد: ${esc(dueTxt(t))}${t.of ? `، تكرار ${t.nth} من ${t.of}` : ""}</div>${t.apvNames?.length ? `<div class="sm">يعتمدها: ${esc(t.apvNames.join("، "))}</div>` : ""}${mateBox(t)}${t.file ? `<button type="button" class="b l" data-a="file">المرفق: ${esc(t.file.name)}</button>` : ""}${S.me.role === "admin" && !t.rfq ? `<button type="button" class="b d" data-a="del">حذف المهمة نهائيا</button>` : ""}</div>${t.rfq ? (chat.quotes || []).map(q => quoteCard(q, qFile(q, t.id) + (S.me.id === t.emp && mineOpen(t) && q.st !== "rejected" ? `<button type="button" class="b d" data-a="qdel" data-id="${esc(q.id)}" data-t="${esc(t.id)}">حذف</button>` : ""))).join("") : ""}` + chat.msgs.map(m => {
     const w = `<time>${esc(dayName(m.at))}، ${fT.format(m.at)}${m._p ? "، بانتظار النت" : ""}</time>`;
     const pq = m.ev === "approved" && t.pick && (chat.quotes || []).find(q => q.id === t.pick);
     if (pq) return `<div class="ev approved" style="width:92%"><b>${esc(m.byName)}</b> اعتمد السعر: ${esc(pickTxt(pq))}${apvNote(m, pq)}${w}</div>`;
@@ -682,6 +693,8 @@ async function act(a, { text = "", photo = null, phase = "" } = {}) {
     if (a === "approved" || a === "cancelled") Object.assign(up, { open: false, closedAt: at, closedMonth: ym(at), purgeAt: at + KEEP_DAYS * 864e5 });
   }
   ops.push(["update", T, up]);
+  // 3 نسخ كحد أقصى مع الاعتماد (حد Firebase للعملية الوحدة)، والباقي واللي ما يشوفه المشرف تنهيه خدمة الإشعارات
+  if (a === "approved" && !t.rfq && boss()) ops.push(...shareOps(mates(t).filter(x => x.open && x.emp !== S.me.id).slice(0, 3), t.empName));
   if (!["photo", "start"].includes(a)) ops.push(["set", "outbox/" + be.newId(), { task: t.id, ev: a, by: S.me.id, at }]);
   return send(ops, { msg: "وصلت", photo: "تم رفع الصورة", start: "بدأت المهمة", review: "تم إرسالها للاعتماد", blocked: "وصل البلاغ", approved: "تم اعتماد المهمة", rejected: "تم الرفض ورجعت للموظف", returned: "رجعت للموظف", cancelled: "تم إلغاء المهمة" }[a]);
 }
@@ -865,7 +878,7 @@ function taskSheet(t) {
     const total = times * f.em.length; let ok = true;
     for (let i = 0; i < times && ok; i++) for (const emp of f.em) {
       const key = emp + "|" + i; if (saved.has(key)) continue; const id = be.newId(), w = who(emp), x = base && new Date(base); if (x) x.setDate(x.getDate() + i * rep);
-      const ops = [["set", "tasks/" + id, { ...v0, ...w, ...extra, due: x ? x.getTime() : null, ...(times > 1 ? { sid: sid + emp, nth: i + 1, of: times } : {}), ...(i ? { showAt: day0(x) } : {}), ...(isQ() ? { rfq: sid } : {}), by: S.me.id, byName: S.me.name, status: "new", statusAt: at, createdAt: at + i, open: true, afterId: null, closedAt: null, closedMonth: null }], ["set", `tasks/${id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "created" }]];
+      const ops = [["set", "tasks/" + id, { ...v0, ...w, ...extra, due: x ? x.getTime() : null, ...(times > 1 ? { sid: sid + emp, nth: i + 1, of: times } : {}), ...(i ? { showAt: day0(x) } : {}), ...(isQ() ? { rfq: sid } : f.em.length > 1 ? { grp: sid + "_" + i } : {}), by: S.me.id, byName: S.me.name, status: "new", statusAt: at, createdAt: at + i, open: true, afterId: null, closedAt: null, closedMonth: null }], ["set", `tasks/${id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "created" }]];
       if (!i) ops.push(["set", "outbox/" + be.newId(), { task: id, ev: "created", by: S.me.id, at }]);
       if (total > 1) $("#wait").textContent = `جاري التكليف ${saved.size + 1} من ${total}`;
       ok = await send(ops, total > 1 ? `تمت، ${tasksTxt(total)}` : `تم تكليف ${w.empName} بالمهمة`); if (!ok) break; saved.add(key);
@@ -1035,9 +1048,10 @@ const doA = {
   push: () => pushOn(), gate: gateGo, gateskip: () => { gateSkip = true; gateOff(); }, nag: () => { ls.set("mahamNag", Date.now()); render(); }, upd: () => hasWork() ? updBar(true) : updGo(), updyes: updGo, updno: () => updBar(), out: async (d, sure) => { if (!navigator.onLine && !sure && !be.demo && !$("#gate").classList.contains("on")) return ask("ما فيه نت", "إذا كتبت أو صورت شيء بدون نت، بيضيع لو خرجت الحين. الأفضل تنتظر لين يرجع النت.", "اخرج", null, () => { doA.out(d, true); return true; }, "d"); $("#wait").textContent = "جاري الخروج…"; $("#wait").classList.add("on"); if (!be.demo) await pushOff(); await be.logout(); $("#wait").classList.remove("on"); $("#wait").textContent = "جاري الإرسال…"; },
   before: () => pick("before"), after: () => pick("after"), extra: () => pick("extra", "#alb"), start: () => act("start"),
   review: () => !taskOf(chat.id)?.afterId ? toast(taskOf(chat.id)?.rfq ? "أضف تسعيرة فيها القيمة والمرفق أول" : taskOf(chat.id)?.placeId === "errand" ? "صور التسليم أو الاستلام أول، بعدها أرسلها" : "صور صورة وحدة أول، بعدها أرسلها للاعتماد", 4000) : ask("إرسال للاعتماد", taskOf(chat.id).rfq ? "أرسلها إذا خلصت. بعدها ما تقدر تضيف تسعيرات ثانية." : "", "أرسل", false, x => act("review", { text: x })), blocked: () => ask("ما قدرت تنفذها؟", "", "أرسل السبب", true, x => act("blocked", { text: x }), "d"),
-  approved: () => ask("اعتماد المهمة", `بعد الاعتماد يتم إغلاق المهمة، وحذف صورها بعد 3 شهور.`, "اعتماد", false, x => act("approved", { text: x })), rejected: () => ask("رفض", "ترجع للموظف ولازم يصور من جديد.", "رفض", true, x => act("rejected", { text: x }), "d"),
+  approved: () => ask("اعتماد المهمة", `بعد الاعتماد يتم إغلاق المهمة، وحذف صورها بعد 3 شهور.${(l => l.length ? `<br><b>مهمة مشتركة: تنتهي كمان عند ${esc(l.map(x => x.empName).join("، "))}.</b>` : "")(mates(taskOf(chat.id)).filter(x => x.open))}`, "اعتماد", false, x => act("approved", { text: x })), rejected: () => ask("رفض", "ترجع للموظف ولازم يصور من جديد.", "رفض", true, x => act("rejected", { text: x }), "d"),
   returned: () => ask("ترجع للموظف", "", "رجعها", true, x => act("returned", { text: x })), cancelled: () => ask("إلغاء المهمة", "", "إلغاء المهمة", true, x => act("cancelled", { text: x }), "d"),
   del: () => { const t = taskOf(chat.id); ask("حذف نهائي", `يتم حذف "${esc(t.title)}" بمحادثتها وصورها وما ترجع.`, "حذف نهائي", null, async () => { const k = await wipe([t]); if (k) setTimeout(back); return k; }, "d"); },
+  mateend: () => { const t = taskOf(chat.id), ok = mates(t).find(x => x.status === "approved"); ask("إنهاء المهمة", `تنتهي عند ${esc(t.empName)} لأن ${esc(ok.empName)} خلصها وتم اعتمادها.`, "أنهها", null, () => send(shareOps([t], ok.empName), "انتهت المهمة")); },
   rfq: d => go({ rfq: d.id }), rfqfile: () => openFile(copiesOf(rq.id)[0].file), rfqedit: () => taskSheet(copiesOf(rq.id).find(t => t.open)), qfile: d => openFile(findQ(d)[1].file), qok: quoteOk, qno: quoteNo, qadd: quoteSheet, qdel: quoteDel,
   rfqcancel: () => { const l = copiesOf(rq.id).filter(t => t.open); ask("إلغاء طلب التسعير", "يتم إلغاؤه عند كل الموظفين ويوصلهم إشعار.", "إلغاء الطلب", true, x => cancelAll(l, x), "d"); },
   rfqdel: () => { const l = copiesOf(rq.id); ask("حذف نهائي", `يتم حذف "${esc(l[0].title)}" بكل تسعيراته ومرفقاته وما يرجع.`, "حذف نهائي", null, async () => { const k = await wipe(l); if (k) setTimeout(back); return k; }, "d"); },

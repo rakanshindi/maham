@@ -1,5 +1,5 @@
 import admin from "firebase-admin"; import webpush from "web-push"; import crypto from "node:crypto"; import fs from "node:fs";
-import { message, reminder, HOUR } from "./logic.mjs"; import { tenants, tellTenants } from "./tenants.mjs";
+import { message, reminder, isMate, endMate, HOUR } from "./logic.mjs"; import { tenants, tellTenants } from "./tenants.mjs";
 const raw = process.env.FIREBASE_SERVICE_ACCOUNT; if (!raw) { console.log("الإشعارات ما تفعلت للحين: FIREBASE_SERVICE_ACCOUNT ناقص"); process.exit(0); }
 const sa = JSON.parse(raw); admin.initializeApp({ credential: admin.credential.cert(sa) }); const db = admin.firestore(), now = Date.now();
 const priv = crypto.createHash("sha256").update("tasks-vapid|" + sa.private_key).digest(), dh = crypto.createECDH("prime256v1"); dh.setPrivateKey(priv);
@@ -15,7 +15,10 @@ const st = db.doc("state/notify"), last = (await st.get()).data() || {}, scan = 
 let AM = null; try { const k = JSON.parse(process.env.AMLAK_SERVICE_ACCOUNT || "null"); if (k?.project_id === "amlak-f4261") AM = admin.initializeApp({ credential: admin.credential.cert(k) }, "amlak").firestore(); else console.log("طلبات المستأجرين متوقفة: AMLAK_SERVICE_ACCOUNT ناقص"); } catch { console.log("AMLAK_SERVICE_ACCOUNT منسوخ غلط"); }
 let members = new Map(); const loadM = async () => { if (!members.size) members = new Map((await db.collection("members").get()).docs.map(d => [d.id, d.data()])); return members; }; if (ob.size || scan) await loadM(); const active = id => id === "admin" || members.get(id)?.active === true;
 const mgrs = () => ["admin", ...[...members].filter(([, m]) => m.role === "manager" && m.active).map(([id]) => id)], managers = mgrs();
-for (const d of ob.docs) { const o = d.data(); if (now - o.at < 48 * HOUR) { const t = (await db.doc("tasks/" + o.task).get()).data(), q = t && o.ev === "quote" ? (await db.collection(`tasks/${o.task}/quotes`).where("at", "==", o.at).limit(1).get()).docs[0]?.data() : null, m = t && message(o, t, managers, q); if (m) for (const to of m.to) queue.push({ ...m, to }); } }
+for (const d of ob.docs) { const o = d.data(); if (now - o.at < 48 * HOUR) { const t = (await db.doc("tasks/" + o.task).get()).data(), q = t && o.ev === "quote" ? (await db.collection(`tasks/${o.task}/quotes`).where("at", "==", o.at).limit(1).get()).docs[0]?.data() : null, m = t && message(o, t, managers, q); if (m) for (const to of m.to) queue.push({ ...m, to });
+  if (t && o.ev === "approved" && t.status === "approved" && !t.rfq) for (const x of (await db.collection("tasks").where("createdAt", "==", t.createdAt).get()).docs.concat(t.grp ? (await db.collection("tasks").where("grp", "==", t.grp).get()).docs : [])) {
+    if (!isMate(t, x.data())) continue; const cur = (await x.ref.get()).data(); if (!cur?.open) continue; const up = endMate(t, cur, now); await x.ref.update(up); await x.ref.collection("msgs").doc("shared").set({ by: o.by, byName: members.get(o.by)?.name || "المدير", role: members.get(o.by)?.role || "admin", at: now, kind: "event", ev: "shared", text: t.empName });
+    const m = message({ ev: "shared", by: o.by, at: now, task: x.id }, { ...cur, ...up }, managers); if (m) for (const to of m.to) queue.push({ ...m, to }); } } }
 if (scan) {
   for (const d of (await db.collection("tasks").where("open", "==", true).get()).docs) { const r = reminder(d.id, d.data(), now); if (r) { queue.push(...r.msgs); await d.ref.update(r.mark); } }
   // حذف صور المهام المنتهية من 90 يوم، والسجل يبقى
