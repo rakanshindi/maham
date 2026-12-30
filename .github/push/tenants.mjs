@@ -1,6 +1,8 @@
 // يربط طلبات المستأجرين بين إدارة الأملاك (A) والمهام (M). كل حركة لها رقم، فلو انعاد التشغيل ما تتكرر
 export const H = 3600e3, DAY = 24 * H, LIMIT = 500;
 const OPEN = ["new", "wait", "rej", "work", "done"];
+const REF = ["new", "wait", "rej", "work"]; // الحالات اللي ينرفض منها الطلب
+const back = r => ({ st: r.was || "new", was: "", refAt: 0 }); // إعادة الفتح ترجعه لحالته قبل الرفض
 const day = t => new Date(t + 3 * H).toISOString().slice(0, 10);
 // who: يقرأ قائمة الموظفين، وما يشتغل إلا إذا فيه طلب أو حركة (توفير في القراءات)
 export async function tenants(A, M, now, who, log = console.log) {
@@ -8,10 +10,11 @@ export async function tenants(A, M, now, who, log = console.log) {
   // حذف نهائي من المدير الرئيسي، من أي موقع: ينحذف من الاثنين بصوره ومحادثته
   for (const db of [M.collection("treqs"), A.collection("reqs")]) for (const d of (await db.where("del", "==", true).get()).docs) gone.add(d.id);
   for (const id of gone) await purge(A, M, id);
+  const cfg = (await M.doc("tcfg/main").get()).data() || {}, again = Object.entries(cfg.reopen || {});
   const evs = (await M.collection("tevs").where("sy", "==", false).get()).docs.sort((a, b) => a.get("at") - b.get("at"));
   const opens = (await A.collection("reqs").where("st", "in", OPEN).get()).docs, mineDocs = (await M.collection("treqs").where("open", "==", true).get()).docs, says = (await A.collection("rmsgs").where("sy", "==", false).get()).docs;
-  if (!evs.length && !opens.length && !mineDocs.length && !says.length) { await dirs(A, M, now); log(`طلبات المستأجرين: ما فيه جديد${gone.size ? `، انحذف ${gone.size}` : ""}`); return { push, tell, busy: gone.size > 0 }; }
-  const { bosses, active } = await who(), cfg = (await M.doc("tcfg/main").get()).data() || {}, staff = (cfg.staff || []).filter(active);
+  if (!evs.length && !opens.length && !mineDocs.length && !says.length && !again.length) { await dirs(A, M, now); log(`طلبات المستأجرين: ما فيه جديد${gone.size ? `، انحذف ${gone.size}` : ""}`); return { push, tell, busy: gone.size > 0 }; }
+  const { bosses, active, lead } = await who(), staff = (cfg.staff || []).filter(active);
   const line = r => `${r.tn}، ${r.pn} ${r.un}`, to = (l, r, title, body, tag) => [...new Set(l)].filter(active).forEach(x => push.push({ to: x, title, body, tag: "r_" + r.id + tag, task: "r_" + r.id }));
   const say = (t, r, title, body, tag) => tell.push({ t, title, body, tag: r + tag });
   const copy = async (src, dst, f) => { for (let i = 0; i < f.k; i++) { const s = await src(f.fid, i).get(); if (s.exists) await dst(f.fid, i, s.data()); } };
@@ -19,16 +22,22 @@ export async function tenants(A, M, now, who, log = console.log) {
   const toM = l => Promise.all((l || []).map(f => copy(aBlob, (id, i, d) => mPart(id, i).set({ data: d.d }), f)));
   const toA = (l, r) => Promise.all((l || []).map(f => copy(mPart, (id, i, d) => aBlob(id, i).set({ c: "reqs", pid: r, by: "maham", d: d.data }), f)));
 
+  const refused = (r, id, x, at) => say(r.t, id, "انرفض طلبك", `السبب: ${x.slice(0, 120)}`, "refuse" + at), opened = (r, id, at) => say(r.t, id, "انفتح طلبك من جديد", `${r.type}: ${r.text}`, "reopen" + at);
+
   // 1) حركات الموظفين تنتقل للمستأجر. الملاحظة الداخلية ما تنتقل أبدا
   for (const d of evs) {
     const e = d.data(), ref = A.doc("reqs/" + e.r);
     if (e.k === "note") { await d.ref.update({ sy: true }); continue; }
+    // الرفض (رد عليه علامة no) للمدراء والمشرفين فقط
+    if (e.no && !(lead(e.by) && e.x)) { await d.ref.update({ sy: true, fail: true }); continue; }
     if (["reply", "done"].includes(e.k)) await toA(e.ph, e.r);
     const res = await A.runTransaction(async t => {
       const s = await t.get(ref); if (!s.exists) return null; const r = s.data(), gh = r.p.startsWith("g_"), up = {}, m = { r: e.r, p: r.p, own: r.own, t: r.t, by: "s", at: e.at, ph: e.ph || [], x: e.x || "", sy: true }; let msg = null, wait = false;
+      if (e.no && r.st === "refused" && (await t.get(A.doc("rmsgs/" + d.id))).exists) return { r: { id: e.r, ...r } }; // انرفض في تشغيل سابق انقطع
       if (!OPEN.includes(r.st)) return null;
       if (e.k === "take" && r.st === "new") up.st = "work";
-      if (e.k === "reply") msg = { ...m, k: "text" };
+      if (e.no) { if (!REF.includes(r.st)) return null; Object.assign(up, { st: "refused", was: r.st, refAt: now }); msg = { ...m, k: "refuse" }; }
+      else if (e.k === "reply") msg = { ...m, k: "text" };
       if (e.k === "done" && ["new", "work"].includes(r.st)) {
         const c = gh ? 0 : +e.cost || 0, fr = A.doc("reqfin/" + e.r), f = gh ? null : (await t.get(fr)).data();
         // نفس قاعدة الموقع: فوق 500 ريال تحتاج موافقة المالك
@@ -38,14 +47,22 @@ export async function tenants(A, M, now, who, log = console.log) {
       }
       if (Object.keys(up).length) t.update(ref, up); if (msg) t.set(A.doc("rmsgs/" + d.id), msg); return { r: { id: e.r, ...r }, msg, wait };
     });
-    await d.ref.update({ sy: true }); if (!res) continue;
+    await d.ref.update({ sy: true, ...(e.no && !res ? { fail: true } : {}) }); if (!res) continue;
+    if (e.no) { refused(res.r, e.r, e.x, e.at); const q = (await M.doc("treqs/" + e.r).get()).data(); if (q?.as && q.as !== e.by) to([q.as], { id: e.r, ...q }, "انرفض طلب مستأجر عندك", `${e.x.slice(0, 120)}\n${line(q)}`, "no" + e.at); continue; }
     if (e.k === "assign" && e.to) to([e.to].filter(x => x !== e.by), res.r, "طلب مستأجر محول لك", `${res.r.type}: ${res.r.text}\n${line(res.r)}`, "as" + e.at);
     if (res.wait) to([e.by, ...bosses], res.r, "طلب مستأجر: التكلفة تنتظر موافقة المالك", line(res.r), "w");
     if (res.msg) say(res.r.t, e.r, res.msg.k === "done" ? "تم إنجاز طلبك" : "رد جديد على طلبك", res.msg.k === "done" ? "افتح الطلب وأكد إنه انحل، أو أعده بملاحظة" : (e.x || "صورة").slice(0, 120), res.msg.k + e.at);
   }
 
+  // إعادة فتح المرفوض من المهام. ra رقم الرفض نفسه، فلو انعاد التشغيل ما تتكرر
+  for (const [id, o] of again) {
+    const ref = A.doc("reqs/" + id), r = await A.runTransaction(async t => { const s = await t.get(ref), r = s.data(); if (!r || r.st !== "refused" || r.refAt !== o.ra) return null; t.update(ref, back(r)); t.set(A.doc(`rmsgs/re_${id}_${o.ra}`), { r: id, p: r.p, own: r.own, t: r.t, by: "s", k: "reopen", x: "", ph: [], at: o.at, sy: true }); return r; });
+    if (r) { await M.doc(`tevs/re_${id}_${o.ra}`).set({ r: id, by: o.by, byName: o.byName, k: "reopen", x: "", ph: [], at: o.at, sy: true }); opened(r, id, o.at); const q = (await M.doc("treqs/" + id).get()).data(); if (q?.as && q.as !== o.by) to([q.as], { id, ...q }, "انفتح طلب مستأجر عندك من جديد", `${q.type}: ${q.text}\n${line(q)}`, "re" + o.at); }
+    await M.runTransaction(async t => { const c = M.doc("tcfg/main"), l = { ...((await t.get(c)).data()?.reopen || {}) }; if (l[id]?.ra === o.ra) { delete l[id]; t.update(c, { reopen: l }); } });
+  }
+
   // 2) الطلبات المفتوحة: الإقفال بعد 3 أيام من "تم الإنجاز"، والتذكير قبله بيوم
-  const cur = new Map((evs.length ? (await A.collection("reqs").where("st", "in", OPEN).get()).docs : opens).map(d => [d.id, { id: d.id, ...d.data() }]));
+  const cur = new Map((evs.length || again.length ? (await A.collection("reqs").where("st", "in", OPEN).get()).docs : opens).map(d => [d.id, { id: d.id, ...d.data() }]));
   for (const r of cur.values()) if (r.st === "done") {
     const ref = A.doc("reqs/" + r.id); if (!r.doneAt) { r.doneAt = now; await ref.update({ doneAt: now }); continue; }
     if (now - r.doneAt >= 3 * DAY) {
@@ -68,8 +85,8 @@ export async function tenants(A, M, now, who, log = console.log) {
         await ref.create(q); q.id = id; to(as ? [as] : staff.length ? staff : bosses, q, q.urg ? "طلب مستأجر عاجل" : "طلب مستأجر جديد", `${q.type}: ${q.text}\n${line(q)}`, "new"); if (q.urg) to(bosses, q, "طلب مستأجر عاجل", `${q.type}: ${q.text}\n${line(q)}`, "new"); continue;
       }
     }
-    const up = {}; if (q.st !== r.st) up.st = r.st; if (q.open !== open) up.open = open; if (!!q.auto !== !!r.auto) up.auto = !!r.auto; if (!q.as && open && JSON.stringify(q.emps) !== JSON.stringify(staff)) up.emps = staff;
-    if (open && r.st === "new" && !q.took && !q.late && now - q.at >= DAY) { up.late = true; to(bosses, q, "طلب مستأجر متأخر", `مر 24 ساعة وما استلمه أحد\n${line(q)}`, "late"); }
+    const up = {}; if (q.st !== r.st) up.st = r.st; if (q.open !== open) { up.open = open; if (open) up.late = true; } if ((q.refAt || 0) !== (r.refAt || 0)) up.refAt = r.refAt || 0; if (!!q.auto !== !!r.auto) up.auto = !!r.auto; if (!q.as && open && JSON.stringify(q.emps) !== JSON.stringify(staff)) up.emps = staff;
+    if (open && r.st === "new" && !q.took && !q.late && !up.late && now - q.at >= DAY) { up.late = true; to(bosses, q, "طلب مستأجر متأخر", `مر 24 ساعة وما استلمه أحد\n${line(q)}`, "late"); }
     if (Object.keys(up).length) await ref.update({ ...up, upd: now });
   }
 
@@ -79,13 +96,14 @@ export async function tenants(A, M, now, who, log = console.log) {
     await toM(m.ph); await M.doc("tevs/a_" + d.id).set({ r: m.r, by: m.by === "t" ? "tenant" : m.by === "a" ? "auto" : "amlak", byName: m.by === "t" ? q.tn : m.by === "a" ? "النظام" : "إدارة الأملاك", k: m.k, x: m.x || "", ph: m.ph || [], at: m.at, sy: true });
     await M.doc("treqs/" + m.r).update({ upd: now }); await d.ref.update({ sy: true });
     const T = { again: "المستأجر يقول المشكلة باقية", text: "رسالة من مستأجر", cancel: "المستأجر ألغى طلبه", solved: "المستأجر أكد إن المشكلة انحلت" }[m.k];
+    if (m.by === "s" && ["refuse", "reopen"].includes(m.k)) { m.k === "refuse" ? refused(m, m.r, m.x, m.at) : opened({ ...q, t: m.t }, m.r, m.at); if (q.as) to([q.as], q, m.k === "refuse" ? "انرفض طلب مستأجر عندك" : "انفتح طلب مستأجر عندك من جديد", `${m.x ? m.x.slice(0, 120) + "\n" : ""}${line(q)}`, m.k + m.at); }
     if (m.by === "t" && T) to(q.as ? [q.as] : q.emps?.length ? q.emps : bosses, q, T, `${m.x ? m.x.slice(0, 120) + "\n" : ""}${line(q)}`, m.k + m.at);
   }
 
   // 5) قائمة العمائر والمستأجرين لاختيار الموظف الثابت: كل ربع ساعة، وفورا إذا كانت فاضية أو وصل نقل جديد من العقارات
   await dirs(A, M, now);
   log(`طلبات المستأجرين: مفتوحة ${[...cur.values()].filter(r => r && OPEN.includes(r.st)).length}، حركات ${evs.length}${gone.size ? `، انحذف ${gone.size}` : ""}`);
-  return { push, tell, busy: !!(gone.size || evs.length || says.length || push.length || tell.length) };
+  return { push, tell, busy: !!(gone.size || evs.length || again.length || says.length || push.length || tell.length) };
 }
 // قائمة العقارات والمستأجرين لاختيار الموظف الثابت. العقارات تنقارن كل مرة، والمستأجرين إذا تغير شي أو كل ربع ساعة
 async function dirs(A, M, now) {

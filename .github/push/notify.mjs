@@ -31,7 +31,7 @@ if (scan) {
   await st.set({ scan: now }, { merge: true }); console.log("صور محذوفة:", n);
 }
 let busy = ob.size > 0;
-if (AM) try { const x = await tenants(AM, db, now, async () => { await loadM(); return { bosses: mgrs(), active }; }); busy ||= x.busy; queue.push(...x.push); if (x.tell.length) console.log("إشعارات المستأجرين:", await tellTenants(AM, x.tell, (...a) => webpush.sendNotification(...a))); } catch (e) { console.error("تعطل ربط طلبات المستأجرين:", e.code || e.message); process.exitCode = 1; }
+if (AM) try { const x = await tenants(AM, db, now, async () => { await loadM(); return { bosses: mgrs(), active, lead: id => id === "admin" || (active(id) && ["manager", "supervisor"].includes(members.get(id).role)) }; }); busy ||= x.busy; queue.push(...x.push); if (x.tell.length) console.log("إشعارات المستأجرين:", await tellTenants(AM, x.tell, (...a) => webpush.sendNotification(...a))); } catch (e) { console.error("تعطل ربط طلبات المستأجرين:", e.code || e.message); process.exitCode = 1; }
 if (first && process.env.TEST === "true") queue.push({ to: "admin", title: "إشعار تجريبي", body: "الإشعارات شغالة في مهام شركة غسان القابضة", tag: "test" });
 let sent = 0, failed = 0; const by = {};
 for (const m of queue) {
@@ -51,7 +51,7 @@ if (await once(true) && AM) {
   let dirty = false, wake = () => {}, dead = false; const kick = () => { dirty = true; wake(); }, bad = e => { console.log("انقطع الاتصال:", e.code || e.message); dead = true; wake(); }, un = [];
   // now: إذا فيه شي ينتظر من أول ما نتصل نشتغل عليه. وإلا ننتظر أول تغيير
   const on = (q, pend) => { let f = true; un.push(q.onSnapshot(s => { if (f) { f = false; if (pend && s.size) kick(); } else if (!pend || s.size) kick(); }, bad)); };
-  on(db.collection("outbox").limit(20), true); on(db.collection("tevs").where("sy", "==", false), true); on(db.collection("treqs").where("del", "==", true), true);
+  on(db.collection("outbox").limit(20), true); on(db.collection("tevs").where("sy", "==", false), true); on(db.collection("treqs").where("del", "==", true), true); on(db.doc("tcfg/main"), false);
   on(AM.collection("rmsgs").where("sy", "==", false), true); on(AM.collection("reqs").where("del", "==", true), true); on(AM.collection("reqs").where("st", "in", ["new", "wait", "rej", "work", "done"]), false); on(AM.collection("props"), false);
   while (!dead && Date.now() - last < 180e3 && Date.now() - t0 < 480e3) {
     if (!dirty) { let tm; await Promise.race([new Promise(r => { wake = r; }), new Promise(r => { tm = setTimeout(r, 5000); })]); clearTimeout(tm); }
