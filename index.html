@@ -112,7 +112,7 @@ html.hz input:not(.code),html.hz textarea,html.hz select{font-size:calc(16px / m
 html.zl .places{grid-template-columns:repeat(3,minmax(0,1fr))}html.zl .top h1{font-size:18px}html.zl .top .r{gap:4px;flex-wrap:wrap}html.zl .top .g1{flex:1 1 38%}html.zl .br.ha{flex-wrap:wrap;justify-content:space-between}html.zl .br.ha>span{order:3;flex:1 0 100%}html.zl .pt{grid-template-columns:minmax(0,1fr) 32px 44px 46px}html.zl .pt.n3{grid-template-columns:minmax(0,1fr) 38px 48px}html.zl .pt.hd{font-size:12px}html.zl .pt b{font-size:14px}html.zl .tabs{gap:10px}html.zl .sum{grid-template-columns:repeat(2,minmax(0,1fr))}html.zl .top .r .b{padding:8px 10px;gap:4px}
 /* صفحات المهام والموظفين: أسطر بعرض الصفحة */
 .lgh{padding:12px 16px}.lgh select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 12px}.lgr{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;padding:10px 16px;border-bottom:1px solid var(--line);flex:none}.lgr time,.lgr small{color:var(--soft);font-size:13px}.lgr time{direction:ltr}.lgr span{flex:1 1 100%;white-space:pre-line;overflow-wrap:anywhere;font-size:15px}
-main.flat{padding:0 0 calc(16px + var(--sb));gap:0;background:#fff}main.flat:has(+nav){padding-bottom:16px}main.flat>.nag,main.flat>.fl,main.flat>.b,main.flat>.sm{margin:12px 16px;flex:none}main.flat>.fl{background:var(--bg)}
+main.flat{padding:0 0 calc(16px + var(--sb));gap:0;background:#fff}main.flat:has(+nav){padding-bottom:16px}main.flat>.nag,main.flat>.fl,main.flat>.b,main.flat>.sm{margin:12px 16px;flex:none}main.flat>.fl{background:var(--bg)}.sq{padding:10px 16px 0;flex:none}.sq input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:8px 14px;background:#fff}#lr{display:flex;flex-direction:column;flex:none;margin-top:10px}#lr>.sm{margin:12px 16px}
 .tabs{display:flex;justify-content:space-between;gap:4px;padding:0 12px;border-bottom:1px solid var(--line);overflow-x:auto;flex:none;position:sticky;top:0;background:#fff;z-index:2}.tabs button{flex:none;min-height:48px;padding:0 4px;font-size:15px;color:var(--soft);border-radius:0;white-space:nowrap}.tabs button.l1{color:var(--red);font-weight:500}.tabs button[aria-pressed=true]{color:var(--deep);font-weight:700;box-shadow:inset 0 -3px 0 var(--deep)}
 .gh{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--pale);color:var(--deep);font-size:16px;flex:none}.gh i{width:32px;height:32px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-style:normal;font-size:15px;flex:none}.gh .red{font-size:14px}
 .row{display:flex;align-items:center;gap:12px;width:100%;padding:9px 16px;border-radius:0;border-bottom:1px solid var(--line);text-align:start;flex:none}.row b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:15px;line-height:1.45}.row .sm{display:block;font-size:13px;line-height:1.5}.row .sm strong{font-weight:700}
@@ -194,6 +194,10 @@ function fit() { if (!vv || vv.scale > 1.05) return; const d = document.document
 if (vv) { fit(); vv.addEventListener("scroll", fit); vv.addEventListener("resize", () => { fit(); setTimeout(() => { const a = document.activeElement; if (a?.matches?.("#sheet input,#sheet textarea")) a.scrollIntoView({ block: "center" }); const m = $("#msgs"); if (m && a?.id === "txt") m.scrollTop = m.scrollHeight; }, 60); }); }
 let tT; const toast = (m, ms = 3500) => { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(tT); tT = setTimeout(() => e.classList.remove("on"), ms); };
 const digits = s => String(s).replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "");
+// البحث: ما يفرق بين أ وا، ة وه، ى وي، والأرقام العربية والإنجليزية
+const nz = s => String(s ?? "").toLowerCase().replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[\u064B-\u0652\u0640\u200e\u200f]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\s+/g, " ").trim();
+const hitQ = (txt, q) => { const x = nz(txt); return nz(q).split(" ").every(w => x.includes(w)); };
+const phN = s => { const d = digits(s).replace(/^00/, ""); return /^05\d{8}$/.test(d) ? "966" + d.slice(1) : /^5\d{8}$/.test(d) ? "966" + d : /^[1-9]\d{9,14}$/.test(d) ? d.replace(/^9660/, "966") : ""; };
 const newCode = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(10000000 + a[0] % 90000000); };
 
 /* ---------- التخزين: Firebase ---------- */
@@ -354,14 +358,19 @@ const layers = ["#full", "#pk", "#ov"], opened = () => layers.filter(q => $(q).c
 let depth = history.state?.n || 0, moving = 0, syncT = 0, leaveAt = 0;
 function sync() { clearTimeout(syncT); syncT = setTimeout(() => { if (moving || going) return; const want = stack.length - 1 + opened().length; try { while (depth < want) history.pushState({ n: ++depth }, ""); if (depth > want) { const k = want - depth; depth = want; moving = setTimeout(() => { moving = 0; sync(); }, 600); history.go(k); } } catch (e) { console.error(e); } }); }
 new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"], subtree: true });
-const typed = () => $$("#sheet input:not([type=checkbox]), #sheet textarea").some(e => e.value !== e.defaultValue);
+const typed = () => $("#sheet").dataset.d === "1" || !!$("#tqs img") || $$("#sheet input:not([type=checkbox]), #sheet textarea").some(e => e.value !== e.defaultValue);
+const leaveOk = () => { if (!typed() || Date.now() - leaveAt < 4000) return true; leaveAt = Date.now(); toast("اللي كتبته ما تم حفظه. اضغط رجوع مرة ثانية إذا تبغى تتركه", 4000); return false; };
+// زر Esc في الكمبيوتر يقفل آخر نافذة مفتوحة
+document.addEventListener("keydown", e => { if (e.key !== "Escape" || e.isComposing) return; const q = opened()[0]; if (!q) return; e.preventDefault(); if (q === "#full") $(q).classList.remove("on"); else if (q === "#pk") { $(q).classList.remove("on"); $(q).innerHTML = ""; } else if (!busy && leaveOk()) closeSheet(); });
+/* الملاحظة اللي ما انرسلت تبقى في الجهاز لين ترجع لها */
+const DR = { key: () => "mahamDraft_" + S.me?.id, all() { try { return JSON.parse(ls.get(this.key())) || {}; } catch { return {}; } }, get(id) { return this.all()[id] || ""; }, set(id, x) { const o = this.all(); delete o[id]; if (x.trim()) o[id] = x; ls.set(this.key(), JSON.stringify(Object.fromEntries(Object.entries(o).slice(-30)))); } };
 function go(v) { closeChat(); stack.push(v); render(); sync(); }
 function tab(v) { closeChat(); stack.splice(0, stack.length, v); render(); sync(); }
 const back = () => { if (stack.length > 1) { closeChat(); stack.pop(); render(); sync(); } };
 addEventListener("popstate", e => {
   if (moving) { clearTimeout(moving); moving = 0; depth = e.state?.n || 0; return sync(); } depth = e.state?.n || 0; const top = opened()[0];
   if (top === "#full") $("#full").classList.remove("on"); else if (top === "#pk") { $("#pk").classList.remove("on"); $("#pk").innerHTML = ""; }
-  else if (top) { if (busy) return sync(); if (typed() && Date.now() - leaveAt > 4000) { leaveAt = Date.now(); toast("اللي كتبته ما تم حفظه. اضغط رجوع مرة ثانية إذا تبغى تتركه", 4000); return sync(); } closeSheet(); } else back();
+  else if (top) { if (busy) return sync(); if (!leaveOk()) return sync(); closeSheet(); } else back();
   sync();
 });
 function stopAll() { acPush(); AC.base = 0; AC.ok.clear(); subs.forEach(u => u()); subs = []; QN.forEach(x => x.un()); QN.clear(); closeChat(); S.members = []; S.places = []; S.kinds = []; S.open = []; S.closed = {}; S.months = new Set(); S.f = {}; S.seg = "now"; S.showF = false; S.ready = false; S.slow = false; S.bad.clear(); clearTimeout(slowT); S.phones = null; S.lock = false; tqStop(); Object.assign(LG, { rows: null, last: null, more: false, who: "", err: "" }); closeSheet(); gateOff(); }
@@ -397,7 +406,7 @@ function enter(me) {
   subs.push(be.watchDoc("members/" + me.id, m => { if (!S.me || !m) return; if (!m.active || m.role !== S.me.role) { toast("تغيرت صلاحية حسابك، سجل دخولك من جديد"); setTimeout(() => be.logout(), 1500); } else S.me = m; }, () => be.logout()));
   acStart(); tqStart();
   slowT = setTimeout(() => { S.slow = true; if (!S.ready) refresh(); }, 12000);
-  watchTasks(["open", "==", true], (r, full) => { S.open = r; if (full) S.ready = true; countQ(); acSync(); refresh(); if (full) deep(); }); month(ym(Date.now())); month(ym(Date.now() - HIDE_H * 3600e3));
+  watchTasks(["open", "==", true], (r, full) => { if (S.ready) month(ym(Date.now())); S.open = r; if (full) S.ready = true; countQ(); acSync(); refresh(); if (full) deep(); }); month(ym(Date.now())); month(ym(Date.now() - HIDE_H * 3600e3));
   subs.push(watch("kinds", [], r => { S.kinds = r; refresh(); if ($("#kl")) kindsSheet(); }));
   if (staff()) { subs.push(watch("places", [], r => { S.places = r.sort((a, b) => a.name.localeCompare(b.name, "ar", { numeric: true })); refresh(); })); subs.push(watch("members", boss() ? [] : [["sups", "array-contains", me.id]], r => { S.members = r.sort((a, b) => a.name.localeCompare(b.name, "ar")); refresh(); })); }
   if (boss() && !be.demo) subs.push(be.watch("push_subs", [["endpoint", ">", ""]], r => { S.phones = new Set(r.map(x => x.pid)); refresh(); }, console.error));
@@ -518,7 +527,7 @@ const row = t => { const d = { due: t.due || 0, from: Math.max(t.createdAt || 0,
 // المهام تحت اسم كل موظف، والمتأخرة أول. طلب التسعير تطلع نسخة كل موظف تحت اسمه
 function byEmp(r) {
   const f = S.f, s = f.st || "open", d = day0(), fits = t => s === "open" ? t.open : s === "late" ? isLate(t) : s === "wait" ? waitsMe(t) : s === "done" ? t.status === "approved" && t.closedAt >= d : s === "all" || t.status === s, g = new Map();
-  for (const t of r) { let l = [t]; if (t.emps) { const c = copiesOf(t.rfq).filter(x => x.emp !== S.me.id && (!f.emp || x.emp === f.emp)); l = c.filter(fits); if (!l.length) l = c; } for (const x of l) { if (!g.has(x.emp)) g.set(x.emp, { name: x.empName, l: [] }); g.get(x.emp).l.push(x); } }
+  for (const t of r) { let l = [t]; if (t.emps) { const c = copiesOf(t.rfq).filter(x => x.emp !== S.me.id && (!f.emp || x.emp === f.emp)); l = c.filter(fits); if (!l.length) l = c; if (f.q) { const h = l.filter(x => hit1(x, f.q)); if (h.length) l = h; } } for (const x of l) { if (!g.has(x.emp)) g.set(x.emp, { name: x.empName, l: [] }); g.get(x.emp).l.push(x); } }
   return [...g.values()].map(e => ({ ...e, late: e.l.filter(isLate).length, un: e.l.reduce((n, t) => n + unOf(t), 0), op: e.l.some(t => t.open), at: Math.max(...(e.l.some(t => t.open) ? e.l.filter(t => t.open) : e.l).map(lastAt)) })).sort((a, b) => b.op - a.op || b.at - a.at || a.name.localeCompare(b.name, "ar"))
     .map(e => `<h2 class="gh"><i aria-hidden="true">${esc([...e.name.trim()][0] || "")}</i><span class="g1">${esc(e.name)}</span>${e.late ? `<span class="red">${e.late} متأخرة</span>` : ""}${unTag(e.un)}</h2>${e.l.sort((a, b) => isLate(b) - isLate(a) || order(a, b)).map(row).join("")}`).join("");
 }
@@ -541,6 +550,7 @@ function render() {
   const app = $("#app"), v = cur(), keep = $("main")?.scrollTop || 0, same = app.dataset.v === JSON.stringify(v);
   app.dataset.v = JSON.stringify(v);
   if (!S.me) return login();
+  if (same && document.activeElement?.id === "sq" && $("#lr")) return listQ();
   if (v.task) return openTask(v.task); if (v.treq || v.tab === "treqs") return tqRender(v, same ? keep : 0); if (!v.rfq) closeRq();
   app.innerHTML = v.tab === "log" && lgOwn() ? logV() : v.rfq ? rfqPage(v.rfq) : !staff() || v.tab === "mine" ? mine() : v.tab === "list" || v.place ? listV(v) : v.tab === "people" ? people() : home();
   if (same && $("main")) $("main").scrollTop = keep;
@@ -576,23 +586,35 @@ function home() {
   <div class="places">${groups.map(p => `<button type="button" class="pl" data-a="place" data-id="${esc(p.id)}">${ic(p.type)}<b>${esc(p.name)}</b>${p.active === false ? `<span class="sm">مخفي</span>` : ""}${p.n ? `<span class="sm">${tasksTxt(p.n)}</span>` : ""}${p.l ? `<i class="bl" aria-label="${p.l} متأخرة">${p.l}</i>` : ""}${p.w ? `<i class="bw" aria-label="${p.w} تنتظر الاعتماد">${p.w}</i>` : ""}</button>`).join("")}</div>
   ${boss() ? `<div class="r"><button type="button" class="b l g1" data-a="newplace">${ic("plus")} مكان جديد</button><button type="button" class="b l g1" data-a="kinds">أنواع المهام</button></div>` : ""}</main>` + nav("home");
 }
+// البحث في العنوان والتفاصيل والموظف والمكان والنوع
+const hit1 = (t, q) => hitQ([t.title, t.desc, t.empName, t.placeName, kindOf(t.kind).name].join(" "), q), hitT = (t, q) => t.emps ? copiesOf(t.rfq).some(x => hit1(x, q)) : hit1(t, q);
 function filtered() {
   const f = S.f, d = day0(); let r = groupQ(others(all()));
   if (f.place) r = r.filter(t => inPlace(t, f.place)); if (f.emp) r = r.filter(t => t.emps ? t.emps.includes(f.emp) : t.emp === f.emp); if (f.kind) r = r.filter(t => t.kind === f.kind);
   if (f.from || f.to) { const a = f.from ? new Date(f.from + "T00:00").getTime() : 0, b = f.to ? new Date(f.to + "T23:59:59").getTime() : Infinity; r = r.filter(t => { const x = t.open ? t.due : t.closedAt; return !!x && x >= a && x <= b; }); }
+  if (f.q) r = r.filter(t => hitT(t, f.q));
   const s = f.st || "open";
   r = r.filter(t => s === "open" ? t.open : s === "all" ? true : s === "late" ? isLate(t) : s === "wait" ? waitsMe(t) : s === "done" ? t.status === "approved" && t.closedAt >= d : t.status === s && !(s === "cancelled" && doneBy(t)));
   return r.sort(order);
 }
+// نتايج القائمة لحالها، عشان الكتابة في البحث ما تنقطع مع كل تحديث
+function listR(r) {
+  const f = S.f; let n = 0; if (f.q && (f.st || "open") !== "all") { const st = f.st; f.st = "all"; n = filtered().length - r.length; f.st = st; }
+  const more = n > 0 ? `<button type="button" class="b l" data-a="st" data-v="all" style="margin:12px 16px">فيه ${cnt(n, "نتيجة وحدة", "نتيجتين", "نتايج", "نتيجة")} في باقي المهام، عرض الكل</button>` : "";
+  return `${more}${byEmp(r) || (S.ready ? `<div class="empty">${f.st === "done" ? "ما فيه مهام معتمدة اليوم" : f.st === "approved" ? "ما فيه مهام معتمدة" : f.q ? "ما لقينا مهمة بهذا البحث" : "ما فيه مهام بهذا الاختيار"}</div>` : loading())}
+  ${f.st === "done" ? `<p class="sm" style="text-align:center">هذي معتمدة اليوم فقط. لكل المعتمدة اضغط "المعتمدة" فوق.</p>` : ""}${["all", "cancelled"].includes(f.st) && !f.from && !f.q ? `<p class="sm" style="text-align:center">المنتهية هنا من هذا الشهر. للأقدم، اختر "من تاريخ" من الفلاتر.</p>` : ""}`;
+}
+const listQ = () => { const r = filtered(), h = $("header.top .g1 .sm"); $("#lr").innerHTML = listR(r); if (h) h.textContent = tasksTxt(r.length); };
+document.addEventListener("input", e => { if (e.target.id !== "sq") return; S.f.q = e.target.value.trim(); if (S.f.q && S.f.st === "all") monthsAll(); listQ(); });
 function listV(v) {
   const f = S.f, r = filtered(), pl = v.place && (v.place === "errand" ? { name: destName(), id: "errand" } : NOPL[v.place] ? { name: NOPL[v.place], id: v.place } : S.places.find(p => p.id === v.place) || { name: "" }), op = (o, x) => o.map(([k, n]) => `<option value="${esc(k)}" ${x === k ? "selected" : ""}>${esc(n)}</option>`).join("");
   const n = ["emp", "kind", "from", "to"].filter(k => f[k]).length + (!v.place && f.place ? 1 : 0), pb = pl && boss() && pl.id !== "errand" && !NOPL[pl.id] ? `<button type="button" class="ib" data-a="editplace" data-id="${esc(pl.id)}" aria-label="تعديل المكان">${ic("edit")}</button>` : "";
   const flt = `<button type="button" class="b l" data-a="flt" aria-expanded="${!!S.showF}">${S.showF ? "إخفاء الفلاتر" : "فلاتر" + (n ? ` (${n})` : "")}</button>`, base = groupQ(others(all())).filter(t => !f.place || inPlace(t, f.place)), num = { open: base.filter(t => t.open).length, late: base.filter(isLate).length };
   return top(pl ? pl.name : "المهام", tasksTxt(r.length), (pl ? "" : flt.replace("إخفاء الفلاتر", "إخفاء")) + addB() + pb) + `<main class="flat">${trouble()}<div class="tabs">${[["open", "المفتوحة"], ["late", "المتأخرة"], ["wait", "تنتظر"], ["approved", "المعتمدة"], ["all", "الكل"]].map(([k, x]) => `<button type="button" data-a="st" data-v="${k}" class="${k === "late" && num.late ? "l1" : ""}" aria-pressed="${(f.st || "open") === k}">${x}${num[k] ? " " + num[k] : ""}${k === "approved" ? unDot(others(all()).some(t => t.status === "approved" && unOf(t))) : ""}</button>`).join("")}</div>
+  <div class="sq"><input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث بالعنوان أو الموظف أو المكان" aria-label="بحث في المهام" value="${esc(f.q)}"></div>
   ${pl ? flt : ""}
   ${S.showF ? `<div class="fl"><label>الموظف<select id="f-emp">${op([["", "الكل"], ...S.members.filter(m => m.role === "employee" || (boss() && m.role === "supervisor")).map(m => [m.id, m.name])], f.emp || "")}</select></label>${v.place ? "" : `<label>المكان<select id="f-place">${op([["", "الكل"], ...S.places.map(p => [p.id, p.name]), ["errand", destName()], ...Object.entries(NOPL)], f.place || "")}</select></label>`}<label>النوع<select id="f-kind">${op([["", "الكل"], ...kinds().map(k => [k.id, k.name])], f.kind || "")}</select></label><label>الحالة<select id="f-st">${op([["open", "المفتوحة"], ["late", "المتأخرة"], ["wait", "تنتظر الاعتماد أو متعذرة"], ["done", "خلصت اليوم"], ["all", "الكل"], ...Object.entries(ST).filter(([k]) => k !== "lost")], f.st || "open")}</select></label><label class="wd">من تاريخ<input type="date" id="f-from" value="${esc(f.from || "")}"></label><label class="wd">إلى تاريخ<input type="date" id="f-to" value="${esc(f.to || "")}"></label><button type="button" class="b l cl" data-a="clr">مسح الفلاتر</button></div>` : ""}
-  ${byEmp(r) || (S.ready ? `<div class="empty">${f.st === "done" ? "ما فيه مهام معتمدة اليوم" : f.st === "approved" ? "ما فيه مهام معتمدة" : "ما فيه مهام بهذا الاختيار"}</div>` : loading())}
-  ${f.st === "done" ? `<p class="sm" style="text-align:center">هذي معتمدة اليوم فقط. لكل المعتمدة اضغط "المعتمدة" فوق.</p>` : ""}${["all", "cancelled"].includes(f.st) && !f.from ? `<p class="sm" style="text-align:center">المنتهية هنا من هذا الشهر. للأقدم، اختر "من تاريخ" من الفلاتر.</p>` : ""}</main>` + nav("list");
+  <div id="lr">${listR(r)}</div></main>` + nav("list");
 }
 function mine() {
   const my = all().filter(t => t.emp === S.me.id), o = my.filter(t => t.open && !(t.showAt > Date.now())), c = my.filter(t => !t.open && t.closedAt > Date.now() - HIDE_H * 3600e3), g = { now: o.filter(t => !waits(t)), wait: o.filter(waits), end: c }, r = g[S.seg].sort(order);
@@ -614,7 +636,8 @@ function openTask(id) {
   if (chat?.id === id && $("#msgs")) return paintTask();
   closeChat(); chat = { id, msgs: [], un: () => {} };
   $("#app").innerHTML = `<div id="th"></div><main class="chat" id="msgs"></main><div class="act" id="act"><div id="btns" style="display:contents"></div><form class="cmp" id="cmp"><textarea id="txt" rows="1" placeholder="اكتب ملاحظة" aria-label="ملاحظة" maxlength="1000"></textarea><button type="button" data-a="extra" aria-label="إرفاق صورة">${ic("img")}</button><button aria-label="إرسال">${ic("send")}</button></form></div>`;
-  $("#cmp").onsubmit = e => { e.preventDefault(); const x = $("#txt").value.trim(); if (x) act("msg", { text: x }).then(k => { if (k && $("#txt")) $("#txt").value = ""; }); };
+  $("#cmp").onsubmit = e => { e.preventDefault(); const x = $("#txt").value.trim(); if (x) act("msg", { text: x }).then(k => { if (!k) return; DR.set(id, ""); if (chat?.id === id && $("#txt")) $("#txt").value = ""; }); };
+  $("#txt").value = DR.get(id); $("#txt").oninput = e => DR.set(id, e.target.value);
   chat.un = watch(`tasks/${id}/msgs`, [], r => { if (chat?.id !== id) return; chat.msgs = r.sort((a, b) => a.at - b.at); acReadChat(); paintTask(true); });
   watchQ(id);
   paintTask();
@@ -628,6 +651,7 @@ function mateBox(t) {
   const l = mates(t), ok = l.find(x => x.status === "approved"); if (!l.length) return t.grp ? `<div class="sm">مهمة مشتركة مع موظفين ثانيين، يكفي واحد يخلصها</div>` : "";
   return `<div class="sm"><b>مهمة مشتركة مع:</b> ${l.map(x => `${esc(x.empName)} (${doneBy(x) ? "خلصها " + esc(doneBy(x)) : ST[x.status]})`).join("، ")}</div>${ok && t.open && boss() && t.emp !== S.me.id ? `<button type="button" class="b l" data-a="mateend">خلصها ${esc(ok.empName)}، أنهها هنا كمان</button>` : ""}`;
 }
+const callBox = t => { const n = staff() && t.emp !== S.me.id ? phN(S.members.find(m => m.id === t.emp)?.phone) : ""; return n ? `<div class="r"><a class="b l g1" href="tel:+${n}">اتصال</a><a class="b l g1" href="https://wa.me/${n}" target="_blank" rel="noopener">واتساب</a></div>` : ""; };
 function paintTask(scroll) {
   const t = taskOf(chat?.id); if (!chat || !$("#th")) return;
   if (!t) { $("#th").innerHTML = top("المهمة", ""); $("#msgs").innerHTML = S.ready ? `<div class="empty">هذه المهمة ما عادت موجودة عندك</div>` : trouble() || loading(); $("#act").style.display = "none"; return; }
@@ -635,7 +659,7 @@ function paintTask(scroll) {
   $("#act").style.display = t.open ? "" : "none"; $("#cmp").hidden = lockedFor(t);
   $("#th").innerHTML = top(t.title, [t.placeName, t.empName].filter(Boolean).join("، "), canEdit(t) ? `<button type="button" class="ib" data-a="edit" aria-label="تعديل المهمة">${ic("edit")}</button>` : "");
   const box = $("#msgs"), low = scroll || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-  box.innerHTML = trouble() + `<div class="info"><div class="r"><span class="g1 sm">${esc(kindOf(t.kind).name)}${t.urgent ? '، <b class="red">عاجل</b>' : ""}</span>${cdTag(t)}</div>${t.desc ? `<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.desc)}</div>` : ""}<div class="sm ${isLate(t) ? "red" : ""}">الموعد: ${esc(dueTxt(t))}${t.of ? `، تكرار ${t.nth} من ${t.of}` : ""}</div>${t.apvNames?.length ? `<div class="sm">يعتمدها: ${esc(t.apvNames.join("، "))}</div>` : ""}${mateBox(t)}${t.file ? `<button type="button" class="b l" data-a="file">المرفق: ${esc(t.file.name)}</button>` : ""}${S.me.role === "admin" && !t.rfq ? `<button type="button" class="b d" data-a="del">حذف المهمة نهائيا</button>` : ""}</div>${t.rfq ? (chat.quotes || []).map(q => quoteCard(q, qFile(q, t.id) + (S.me.id === t.emp && mineOpen(t) && q.st !== "rejected" ? `<button type="button" class="b d" data-a="qdel" data-id="${esc(q.id)}" data-t="${esc(t.id)}">حذف</button>` : ""))).join("") : ""}` + chat.msgs.map(m => {
+  box.innerHTML = trouble() + `<div class="info"><div class="r"><span class="g1 sm">${esc(kindOf(t.kind).name)}${t.urgent ? '، <b class="red">عاجل</b>' : ""}</span>${cdTag(t)}</div>${t.desc ? `<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.desc)}</div>` : ""}<div class="sm ${isLate(t) ? "red" : ""}">الموعد: ${esc(dueTxt(t))}${t.of ? `، تكرار ${t.nth} من ${t.of}` : ""}</div>${t.apvNames?.length ? `<div class="sm">يعتمدها: ${esc(t.apvNames.join("، "))}</div>` : ""}${mateBox(t)}${callBox(t)}${t.file ? `<button type="button" class="b l" data-a="file">المرفق: ${esc(t.file.name)}</button>` : ""}${S.me.role === "admin" && !t.rfq ? `<button type="button" class="b d" data-a="del">حذف المهمة نهائيا</button>` : ""}</div>${t.rfq ? (chat.quotes || []).map(q => quoteCard(q, qFile(q, t.id) + (S.me.id === t.emp && mineOpen(t) && q.st !== "rejected" ? `<button type="button" class="b d" data-a="qdel" data-id="${esc(q.id)}" data-t="${esc(t.id)}">حذف</button>` : ""))).join("") : ""}` + chat.msgs.map(m => {
     const w = `<time>${esc(dayName(m.at))}، ${fT.format(m.at)}${m._p ? "، بانتظار النت" : ""}</time>`;
     const pq = m.ev === "approved" && t.pick && (chat.quotes || []).find(q => q.id === t.pick);
     if (pq) return `<div class="ev approved" style="width:92%"><b>${esc(m.byName)}</b> اعتمد السعر: ${esc(pickTxt(pq))}${apvNote(m, pq)}${w}</div>`;
@@ -710,15 +734,15 @@ async function shrink(file) {
 function pick(phase, input = "#cam") { const i = $(input), id = chat.id; i.value = ""; i.onchange = async () => { const f = i.files[0]; if (!f) return; try { const d = await shrink(f); if (chat?.id !== id) return toast("تم إغلاق المهمة قبل رفع الصورة، افتحها وصور مرة ثانية"); await act("photo", { photo: d, phase }); } catch (e) { console.error(e); toast("ما قدرنا نقرأ الصورة، جرب صورة ثانية"); } }; i.click(); }
 
 /* ---------- النوافذ ---------- */
-function sheet(html, submit) { const s = $("#sheet"); s.classList.remove("tf"); s.innerHTML = `<form novalidate autocomplete="off" style="display:contents">${html}</form>`; $$("input,textarea", s).forEach(e => e.autocomplete ||= "off"); $("#ov").classList.add("on"); s.scrollTop = 0; $("form", s).onsubmit = async e => { e.preventDefault(); const er = $(".err", s); if (er) er.textContent = ""; const x = await submit(m => { if (er) { er.textContent = m; er.scrollIntoView({ block: "nearest" }); } return false; }); if (x) closeSheet(); }; return s; }
-function closeSheet() { $("#ov").classList.remove("on"); $("#sheet").classList.remove("tf"); $("#sheet").innerHTML = ""; }
+function sheet(html, submit) { const s = $("#sheet"); s.classList.remove("tf"); s.dataset.d = ""; leaveAt = 0; let on = false; s.innerHTML = `<form novalidate autocomplete="off" style="display:contents">${html}</form>`; $$("input,textarea", s).forEach(e => e.autocomplete ||= "off"); $("#ov").classList.add("on"); s.scrollTop = 0; $("form", s).onsubmit = async e => { e.preventDefault(); if (on) return; on = true; try { const er = $(".err", s); if (er) er.textContent = ""; const x = await submit(m => { if (er) { er.textContent = m; er.scrollIntoView({ block: "nearest" }); } return false; }); if (x) closeSheet(); } finally { on = false; } }; return s; }
+function closeSheet() { $("#ov").classList.remove("on"); $("#sheet").classList.remove("tf"); $("#sheet").dataset.d = ""; $("#sheet").innerHTML = ""; }
 const foot = (ok, c = "") => `<div class="ft"><div class="err" role="alert"></div><div class="r"><button class="b g1 ${c}">${ok}</button><button type="button" class="b l" data-a="close">رجوع</button></div></div>`;
-function ask(title, body, ok, need, fn, c) { const s = sheet(`<h2>${title}</h2>${body ? `<p>${body}</p>` : ""}${need !== null ? `<label>${need ? "السبب" : "ملاحظة (اختياري)"}<textarea id="why" maxlength="500"></textarea></label>` : ""}${foot(ok, c)}`, bad => { const x = $("#why")?.value.trim() || ""; return need && !x ? bad("اكتب السبب عشان يعرف وش المطلوب") : fn(x); }); $("#why", s)?.focus(); }
+function ask(title, body, ok, need, fn, c) { const s = sheet(`<h2>${title}</h2>${body ? `<p>${body}</p>` : ""}${need !== null ? `<label>${need ? "السبب" : "ملاحظة (اختياري)"}<textarea id="why" maxlength="500"></textarea></label>` : ""}${foot(ok, c)}`, bad => { const x = $("#why")?.value.trim() || ""; return need && !x ? bad("اكتب السبب عشان يعرف وش المطلوب") : fn(x, bad); }); $("#why", s)?.focus(); }
 // صفحة اختيار كاملة بدون لوحة مفاتيح: ضغطة تأشر، وضغطة تشيل
 function pickPage(title, items, sel, multi, done) {
   const e = $("#pk"), on = new Set(sel); let q = "";
   e.innerHTML = `<header><div class="r"><h2 class="g1">${title}</h2><button type="button" id="pkx">رجوع</button></div><input id="pkq" type="search" autocomplete="off" placeholder="بحث" aria-label="بحث"></header><div class="gr"></div>${multi ? `<footer><button type="button" class="b f" id="pkd"></button></footer>` : ""}`;
-  const close = () => { e.classList.remove("on"); e.innerHTML = ""; }, draw = () => { const l = items.filter(x => x[1].includes(q)); $(".gr", e).innerHTML = l.map(x => `<button type="button" class="o" data-k="${esc(x[0])}" aria-pressed="${on.has(x[0])}">${esc(x[1])}</button>`).join("") || `<div class="empty">ما فيه نتيجة</div>`; if (multi) $("#pkd").textContent = on.size ? `تم (${on.size})` : "تم"; };
+  const close = () => { e.classList.remove("on"); e.innerHTML = ""; }, draw = () => { const l = items.filter(x => hitQ(x[1], q)); $(".gr", e).innerHTML = l.map(x => `<button type="button" class="o" data-k="${esc(x[0])}" aria-pressed="${on.has(x[0])}">${esc(x[1])}</button>`).join("") || `<div class="empty">ما فيه نتيجة</div>`; if (multi) $("#pkd").textContent = on.size ? `تم (${on.size})` : "تم"; };
   $(".gr", e).onclick = ev => { const b = ev.target.closest(".o"); if (!b) return; const k = b.dataset.k; if (!multi) { close(); return done([k]); } on.has(k) ? on.delete(k) : on.add(k); b.setAttribute("aria-pressed", on.has(k)); $("#pkd").textContent = on.size ? `تم (${on.size})` : "تم"; };
   $("#pkq").oninput = ev => { q = ev.target.value.trim(); draw(); }; $("#pkx").onclick = close; if (multi) $("#pkd").onclick = () => { close(); done([...on]); };
   document.activeElement?.blur(); draw(); e.classList.add("on");
@@ -789,7 +813,7 @@ function quoteSheet() {
   });
   const calc = () => { const p = num($("#qp").value); $("#qt").textContent = p && f.vat !== null ? `الإجمالي شامل الضريبة: ${money(total({ price: p, vat: f.vat }))}` : ""; $$("#qv button").forEach(b => b.setAttribute("aria-pressed", f.vat !== null && !!b.dataset.v === f.vat)); };
   $("#qv").onclick = e => { const b = e.target.closest("button"); if (b) { f.vat = !!b.dataset.v; calc(); } }; $("#qp").oninput = calc; calc();
-  const pickF = q => { const i = $(q); i.value = ""; i.onchange = async () => { const x = i.files[0]; if (!x) return; try { f.file = await readFile(x); up = null; if ($("#qn")) $("#qn").textContent = "مرفق: " + f.file.name; } catch (e) { toast(e.message === "big" ? "الملف أكبر من 3 ميجا" : e.message === "type" ? "اختر صورة أو ملف PDF" : "ما قدرنا نقرأ الملف", 5000); } }; i.click(); };
+  const pickF = q => { const i = $(q); i.value = ""; i.onchange = async () => { const x = i.files[0]; if (!x) return; try { f.file = await readFile(x); up = null; s.dataset.d = "1"; if ($("#qn")) $("#qn").textContent = "مرفق: " + f.file.name; } catch (e) { toast(e.message === "big" ? "الملف أكبر من 3 ميجا" : e.message === "type" ? "اختر صورة أو ملف PDF" : "ما قدرنا نقرأ الملف", 5000); } }; i.click(); };
   $("#qc").onclick = () => pickF("#cam"); $("#qf").onclick = () => pickF("#att");
 }
 function quoteDel(d) {
@@ -837,9 +861,12 @@ function taskSheet(t) {
   const pls = S.places.filter(p => p.active || (t && inPlace(t, p.id))).map(p => [p.id, p.name]), d = t?.due && new Date(t.due), nameOf = id => S.members.find(m => m.id === id)?.name || "";
   f.pl = (t ? t.places || [t.placeId] : [cur().place]).filter(id => S.places.some(p => p.id === id)); f.em = t?.rfq ? copiesOf(t.rfq).filter(x => x.open).map(x => x.emp) : t ? [t.emp] : [];
   // اللي انحفظ قبل ما ينقطع النت ما يتكرر عند إعادة المحاولة
-  const saved = new Set(), sid = be.newId(); let upFile = null;
+  const saved = new Set(), sid = be.newId(); let upFile = null, seen = t, far = "";
+  // المهمة المشتركة: التعديل والإلغاء يمشون على كل النسخ المفتوحة
+  const shared = () => t && mg && !t.rfq ? mates(taskOf(t.id) || t).filter(x => x.open) : [], sh0 = shared(), names = l => l.map(x => x.empName).join("، ");
+  const chg = (a, b) => [["العنوان", x => x.title], ["التفاصيل", x => x.desc || ""], ["النوع", x => x.kind], ["المكان", x => x.placeName || ""], ["الموظف", x => x.emp], ["الموعد", x => [x.due || 0, !!x.dueTime]], ["عاجلة", x => !!x.urgent], ["المعتمدين", x => x.apv || []], ["المرفق", x => x.fileId || ""]].filter(([, g]) => JSON.stringify(g(a)) !== JSON.stringify(g(b))).map(x => x[0]);
   const s = sheet(`<div class="r"><h2 class="g1">${t ? "تعديل المهمة" : "مهمة جديدة"}</h2>${mg ? `<label class="ck"><input type="checkbox" id="op" ${t && !t.due ? "checked" : ""}>مفتوحة</label>` : ""}<label class="ck"><input type="checkbox" id="ur" ${t?.urgent ? "checked" : ""}>عاجلة</label></div>
-  <div class="seg" id="kd">${ks.map(k => `<button type="button" data-k="${esc(k.id)}">${esc(k.name)}</button>`).join("")}</div>
+  ${sh0.length ? `<div class="sm"><b>مهمة مشتركة مع ${esc(names(sh0))}:</b> التعديل يمشي على الكل</div>` : ""}<div class="seg" id="kd">${ks.map(k => `<button type="button" data-k="${esc(k.id)}">${esc(k.name)}</button>`).join("")}</div>
   <label>المطلوب<input id="ti" maxlength="120" value="${esc(t?.title)}"></label>
   <div class="pk2"><div id="pw1"><div class="lab" id="pll">المكان (واحد أو أكثر)</div><button type="button" class="fld" id="pl"></button></div><label id="pw2">الوجهة (اختياري)<input id="wh" maxlength="80" value="${t?.placeId === "errand" && t.placeName !== kindOf(t.kind).name ? esc(t.placeName) : ""}"></label><div><div class="lab">${mg && !t ? "المكلف (واحد أو أكثر)" : "الموظف"}</div><button type="button" class="fld" id="em1"></button></div></div>
   <div id="when" style="display:flex;flex-direction:column;gap:8px"><div class="lab">الموعد</div>
@@ -849,12 +876,18 @@ function taskSheet(t) {
   ${mg && !t ? `<div id="rp"><div class="lab">التكرار</div><div class="q3" id="rpk"><button type="button" data-r="0">مرة وحدة</button><button type="button" data-r="1">كل يوم</button><button type="button" data-r="7">كل أسبوع</button></div><label class="ln" id="rnw" style="margin-top:6px"><span id="rnl">كم يوم</span><input id="rn" type="number" inputmode="numeric" min="2" max="30" value="3"></label></div>` : ""}
   ${mg ? `<div><div class="lab">المعتمدين (اختياري)</div><button type="button" class="fld" id="ap"></button></div><div><div class="lab">مرفق (اختياري)</div><div class="r"><button type="button" class="fld g1" id="fl" style="margin:0"></button><button type="button" class="b d" id="flx">شيله</button></div></div>` : ""}
   <label>التفاصيل<textarea id="ds" maxlength="1000">${esc(t?.desc)}</textarea></label></details>
-  ${t ? `<button type="button" class="b d" id="cx">إلغاء المهمة</button>${t.sid && mg ? `<button type="button" class="b d" id="cxa">إلغاء كل التكرارات الباقية</button>` : ""}` : ""}${foot(t ? "حفظ التعديل" : "تكليف")}`, async bad => {
+  ${t ? `<button type="button" class="b d" id="cx">${sh0.length ? "إلغاء المهمة عند الكل" : "إلغاء المهمة"}</button>${sh0.length ? `<button type="button" class="b d" id="cx1">إلغاؤها عند ${esc(t.empName)} فقط</button>` : ""}${t.sid && mg ? `<button type="button" class="b d" id="cxa">إلغاء كل التكرارات الباقية</button>` : ""}` : ""}${foot(t ? "حفظ التعديل" : "تكليف")}`, async bad => {
     const title = $("#ti").value.trim(), op = isO(), er = isD(), pid = er ? "errand" : f.pl[0] || (op || isQ() ? "none" : ""), dd = $("#dd").value, dt = $("#dt").value, rep = op || isQ() ? 0 : f.rep, times = rep ? Math.floor(+digits($("#rn").value)) : 1;
     if (!title) return bad("اكتب المطلوب"); if (!pid) return bad("اختر المكان"); if (!f.em.length) return bad("اختر المكلف بالمهمة"); if (!op && !dd) return bad("حدد تاريخ الموعد");
     if (rep && !(times >= 2 && times <= 30)) return bad("عدد التكرار من 2 إلى 30"); if (times * f.em.length > 60) return bad("العدد كبير، قلل الأشخاص أو التكرار (الحد 60 مهمة مرة وحدة)");
     if (isQ() && f.em.length > 15) return bad("التسعير حده 15 شخص"); if (isQ() && f.apv.some(x => f.em.includes(x))) return bad("المعتمد ما يكون من اللي يسعرون، لأنه بيشوف أسعار الباقين");
     const base = op ? null : new Date(dd + "T" + (dt || "23:59")); if (!t && !op && base.getTime() < Date.now()) return bad("الموعد فات، اختر وقت جاي");
+    if (!op && base.getTime() > Date.now() + 366 * 864e5 && far !== dd) { far = dd; return bad(`الموعد بعيد، سنة ${base.getFullYear()}. إذا صحيح اضغط مرة ثانية، وإذا غلط عدل التاريخ`); }
+    if (t) {
+      const c = taskOf(t.id); if (c && !c.open) return bad("المهمة تقفلت وأنت فاتحها، فما ينحفظ التعديل");
+      const l = c ? chg(seen, c) : []; if (l.length) { seen = c; return bad(`فيه أحد عدل المهمة وأنت فاتحها (${l.join("، ")}). اضغط رجوع عشان تشوف الجديد، أو احفظ مرة ثانية إذا تبغى تعديلك يمشي بداله`); }
+      if (!t.rfq && f.em[0] !== (c || t).emp && shared().some(x => x.emp === f.em[0])) return bad("هذا الموظف عنده نفس المهمة، اختر غيره");
+    }
     const at = Date.now(), v0 = { title, desc: $("#ds").value.trim(), kind: f.kind, placeId: pid, places: er ? ["errand"] : [...f.pl], placeName: er ? $("#wh").value.trim() || kindOf(f.kind).name : f.pl.map(id => S.places.find(p => p.id === id).name).join(" + "), dueTime: !op && !!dt, urgent: $("#ur").checked, updatedAt: at };
     if (mg && f.file?.data) {
       if (busy) return false; if (!navigator.onLine) return bad("ما فيه نت، والمرفق يحتاج نت"); busy = true; $("#wait").classList.add("on");
@@ -870,10 +903,14 @@ function taskSheet(t) {
       if (k && t.file && t.file.id !== file?.id) dropFile(t.file).catch(console.error); return k;
     }
     if (t) {
-      const emp = f.em[0], w = who(emp), due = base ? base.getTime() : null, moved = t.emp !== emp, v = { ...v0, ...w, ...extra, due };
-      if (moved) Object.assign(v, { status: "new", statusAt: at, afterId: null }); if (t.due !== due) Object.assign(v, { soonAt: null, lateAt: null });
-      const k = await send([["update", "tasks/" + t.id, v], ["set", `tasks/${t.id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "edited", ...(moved ? { text: "صارت على " + w.empName } : {}) }], ["set", "outbox/" + be.newId(), { task: t.id, ev: moved ? "created" : "edited", by: S.me.id, at }]], "تم حفظ التعديل");
-      if (k && t.file && t.file.id !== file?.id) dropFile(t.file).catch(console.error); return k;
+      const due = base ? base.getTime() : null, c0 = taskOf(t.id) || t; let k = true;
+      for (const c of [c0, ...shared()]) {
+        const key = c.id + JSON.stringify([{ ...v0, updatedAt: 0 }, due, f.em, f.apv, file?.id]); if (saved.has(key)) continue; const emp = c.id === t.id ? f.em[0] : c.emp, w = who(emp), moved = c.emp !== emp, v = { ...v0, ...w, ...extra, due };
+        if (moved) Object.assign(v, { status: "new", statusAt: at, afterId: null }); if (c.due !== due) Object.assign(v, { soonAt: null, lateAt: null, ...(c.showAt ? { showAt: base ? day0(base) : 0 } : {}) });
+        k = await send([["update", "tasks/" + c.id, v], ["set", `tasks/${c.id}/msgs/${be.newId()}`, { by: S.me.id, byName: S.me.name, role: S.me.role, at, kind: "event", ev: "edited", ...(moved ? { text: "صارت على " + w.empName } : {}) }], ["set", "outbox/" + be.newId(), { task: c.id, ev: moved ? "created" : "edited", by: S.me.id, at }]], "تم حفظ التعديل"); if (!k) break; saved.add(key);
+      }
+      if (!k) { if (saved.size) seen = taskOf(t.id) || seen; return k; }
+      if (t.file && t.file.id !== file?.id) dropFile(t.file).catch(console.error); return k;
     }
     const total = times * f.em.length; let ok = true;
     for (let i = 0; i < times && ok; i++) for (const emp of f.em) {
@@ -890,12 +927,15 @@ function taskSheet(t) {
   const kd = () => { $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.kind)); $("#pw1").hidden = isD(); $("#pw2").hidden = !isD(); $("#when").style.display = isO() ? "none" : "flex"; $("#pll").textContent = isO() || isQ() ? "المكان (اختياري)" : "المكان (واحد أو أكثر)"; if ($("#rp")) { $("#rp").hidden = isO() || isQ(); $$("#rpk button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.r === f.rep)); $("#rnw").style.display = f.rep ? "flex" : "none"; $("#rnl").textContent = f.rep === 7 ? "كم أسبوع" : "كم يوم"; } };
   const show = () => { text("#pl", f.pl.map(id => S.places.find(p => p.id === id)?.name).join(" + "), "اختر المكان"); text("#em1", f.em.map(id => emps.find(x => x[0] === id)?.[1] || nameOf(id) || t?.empName).join("، "), mg && !t ? "اختر المكلف" : "اختر الموظف"); text("#ap", f.apv.map(nameOf).filter(Boolean).join("، "), "المدراء فقط"); text("#fl", f.file?.name, "صورة أو PDF حتى 3 ميجا"); if ($("#flx")) $("#flx").hidden = !f.file; };
   $("#kd").onclick = e => { const k = e.target.dataset.k; if (k) { f.kind = k; kd(); } }; if (mg) $("#op").onchange = kd; if ($("#rpk")) $("#rpk").onclick = e => { const b = e.target.closest("button"); if (b) { f.rep = +b.dataset.r; kd(); } };
-  $("#pl").onclick = () => pickPage("اختر المكان", pls, f.pl, true, v => { f.pl = v; show(); }); $("#em1").onclick = () => t?.rfq ? toast("الموظفين ما يتغيرون بعد إرسال طلب التسعير") : pickPage(mg && !t ? "اختر المكلف (واحد أو أكثر)" : "اختر الموظف", emps, f.em, mg && !t, v => { f.em = v; show(); });
-  if (mg) { $("#ap").onclick = () => oks.length ? pickPage("مين يعتمدها؟", oks, f.apv, true, v => { f.apv = v; show(); }) : toast("ما فيه مدراء أو مشرفين تختار منهم"); $("#flx").onclick = () => { f.file = null; upFile = null; show(); }; $("#fl").onclick = () => { const i = $("#att"); i.value = ""; i.onchange = async () => { const x = i.files[0]; if (!x) return; try { f.file = await readFile(x); upFile = null; show(); } catch (e) { toast(e.message === "big" ? "الملف أكبر من 3 ميجا" : e.message === "type" ? "اختر صورة أو ملف PDF" : "ما قدرنا نقرأ الملف", 5000); } }; i.click(); }; }
+  $("#pl").onclick = () => pickPage("اختر المكان", pls, f.pl, true, v => { f.pl = v; s.dataset.d = "1"; show(); }); $("#em1").onclick = () => t?.rfq ? toast("الموظفين ما يتغيرون بعد إرسال طلب التسعير") : pickPage(mg && !t ? "اختر المكلف (واحد أو أكثر)" : "اختر الموظف", emps, f.em, mg && !t, v => { f.em = v; s.dataset.d = "1"; show(); });
+  if (mg) { $("#ap").onclick = () => oks.length ? pickPage("مين يعتمدها؟", oks, f.apv, true, v => { f.apv = v; s.dataset.d = "1"; show(); }) : toast("ما فيه مدراء أو مشرفين تختار منهم"); $("#flx").onclick = () => { f.file = null; upFile = null; show(); }; $("#fl").onclick = () => { const i = $("#att"); i.value = ""; i.onchange = async () => { const x = i.files[0]; if (!x) return; try { f.file = await readFile(x); upFile = null; s.dataset.d = "1"; show(); } catch (e) { toast(e.message === "big" ? "الملف أكبر من 3 ميجا" : e.message === "type" ? "اختر صورة أو ملف PDF" : "ما قدرنا نقرأ الملف", 5000); } }; i.click(); }; }
   kd(); show();
   $$("[data-d]", s).forEach(b => b.onclick = () => { $("#dd").value = ymd(addDay(+b.dataset.d)); $("#dt").value = ""; });
   $$("[data-h]", s).forEach(b => b.onclick = () => { const x = new Date(Date.now() + b.dataset.h * 3600e3); $("#dd").value = ymd(x); $("#dt").value = pad(x.getHours()) + ":" + pad(x.getMinutes()); });
-  if (t?.rfq) $("#cx").remove(); else if (t) $("#cx").onclick = () => ask("إلغاء المهمة", "تنتقل للملغية ويوصل الموظف إشعار.", "إلغاء المهمة", true, x => act("cancelled", { text: x }), "d");
+  if (t?.rfq) $("#cx").remove(); else if (t) {
+    const one = () => ask("إلغاء المهمة", sh0.length ? `تنلغي عند ${esc(t.empName)} فقط، وتبقى عند ${esc(names(sh0))}.` : "تنتقل للملغية ويوصل الموظف إشعار.", "إلغاء المهمة", true, x => act("cancelled", { text: x }), "d");
+    $("#cx").onclick = sh0.length ? () => { const l = [taskOf(t.id) || t, ...shared()].filter(x => x.open); ask("إلغاء المهمة عند الكل", `تنلغي عند ${esc(names(l))}، ويوصلهم إشعار.`, "إلغاء عند الكل", true, x => cancelAll(l.filter(y => taskOf(y.id)?.open), x), "d"); } : one; if ($("#cx1")) $("#cx1").onclick = one;
+  }
   if ($("#cxa")) $("#cxa").onclick = () => { const l = S.open.filter(x => x.sid === t.sid && x.status === "new"); ask("إلغاء التكرارات", l.length ? `يتم إلغاء ${tasksTxt(l.length)} ما بدأ فيها ${esc(t.empName)}. اللي بدأها أو أرسلها تبقى.` : "كل التكرارات بدأ فيها أو خلصت.", l.length ? "إلغاء الكل" : "تمام", l.length ? true : null, why => l.length ? cancelAll(l, why) : true, "d"); };
 }
 // حذف نهائي إذا ما عليه مهام، وإلا نعرض الإخفاء
@@ -935,7 +975,7 @@ function resetPin(m) {
   });
 }
 function memSheet(m) {
-  const f = { role: m?.role || "employee" }, sp = S.members.filter(x => x.role === "supervisor" && x.active && x.id !== m?.id);
+  const f = { role: m?.role || "employee", sure: false }, sp = S.members.filter(x => x.role === "supervisor" && x.active && x.id !== m?.id);
   sheet(`<h2>${m ? "تعديل الحساب" : "حساب جديد"}</h2><label>الاسم<input id="mn" maxlength="60" value="${esc(m?.name)}"></label><div><div class="lab">الدور</div><div class="seg" id="kd">${["employee", "supervisor", ...(S.me.role === "admin" ? ["manager"] : [])].map(k => `<button type="button" data-k="${k}">${ROLE[k]}</button>`).join("")}</div></div>
   <div id="sw"><div class="lab">المشرفين عليه</div>${sp.length ? `<div class="box">${sp.map(x => `<label class="ck"><input type="checkbox" value="${esc(x.id)}" ${m?.sups?.includes(x.id) ? "checked" : ""}>${esc(x.name)}</label>`).join("")}</div>` : `<div class="sm">ما فيه مشرفين للحين</div>`}</div>
   <label>الجوال (اختياري)<input id="mp" inputmode="tel" dir="ltr" maxlength="20" value="${esc(m?.phone)}"></label>
@@ -946,6 +986,11 @@ function memSheet(m) {
     if (!m) {
       let c, h; try { [c, h] = await tempCode(); } catch (e) { fail(e); return false; }
       const k = await send([["set", "members/" + id, { ...v, cv: 1, temp: true, pinLog: [] }], ["set", "codes/" + h, { pid: id, cv: 1, temp: true }]], "تم حفظ الحساب"); if (k) setTimeout(() => showTemp(name, c)); return k;
+    }
+    if (m.active && !v.active && !f.sure) {
+      const n = S.open.filter(t => t.emp === id).length, q = TQ.l.filter(x => x.as === id).length, a = S.open.filter(t => t.emp !== id && t.apv?.includes(id)).length;
+      const l = [n && `عليه ${tasksTxt(n)} ما خلصت`, q && `عنده ${cnt(q, "طلب مستأجر", "طلبين مستأجرين", "طلبات مستأجرين", "طلب مستأجر")}`, a && `ينتظر اعتماده في ${tasksTxt(a)}`].filter(Boolean);
+      if (l.length) { f.sure = true; return bad(`${name} ${l.join("، و")}، وإذا وقفته ما يوصله إشعارها. الأفضل تنقلها لغيره أول. إذا تبغى توقفه الحين اضغط حفظ مرة ثانية`); }
     }
     const ops = [["update", "members/" + id, v]];
     S.open.filter(t => t.emp === id).forEach(t => ops.push(["update", "tasks/" + t.id, t.mgr ? { empName: name } : { sups, empName: name }]));
@@ -1037,9 +1082,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) updC
 /* ---------- الأزرار ---------- */
 const doA = {
   again: () => { try { sessionStorage.setItem("mahamView", JSON.stringify(cur())); } catch {} location.reload(); },
-  back, tab: d => { S.f = {}; S.showF = false; tab(d.v === "home" ? {} : { tab: d.v }); }, add: () => taskSheet(), edit: () => taskSheet(taskOf(chat.id)), close: closeSheet,
+  back, tab: d => { S.f = {}; S.showF = false; tab(d.v === "home" ? {} : { tab: d.v }); }, add: () => taskSheet(), edit: () => taskSheet(taskOf(chat.id)), close: () => { if (leaveOk()) closeSheet(); },
   task: d => go({ task: d.id }), place: d => { S.f = { place: d.id }; S.showF = false; go({ place: d.id }); }, quick: d => { S.f = { st: d.v }; tab({ tab: "list" }); }, memt: d => { closeSheet(); S.f = { emp: d.id }; tab({ tab: "list" }); },
-  st: d => { S.f.st = d.v; if (d.v === "approved") monthsAll(); render(); }, flt: () => { S.showF = !S.showF; render(); }, clr: () => { S.f = cur().place ? { place: cur().place } : {}; render(); }, seg: d => { S.seg = d.v; render(); },
+  st: d => { S.f.st = d.v; if (d.v === "approved" || (S.f.q && d.v === "all")) monthsAll(); render(); }, flt: () => { S.showF = !S.showF; render(); }, clr: () => { S.f = cur().place ? { place: cur().place } : {}; render(); }, seg: d => { S.seg = d.v; render(); },
   file: () => openFile(taskOf(chat.id).file), newplace: () => placeSheet(), kinds: kindsSheet, kind: d => kindSheet(kinds().find(k => k.id === d.id)), editplace: d => placeSheet(S.places.find(p => p.id === d.id)), newmem: () => memSheet(), mem: d => memSheet(S.members.find(m => m.id === d.id)),
   log: () => { LG.who = ""; go({ tab: "log" }); lgLoad(); }, lgre: () => lgLoad(), lgmore: () => lgLoad(true),
   adm: () => login(true), emp: () => login(), as: async d => enter(await be.as(d.id)), swap: () => be.logout(),
@@ -1049,7 +1094,7 @@ const doA = {
   before: () => pick("before"), after: () => pick("after"), extra: () => pick("extra", "#alb"), start: () => act("start"),
   review: () => !taskOf(chat.id)?.afterId ? toast(taskOf(chat.id)?.rfq ? "أضف تسعيرة فيها القيمة والمرفق أول" : taskOf(chat.id)?.placeId === "errand" ? "صور التسليم أو الاستلام أول، بعدها أرسلها" : "صور صورة وحدة أول، بعدها أرسلها للاعتماد", 4000) : ask("إرسال للاعتماد", taskOf(chat.id).rfq ? "أرسلها إذا خلصت. بعدها ما تقدر تضيف تسعيرات ثانية." : "", "أرسل", false, x => act("review", { text: x })), blocked: () => ask("ما قدرت تنفذها؟", "", "أرسل السبب", true, x => act("blocked", { text: x }), "d"),
   approved: () => ask("اعتماد المهمة", `بعد الاعتماد يتم إغلاق المهمة، وحذف صورها بعد 3 شهور.${(l => l.length ? `<br><b>مهمة مشتركة: تنتهي كمان عند ${esc(l.map(x => x.empName).join("، "))}.</b>` : "")(mates(taskOf(chat.id)).filter(x => x.open))}`, "اعتماد", false, x => act("approved", { text: x })), rejected: () => ask("رفض", "ترجع للموظف ولازم يصور من جديد.", "رفض", true, x => act("rejected", { text: x }), "d"),
-  returned: () => ask("ترجع للموظف", "", "رجعها", true, x => act("returned", { text: x })), cancelled: () => ask("إلغاء المهمة", "", "إلغاء المهمة", true, x => act("cancelled", { text: x }), "d"),
+  returned: () => ask("ترجع للموظف", "", "رجعها", true, x => act("returned", { text: x })), cancelled: () => ask("إلغاء المهمة", (t => mates(t).some(x => x.open) ? `تنلغي عند ${esc(t.empName)} فقط، وتبقى مفتوحة عند ${esc(mates(t).filter(x => x.open).map(x => x.empName).join("، "))}.` : "")(taskOf(chat.id)), "إلغاء المهمة", true, x => act("cancelled", { text: x }), "d"),
   del: () => { const t = taskOf(chat.id); ask("حذف نهائي", `يتم حذف "${esc(t.title)}" بمحادثتها وصورها وما ترجع.`, "حذف نهائي", null, async () => { const k = await wipe([t]); if (k) setTimeout(back); return k; }, "d"); },
   mateend: () => { const t = taskOf(chat.id), ok = mates(t).find(x => x.status === "approved"); ask("إنهاء المهمة", `تنتهي عند ${esc(t.empName)} لأن ${esc(ok.empName)} خلصها وتم اعتمادها.`, "أنهها", null, () => send(shareOps([t], ok.empName), "انتهت المهمة")); },
   rfq: d => go({ rfq: d.id }), rfqfile: () => openFile(copiesOf(rq.id)[0].file), rfqedit: () => taskSheet(copiesOf(rq.id).find(t => t.open)), qfile: d => openFile(findQ(d)[1].file), qok: quoteOk, qno: quoteNo, qadd: quoteSheet, qdel: quoteDel,
@@ -1126,7 +1171,7 @@ Object.assign(doA, {
   treqs: () => { TQ.f = { st: "open" }; go({ tab: "treqs" }); }, treq: d => go({ treq: d.id }), tqcfg: tqCfg,
   tqst: d => { TQ.f.st = d.v; if (d.v === "end" && !TQ.old?.full) be.list("treqs", [["open", "==", false], ...(staff() ? [] : [["emps", "array-contains", S.me.id]])]).then(r => { TQ.old = r.filter(q => !q.del); TQ.old.full = true; render(); }, e => { console.error(e); toast("ما قدرنا نحمل المنتهية"); }); render(); },
   tqph: d => { const x = TQ.ph.get(d.id); if (x) { $("#full img").src = x; $("#full").classList.add("on"); } },
-  tqtake: () => { const q = tqCur(); ask("تستلم الطلب؟", "يصير عندك، ويشوف المستأجر إنه قيد التنفيذ.", "استلمتها", null, () => tqSend([tqUp(q, { as: S.me.id, asName: S.me.name, emps: [S.me.id], took: Date.now(), ...(q.st === "new" ? { st: "work" } : {}) }), tqEv(q, "take")], "صار الطلب عندك")); },
+  tqtake: () => { const q = tqCur(); ask("تستلم الطلب؟", "يصير عندك، ويشوف المستأجر إنه قيد التنفيذ.", "استلمتها", null, async (_, bad) => { const n = await limit(be.get("treqs/" + q.id), 6000).catch(() => null) || tqOf(q.id); if (n && !n.open) return bad("الطلب تقفل قبل ما تستلمه"); if (n?.took && !q.took) return bad(`استلمه ${tqName(n)} قبلك. إذا تبغى تنقله اضغط رجوع ثم تحديد الموظف`); return tqSend([tqUp(q, { as: S.me.id, asName: S.me.name, emps: [S.me.id], took: Date.now(), ...(q.st === "new" ? { st: "work" } : {}) }), tqEv(q, "take")], "صار الطلب عندك"); }); },
   tqreply: () => { const q = tqCur(); tqForm("رد للمستأجر", "يوصل للمستأجر باسم إدارة الأملاك، واسمك ما يظهر له.", "إرسال للمستأجر", { text: true }, (x, ph) => tqSend([tqEv(q, "reply", { x, ph })], "انرسل للمستأجر")); },
   tqno: () => { const q = tqCur(); tqForm("رفض الطلب", "السبب يوصل للمستأجر باسم إدارة الأملاك، واسمك ما يظهر له. الطلب يتقفل وينتقل للمنتهية.", "رفض الطلب", { why: true }, async (x, ph) => { const k = await tqSend([tqEv(q, "reply", { x, ph, no: true })], "انرفض الطلب، والسبب يوصل للمستأجر"); if (k) lgSend(`رفض طلب مستأجر: ${q.tn}، ${q.pn} شقة ${q.un}، ${q.type}: ${q.text}. السبب: ${x}`); if (k) setTimeout(() => cur().treq === q.id && tqPage(q.id), 350); return k; }); },
   tqopen: () => { const q = tqCur(); ask("تفتح الطلب من جديد؟", "يرجع لحالته قبل الرفض، ويوصل المستأجر تنبيه.", "إعادة فتح", null, async () => { const o = { ra: q.refAt || 0, by: S.me.id, byName: S.me.name, at: Date.now() }, k = await tqSend([TQ.cfg.id ? ["update", "tcfg/main", { reopen: { ...TQ.cfg.reopen, [q.id]: o } }] : ["set", "tcfg/main", { staff: [], b: {}, t: {}, reopen: { [q.id]: o } }]], "جاري فتح الطلب"); if (k) lgSend(`أعاد فتح طلب مستأجر: ${q.tn}، ${q.pn} شقة ${q.un}، ${q.type}: ${q.text}`); if (k) setTimeout(() => cur().treq === q.id && tqPage(q.id), 350); return k; }); },
@@ -1153,7 +1198,7 @@ if (inApp) {
     const h = e.target.closest("[data-h]")?.dataset.h; if (!h) return;
     if (h !== "home") { zoom(z + (h === "in" ? .1 : -.1)); return toast(`حجم الصفحة ${Math.round(z * 100)}%`, 1200); }
     const leave = () => { location.href = "/rawabit/"; };
-    if (S.me && (busy || pushing || $("#txt")?.value.trim())) ask("ترجع للرئيسية؟", "عندك شيء ما أرسلته، وبيروح لو طلعت الحين.", "ارجع للرئيسية", null, () => { leave(); return true; }, "d"); else leave();
+    if (S.me && (busy || pushing)) ask("ترجع للرئيسية؟", "عندك شيء ما أرسلته، وبيروح لو طلعت الحين.", "ارجع للرئيسية", null, () => { leave(); return true; }, "d"); else leave();
   });
   zoom(z);
 }

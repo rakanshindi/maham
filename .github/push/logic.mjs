@@ -16,10 +16,12 @@ export const endMate = (t, x, now, days = 90) => ({ status: "cancelled", pick: t
 export function reminder(id, t, now) {
   if (!["new", "doing", "rejected"].includes(t.status)) return null;
   // تكرار جاء يومه: إشعار مهمة جديدة
-  if (t.showAt && !t.shownAt) return t.showAt <= now ? { mark: { shownAt: now }, msgs: [{ to: t.emp, title: "مهمة جديدة", body: `${t.title}\n${t.placeName}`, tag: id + "new", task: id }] } : null;
+  // إشعارها 7 الصبح في يومها، أو قبل الموعد بساعتين إذا كان أبكر. showAt هو أول اليوم بتوقيت السعودية
+  const say = t.showAt ? Math.max(t.showAt, Math.min(t.showAt + 7 * HOUR, (t.due || Infinity) - 2 * HOUR)) : 0;
+  if (t.showAt && !t.shownAt) return say <= now ? { mark: { shownAt: now }, msgs: [{ to: t.emp, title: "مهمة جديدة", body: `${t.title}\n${t.placeName}`, tag: id + "new", task: id }] } : null;
   if (!t.due) return null;
   if (t.due < now) return t.lateAt ? null : { mark: { lateAt: now }, msgs: [...new Set([t.emp, t.by])].map(to => ({ to, title: "مهمة متأخرة", body: `${t.title}\n${t.placeName}`, tag: id + "late", task: id })) };
   // المهمة القصيرة يكفيها إشعار التكليف
-  if (t.due - now <= 3 * HOUR && !t.soonAt && t.due - (t.showAt || t.createdAt || 0) > 4 * HOUR) return { mark: { soonAt: now }, msgs: [{ to: t.emp, title: "قرب موعد مهمتك", body: `${t.title}\n${t.placeName}`, tag: id + "soon", task: id }] };
+  if (t.due - now <= 3 * HOUR && !t.soonAt && t.due - (say || t.createdAt || 0) > 4 * HOUR) return { mark: { soonAt: now }, msgs: [{ to: t.emp, title: "قرب موعد مهمتك", body: `${t.title}\n${t.placeName}`, tag: id + "soon", task: id }] };
   return null;
 }
