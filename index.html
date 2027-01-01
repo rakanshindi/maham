@@ -190,7 +190,22 @@ const shareOps = (l, name) => l.flatMap(x => { const at = Date.now(); return [["
 if (navigator.standalone === true && Math.max(screen.width, screen.height) >= 780) document.documentElement.classList.add("hb");
 if (/Android/.test(navigator.userAgent)) document.documentElement.classList.add("an");
 const vv = window.visualViewport;
-function fit() { if (!vv || vv.scale > 1.05) return; const d = document.documentElement; const z = +d.style.getPropertyValue("--z") || 1; d.style.setProperty("--vh", vv.height / z + "px"); d.style.setProperty("--vt", Math.max(0, vv.offsetTop) / z + "px"); d.classList.toggle("kb", innerHeight - vv.height > 120); }
+// الآيفون أحيانا ما يبلغنا أن لوحة المفاتيح انقفلت، فما نصغر الصفحة إلا وفيه خانة كتابة مفتوحة
+const kbOn = () => !!document.activeElement?.matches?.("textarea,input:not([type=checkbox],[type=radio],[type=file],[type=button],[type=submit],[type=range])");
+function fit() {
+  const d = document.documentElement, z = +d.style.getPropertyValue("--z") || 1;
+  if (!kbOn()) {
+    d.style.setProperty("--vh", `calc(${navigator.standalone === true ? "100lvh" : "100dvh"} / ${z})`); d.style.setProperty("--vt", "0px"); d.classList.remove("kb");
+    if (vv && vv.scale <= 1.05 && (vv.offsetTop > 0 || scrollY > 0)) scrollTo(0, 0);
+    return;
+  }
+  if (!vv || vv.scale > 1.05) return;
+  d.style.setProperty("--vh", vv.height / z + "px"); d.style.setProperty("--vt", Math.max(0, vv.offsetTop) / z + "px"); d.classList.toggle("kb", innerHeight - vv.height > 120);
+}
+const refit = () => [60, 350, 900].forEach(t => setTimeout(fit, t));
+["focusin", "focusout"].forEach(n => document.addEventListener(n, refit));
+["pageshow", "orientationchange"].forEach(n => addEventListener(n, refit));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refit(); });
 if (vv) { fit(); vv.addEventListener("scroll", fit); vv.addEventListener("resize", () => { fit(); setTimeout(() => { const a = document.activeElement; if (a?.matches?.("#sheet input,#sheet textarea")) a.scrollIntoView({ block: "center" }); const m = $("#msgs"); if (m && a?.id === "txt") m.scrollTop = m.scrollHeight; }, 60); }); }
 let tT; const toast = (m, ms = 3500) => { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(tT); tT = setTimeout(() => e.classList.remove("on"), ms); };
 const digits = s => String(s).replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "");
@@ -551,7 +566,7 @@ function render() {
   if (S.me && S.lock) return lockPage();
   if (S.me?.temp) return $("#pf") ? undefined : pinPage(); // صاحب الرقم المؤقت يبقى على صفحة اختيار الرقم، وما ينمسح اللي كتبه
   const app = $("#app"), v = cur(), keep = $("main")?.scrollTop || 0, same = app.dataset.v === JSON.stringify(v);
-  app.dataset.v = JSON.stringify(v);
+  app.dataset.v = JSON.stringify(v); if (!same) refit();
   if (!S.me) return login();
   if (same && document.activeElement?.id === "sq" && $("#lr")) return listQ();
   if (v.task) return openTask(v.task); if (v.treq || v.tab === "treqs") return tqRender(v, same ? keep : 0); if (!v.rfq) closeRq();
