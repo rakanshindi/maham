@@ -4,6 +4,8 @@ const OPEN = ["new", "wait", "rej", "work", "done"];
 const REF = ["new", "wait", "rej", "work"]; // الحالات اللي ينرفض منها الطلب
 const back = r => ({ st: r.was || "new", was: "", refAt: 0 }); // إعادة الفتح ترجعه لحالته قبل الرفض
 const day = t => new Date(t + 3 * H).toISOString().slice(0, 10);
+// كل اللي الطلب عندهم: as أولهم، وemps كلهم
+const crew = q => q?.as ? [...new Set([q.as, ...(q.emps || [])])] : [];
 // who: يقرأ قائمة الموظفين، وما يشتغل إلا إذا فيه طلب أو حركة (توفير في القراءات)
 export async function tenants(A, M, now, who, log = console.log) {
   const push = [], tell = [], gone = new Set();
@@ -26,7 +28,9 @@ export async function tenants(A, M, now, who, log = console.log) {
 
   // 1) حركات الموظفين تنتقل للمستأجر. الملاحظة الداخلية ما تنتقل أبدا
   for (const d of evs) {
-    const e = d.data(), ref = A.doc("reqs/" + e.r);
+    let e = d.data(); const ref = A.doc("reqs/" + e.r), via = e.k === "note" && ["reply", "done"].includes(e.v);
+    // رد أو إنجاز من الموظف الثاني على نفس الطلب: يتنفذ إذا الطلب مفتوح وعنده
+    if (via) { const q = (await M.doc("treqs/" + e.r).get()).data(); if (!q?.open || !active(e.by) || !crew(q).includes(e.by)) { await d.ref.update({ sy: true, fail: true }); continue; } e = { ...e, k: e.v, no: false }; }
     if (e.k === "note") { await d.ref.update({ sy: true }); continue; }
     // الرفض (رد عليه علامة no) للمدراء والمشرفين فقط
     if (e.no && !(lead(e.by) && e.x)) { await d.ref.update({ sy: true, fail: true }); continue; }
@@ -47,8 +51,8 @@ export async function tenants(A, M, now, who, log = console.log) {
       }
       if (Object.keys(up).length) t.update(ref, up); if (msg) t.set(A.doc("rmsgs/" + d.id), msg); return { r: { id: e.r, ...r }, msg, wait };
     });
-    await d.ref.update({ sy: true, ...(e.no && !res ? { fail: true } : {}) }); if (!res) continue;
-    if (e.no) { refused(res.r, e.r, e.x, e.at); const q = (await M.doc("treqs/" + e.r).get()).data(); if (q?.as && q.as !== e.by) to([q.as], { id: e.r, ...q }, "انرفض طلب مستأجر عندك", `${e.x.slice(0, 120)}\n${line(q)}`, "no" + e.at); continue; }
+    await d.ref.update({ sy: true, ...((e.no || via) && !res ? { fail: true } : via ? { k: e.k } : {}) }); if (!res) continue;
+    if (e.no) { refused(res.r, e.r, e.x, e.at); const q = (await M.doc("treqs/" + e.r).get()).data(); to(crew(q).filter(x => x !== e.by), { id: e.r, ...q }, "انرفض طلب مستأجر عندك", `${e.x.slice(0, 120)}\n${line(q || res.r)}`, "no" + e.at); continue; }
     if (e.k === "assign" && e.to) to([e.to].filter(x => x !== e.by), res.r, "طلب مستأجر محول لك", `${res.r.type}: ${res.r.text}\n${line(res.r)}`, "as" + e.at);
     if (res.wait) to([e.by, ...bosses], res.r, "طلب مستأجر: التكلفة تنتظر موافقة المالك", line(res.r), "w");
     if (res.msg) say(res.r.t, e.r, res.msg.k === "done" ? "تم إنجاز طلبك" : "رد جديد على طلبك", res.msg.k === "done" ? "افتح الطلب وأكد إنه انحل، أو أعده بملاحظة" : (e.x || "صورة").slice(0, 120), res.msg.k + e.at);
@@ -57,7 +61,7 @@ export async function tenants(A, M, now, who, log = console.log) {
   // إعادة فتح المرفوض من المهام. ra رقم الرفض نفسه، فلو انعاد التشغيل ما تتكرر
   for (const [id, o] of again) {
     const ref = A.doc("reqs/" + id), r = await A.runTransaction(async t => { const s = await t.get(ref), r = s.data(); if (!r || r.st !== "refused" || r.refAt !== o.ra) return null; t.update(ref, back(r)); t.set(A.doc(`rmsgs/re_${id}_${o.ra}`), { r: id, p: r.p, own: r.own, t: r.t, by: "s", k: "reopen", x: "", ph: [], at: o.at, sy: true }); return r; });
-    if (r) { await M.doc(`tevs/re_${id}_${o.ra}`).set({ r: id, by: o.by, byName: o.byName, k: "reopen", x: "", ph: [], at: o.at, sy: true }); opened(r, id, o.at); const q = (await M.doc("treqs/" + id).get()).data(); if (q?.as && q.as !== o.by) to([q.as], { id, ...q }, "انفتح طلب مستأجر عندك من جديد", `${q.type}: ${q.text}\n${line(q)}`, "re" + o.at); }
+    if (r) { await M.doc(`tevs/re_${id}_${o.ra}`).set({ r: id, by: o.by, byName: o.byName, k: "reopen", x: "", ph: [], at: o.at, sy: true }); opened(r, id, o.at); const q = (await M.doc("treqs/" + id).get()).data(); if (q) to(crew(q).filter(x => x !== o.by), { id, ...q }, "انفتح طلب مستأجر عندك من جديد", `${q.type}: ${q.text}\n${line(q)}`, "re" + o.at); }
     await M.runTransaction(async t => { const c = M.doc("tcfg/main"), l = { ...((await t.get(c)).data()?.reopen || {}) }; if (l[id]?.ra === o.ra) { delete l[id]; t.update(c, { reopen: l }); } });
   }
 
@@ -96,8 +100,8 @@ export async function tenants(A, M, now, who, log = console.log) {
     await toM(m.ph); await M.doc("tevs/a_" + d.id).set({ r: m.r, by: m.by === "t" ? "tenant" : m.by === "a" ? "auto" : "amlak", byName: m.by === "t" ? q.tn : m.by === "a" ? "النظام" : "إدارة الأملاك", k: m.k, x: m.x || "", ph: m.ph || [], at: m.at, sy: true });
     await M.doc("treqs/" + m.r).update({ upd: now }); await d.ref.update({ sy: true });
     const T = { again: "المستأجر يقول المشكلة باقية", text: "رسالة من مستأجر", cancel: "المستأجر ألغى طلبه", solved: "المستأجر أكد إن المشكلة انحلت" }[m.k];
-    if (m.by === "s" && ["refuse", "reopen"].includes(m.k)) { m.k === "refuse" ? refused(m, m.r, m.x, m.at) : opened({ ...q, t: m.t }, m.r, m.at); if (q.as) to([q.as], q, m.k === "refuse" ? "انرفض طلب مستأجر عندك" : "انفتح طلب مستأجر عندك من جديد", `${m.x ? m.x.slice(0, 120) + "\n" : ""}${line(q)}`, m.k + m.at); }
-    if (m.by === "t" && T) to(q.as ? [q.as] : q.emps?.length ? q.emps : bosses, q, T, `${m.x ? m.x.slice(0, 120) + "\n" : ""}${line(q)}`, m.k + m.at);
+    if (m.by === "s" && ["refuse", "reopen"].includes(m.k)) { m.k === "refuse" ? refused(m, m.r, m.x, m.at) : opened({ ...q, t: m.t }, m.r, m.at); if (q.as) to(crew(q), q, m.k === "refuse" ? "انرفض طلب مستأجر عندك" : "انفتح طلب مستأجر عندك من جديد", `${m.x ? m.x.slice(0, 120) + "\n" : ""}${line(q)}`, m.k + m.at); }
+    if (m.by === "t" && T) to(q.as ? crew(q) : q.emps?.length ? q.emps : bosses, q, T, `${m.x ? m.x.slice(0, 120) + "\n" : ""}${line(q)}`, m.k + m.at);
   }
 
   // 5) قائمة العمائر والمستأجرين لاختيار الموظف الثابت: كل ربع ساعة، وفورا إذا كانت فاضية أو وصل نقل جديد من العقارات
