@@ -6,6 +6,16 @@ const back = r => ({ st: r.was || "new", was: "", refAt: 0 }); // إعادة ا�
 const day = t => new Date(t + 3 * H).toISOString().slice(0, 10);
 // كل اللي الطلب عندهم: as أولهم، وemps كلهم
 const crew = q => q?.as ? [...new Set([q.as, ...(q.emps || [])])] : [];
+// تأخر الطلب: مدة الاستلام ومدة الإنجاز، والعاجل أقصر. كل مرحلة لها إشعار واحد
+const WAIT = { take: DAY, fin: 3 * DAY }, FAST = { take: 3 * H, fin: DAY }, LATE_FROM = Date.parse("2027-01-02T09:00:00+03:00"); // أول تشغيل ما يزعج أحد بالليل
+// q نسخة المهام، st حالة الطلب. asAt وقت آخر تحويل، وwkAt وقت رجوعه للشغل. يرجع المرحلة إذا تأخرت وما انرسل إشعارها
+export function lateOf(q, st, now) {
+  if (now < LATE_FROM || !["new", "work"].includes(st)) return null;
+  const fin = !!q.took || (st === "work" && !q.asAt), lim = q.urg ? FAST : WAIT;
+  const from = fin ? Math.max(q.took || 0, q.wkAt || 0) || q.at : Math.max(q.at || 0, q.asAt || 0, q.wkAt || 0);
+  if (now - from < (fin ? lim.fin : lim.take) || (fin ? q.finLate === from : q.takeLate === from || (q.late && from === q.at))) return null;
+  return { fin, from };
+}
 // who: يقرأ قائمة الموظفين، وما يشتغل إلا إذا فيه طلب أو حركة (توفير في القراءات)
 export async function tenants(A, M, now, who, log = console.log) {
   const push = [], tell = [], gone = new Set();
@@ -66,6 +76,7 @@ export async function tenants(A, M, now, who, log = console.log) {
   }
 
   // 2) الطلبات المفتوحة: الإقفال بعد 3 أيام من "تم الإنجاز"، والتذكير قبله بيوم
+  const moved = new Map(evs.map(d => d.data()).filter(e => e.k === "assign" && e.to).map(e => [e.r, e.at]));
   const cur = new Map((evs.length || again.length ? (await A.collection("reqs").where("st", "in", OPEN).get()).docs : opens).map(d => [d.id, { id: d.id, ...d.data() }]));
   for (const r of cur.values()) if (r.st === "done") {
     const ref = A.doc("reqs/" + r.id); if (!r.doneAt) { r.doneAt = now; await ref.update({ doneAt: now }); continue; }
@@ -89,8 +100,10 @@ export async function tenants(A, M, now, who, log = console.log) {
         await ref.create(q); q.id = id; to(as ? [as] : staff.length ? staff : bosses, q, q.urg ? "طلب مستأجر عاجل" : "طلب مستأجر جديد", `${q.type}: ${q.text}\n${line(q)}`, "new"); if (q.urg) to(bosses, q, "طلب مستأجر عاجل", `${q.type}: ${q.text}\n${line(q)}`, "new"); continue;
       }
     }
-    const up = {}; if (q.st !== r.st) up.st = r.st; if (q.open !== open) { up.open = open; if (open) up.late = true; } if ((q.refAt || 0) !== (r.refAt || 0)) up.refAt = r.refAt || 0; if (!!q.auto !== !!r.auto) up.auto = !!r.auto; if (!q.as && open && JSON.stringify(q.emps) !== JSON.stringify(staff)) up.emps = staff;
-    if (open && r.st === "new" && !q.took && !q.late && !up.late && now - q.at >= DAY) { up.late = true; to(bosses, q, "طلب مستأجر متأخر", `مر 24 ساعة وما استلمه أحد\n${line(q)}`, "late"); }
+    const up = {}; if (q.st !== r.st) up.st = r.st; if (q.open !== open) { up.open = open; if (open) Object.assign(up, { late: false, wkAt: now }); } if ((q.refAt || 0) !== (r.refAt || 0)) up.refAt = r.refAt || 0; if (!!q.auto !== !!r.auto) up.auto = !!r.auto; if (!q.as && open && JSON.stringify(q.emps) !== JSON.stringify(staff)) up.emps = staff;
+    if (up.st && ["new", "work"].includes(r.st)) Object.assign(up, { wkAt: now, asAt: 0 }); if (moved.has(id)) up.asAt = moved.get(id);
+    const n = { ...q, ...up }, L = open && lateOf(n, r.st, now);
+    if (L) { up[L.fin ? "finLate" : "takeLate"] = L.from; const t = L.fin ? (q.urg ? "مر يوم" : "مرت 3 أيام") : (q.urg ? "مرت 3 ساعات" : "مر 24 ساعة"); to([...(n.as ? crew(n) : n.emps || []), ...bosses], q, q.urg ? "طلب مستأجر عاجل متأخر" : "طلب مستأجر متأخر", `${t} ${L.fin ? "وما انضغط تم الإنجاز" : "وما استلمه أحد"}\n${line(q)}`, (L.fin ? "fin" : "late") + L.from); }
     if (Object.keys(up).length) await ref.update({ ...up, upd: now });
   }
 
