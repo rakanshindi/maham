@@ -1,5 +1,5 @@
 // يربط طلبات المستأجرين بين إدارة الأملاك (A) والمهام (M). كل حركة لها رقم، فلو انعاد التشغيل ما تتكرر
-export const H = 3600e3, DAY = 24 * H, LIMIT = 500;
+export const H = 3600e3, DAY = 24 * H, LIMIT = 500, TM = 20;
 const OPEN = ["new", "wait", "rej", "work", "done"];
 const REF = ["new", "wait", "rej", "work"]; // الحالات اللي ينرفض منها الطلب
 const back = r => ({ st: r.was || "new", was: "", refAt: 0 }); // إعادة الفتح ترجعه لحالته قبل الرفض
@@ -96,11 +96,13 @@ export async function tenants(A, M, now, who, log = console.log) {
       const old = await ref.get(); if (old.exists) q = { id, ...old.data() };
       else {
         await toM(r.photos); const p = await person(r.t); let as = cfg.t?.[r.t] || cfg.b?.[r.p] || ""; if (!active(as)) as = "";
-        q = { tn: r.tn, ph: p.phone || "", t: r.t, p: r.p, pn: r.pn, un: r.un, own: await owner(r.own[0]), gh: r.p.startsWith("g_"), type: r.type, text: r.text, urg: !!r.urg, photos: r.photos || [], at: r.at || now, st: r.st, open, as, emps: as ? [as] : staff, upd: now, took: 0 };
+        q = { tn: r.tn, ph: p.phone || "", t: r.t, p: r.p, pn: r.pn, un: r.un, own: await owner(r.own[0]), gh: r.p.startsWith("g_"), type: r.type, text: r.text, urg: !!r.urg, photos: r.photos || [], at: r.at || now, st: r.st, open, as, emps: as ? [as] : staff, upd: now, took: 0, tm: [] };
         await ref.create(q); q.id = id; to(as ? [as] : staff.length ? staff : bosses, q, q.urg ? "طلب مستأجر عاجل" : "طلب مستأجر جديد", `${q.type}: ${q.text}\n${line(q)}`, "new"); if (q.urg) to(bosses, q, "طلب مستأجر عاجل", `${q.type}: ${q.text}\n${line(q)}`, "new"); continue;
       }
     }
-    const up = {}; if (q.st !== r.st) up.st = r.st; if (q.open !== open) { up.open = open; if (open) Object.assign(up, { late: false, wkAt: now }); } if ((q.refAt || 0) !== (r.refAt || 0)) up.refAt = r.refAt || 0; if (!!q.auto !== !!r.auto) up.auto = !!r.auto; if (!q.as && open && JSON.stringify(q.emps) !== JSON.stringify(staff)) up.emps = staff;
+    // tm أوقات آخر رسايل المستأجر، عشان علامة الجديد في الموقع. الطلب القديم تنعبى له مرة وحدة من محادثته
+    const up = {}; if (open && !q.tm) up.tm = (await M.collection("tevs").where("r", "==", id).get()).docs.filter(d => d.get("by") === "tenant").map(d => d.get("at")).sort((a, b) => a - b).slice(-TM);
+    if (q.st !== r.st) up.st = r.st; if (q.open !== open) { up.open = open; if (open) Object.assign(up, { late: false, wkAt: now }); } if ((q.refAt || 0) !== (r.refAt || 0)) up.refAt = r.refAt || 0; if (!!q.auto !== !!r.auto) up.auto = !!r.auto; if (!q.as && open && JSON.stringify(q.emps) !== JSON.stringify(staff)) up.emps = staff;
     if (up.st && ["new", "work"].includes(r.st)) Object.assign(up, { wkAt: now, asAt: 0 }); if (moved.has(id)) up.asAt = moved.get(id);
     const n = { ...q, ...up }, L = open && lateOf(n, r.st, now);
     if (L) { up[L.fin ? "finLate" : "takeLate"] = L.from; const t = L.fin ? (q.urg ? "مر يوم" : "مرت 3 أيام") : (q.urg ? "مرت 3 ساعات" : "مر 24 ساعة"); to([...(n.as ? crew(n) : n.emps || []), ...bosses], q, q.urg ? "طلب مستأجر عاجل متأخر" : "طلب مستأجر متأخر", `${t} ${L.fin ? "وما انضغط تم الإنجاز" : "وما استلمه أحد"}\n${line(q)}`, (L.fin ? "fin" : "late") + L.from); }
@@ -111,10 +113,11 @@ export async function tenants(A, M, now, who, log = console.log) {
   for (const d of (await A.collection("rmsgs").where("sy", "==", false).get()).docs) {
     const m = d.data(), s = await M.doc("treqs/" + m.r).get(); if (!s.exists) { if (now - m.at > DAY) await d.ref.update({ sy: true }); continue; } const q = { id: m.r, ...s.data() };
     await toM(m.ph); await M.doc("tevs/a_" + d.id).set({ r: m.r, by: m.by === "t" ? "tenant" : m.by === "a" ? "auto" : "amlak", byName: m.by === "t" ? q.tn : m.by === "a" ? "النظام" : "إدارة الأملاك", k: m.k, x: m.x || "", ph: m.ph || [], at: m.at, sy: true });
-    await M.doc("treqs/" + m.r).update({ upd: now }); await d.ref.update({ sy: true });
+    await M.doc("treqs/" + m.r).update({ upd: now, ...(m.by === "t" ? { tm: [...new Set([...(q.tm || []), m.at])].sort((a, b) => a - b).slice(-TM) } : {}) }); await d.ref.update({ sy: true });
     const T = { again: "المستأجر يقول المشكلة باقية", text: "رسالة من مستأجر", cancel: "المستأجر ألغى طلبه", solved: "المستأجر أكد إن المشكلة انحلت" }[m.k];
     if (m.by === "s" && ["refuse", "reopen"].includes(m.k)) { m.k === "refuse" ? refused(m, m.r, m.x, m.at) : opened({ ...q, t: m.t }, m.r, m.at); if (q.as) to(crew(q), q, m.k === "refuse" ? "انرفض طلب مستأجر عندك" : "انفتح طلب مستأجر عندك من جديد", `${m.x ? m.x.slice(0, 120) + "\n" : ""}${line(q)}`, m.k + m.at); }
-    if (m.by === "t" && T) to(q.as ? crew(q) : q.emps?.length ? q.emps : bosses, q, T, `${m.x ? m.x.slice(0, 120) + "\n" : ""}${line(q)}`, m.k + m.at);
+    // كلام المستأجر يوصل للي عنده الطلب وللمدراء كلهم
+    if (m.by === "t" && T) to([...(q.as ? crew(q) : q.emps || []), ...bosses], q, T, `${m.x ? m.x.slice(0, 120) + "\n" : ""}${line(q)}`, m.k + m.at);
   }
 
   // 5) قائمة العمائر والمستأجرين لاختيار الموظف الثابت: كل ربع ساعة، وفورا إذا كانت فاضية أو وصل نقل جديد من العقارات
