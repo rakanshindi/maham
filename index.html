@@ -125,6 +125,9 @@ main.flat{padding:0 0 calc(16px + var(--sb));gap:0;background:#fff}main.flat:has
 .dot{border-radius:50%;display:grid;place-items:center;background:var(--pale);color:var(--teal)}.dot.review,.dot.blocked{background:var(--orgbg);color:var(--org)}.dot.approved{background:var(--teal);color:#fff}.dot.cancelled,.dot.lost{background:#e7eae9;color:#4b5653}
 .pt{display:grid;grid-template-columns:minmax(0,1fr) 46px 58px 62px;align-items:center;gap:4px;width:100%;padding:0 16px;border-radius:0;border-bottom:1px solid var(--line);min-height:72px;text-align:start;flex:none}.pt.n3{grid-template-columns:minmax(0,1fr) 56px 64px}.pt>*{text-align:center;justify-self:center}.pt>:first-child{text-align:start;justify-self:stretch}
 .pt.hd{min-height:44px;background:var(--pale);color:var(--deep);font-size:14px;font-weight:700;border:0;position:sticky;top:0;z-index:2}.pt b{font-size:16px;line-height:1.4;display:block;overflow-wrap:anywhere}.pt .v{font-size:22px;font-weight:700;color:var(--deep)}.pt .v.l{color:var(--red);background:var(--redbg);width:40px;height:40px;border-radius:12px;display:grid;place-items:center}.pt.ft2{border:0;font-weight:700;color:var(--deep)}.pt.ft2 .v.l{background:none}.pt.ft2 .c{font-size:13px;line-height:1.4}
+/* تقييم الأداء */
+.pfm{padding:12px 16px 4px;flex:none}.pfm b{text-align:center}.pfm b .sm{display:block;font-weight:400}.tabs.pft{justify-content:center;gap:32px}.pfs{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;flex:none;font-size:20px;font-weight:700;background:var(--pale);color:var(--deep)}.pfs.approved{background:var(--teal);color:#fff}.pfs.review{background:var(--orgbg);color:var(--org)}.pfs.cancelled{background:#e7eae9;color:#4b5653}.pfs.big{width:76px;height:76px;font-size:30px}.pfu{color:var(--teal)}
+.pfc{padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px;flex:none}.pfb i{display:block;height:8px;border-radius:4px;background:var(--pale);overflow:hidden;margin-top:4px}.pfb u{display:block;height:100%;background:var(--teal);border-radius:4px}.pfh{padding:12px 16px;flex:none;font-size:14px;color:var(--soft)}.pfh summary{min-height:44px;display:flex;align-items:center;color:var(--deep);font-weight:700;cursor:pointer}.pfh p{margin:0 0 8px}html.zl .pfr{flex-wrap:wrap}
 /* طلبات المستأجرين: بنفسجي عشان تتميز عن المهام */
 .tqb{background:#efe9fb;color:#42268a;border:2px solid #b9a5ea;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:start;width:100%;flex:none}main.flat>.tqb{margin:12px 16px;width:auto}.tqb b{display:block;font-size:17px}.tqb i{font-style:normal;font-weight:700;background:#5b37b7;color:#fff;border-radius:14px;min-width:28px;height:28px;line-height:28px;text-align:center;padding:0 8px}.tqb i.u{background:var(--red)}
 .tqt{display:inline-block;background:#5b37b7;color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:1px 8px}.tqt.u{background:var(--red)}.tq{border-inline-start:6px solid #5b37b7}.tq.u{border-inline-start-color:var(--red);background:var(--redbg)}
@@ -158,7 +161,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const P = {
   find: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4.500 4.500", filter: "M4 5h16l-6 7.500V19l-4 2v-8.500z", home: "M4 11l8-7 8 7v9H4zM10 20v-6h4v6", list: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", people: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-4 2.500-6 6-6s6 2 6 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3 2.700 3 5.500",
   building: "M5 21V4h10v17M15 9h4v12M3 21h18M8 8h4M8 12h4M8 16h4", project: "M4 21h16M8 21V4h3v17M4 8h16M11 4l9 4M17 8v5M15 13h4v3h-4z", errand: "M3 16v-4l2-5h11l4 5v4zM3 12h17M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM16.500 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
-  quote: "M4 4h8l8 8-8 8-8-8zM8 8h.01", maintenance: "M14 6a4 4 0 0 1 5-3l-2.500 3 1.500 2L21 7a4 4 0 0 1-5.500 4.500L7 20a2 2 0 0 1-3-3l8.500-8.500A4 4 0 0 1 14 6z", back: "M9 5l7 7-7 7", plus: "M12 5v14M5 12h14", minus: "M5 12h14", bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4", nobell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4M3 3l18 18", clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2", cam: "M4 8h4l1.500-3h5L16 8h4v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z", img: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01", send: "M20 4L3 11l7 3zM20 4l-7 17-3-7", user: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 3-7 8-7s8 2 8 7", edit: "M4 20l1-5L16 4l4 4L9 19z", check: "M5 12l5 5 9-10", log: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"
+  quote: "M4 4h8l8 8-8 8-8-8zM8 8h.01", maintenance: "M14 6a4 4 0 0 1 5-3l-2.500 3 1.500 2L21 7a4 4 0 0 1-5.500 4.500L7 20a2 2 0 0 1-3-3l8.500-8.500A4 4 0 0 1 14 6z", back: "M9 5l7 7-7 7", plus: "M12 5v14M5 12h14", minus: "M5 12h14", bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4", nobell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4M3 3l18 18", clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2", cam: "M4 8h4l1.500-3h5L16 8h4v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z", img: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01", send: "M20 4L3 11l7 3zM20 4l-7 17-3-7", user: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 3-7 8-7s8 2 8 7", edit: "M4 20l1-5L16 4l4 4L9 19z", check: "M5 12l5 5 9-10", log: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4", chart: "M4 20h16M7 16v-5M12 16V5M17 16V9"
 };
 const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const ST = { new: "جديدة", doing: "قيد التنفيذ", review: "بانتظار الاعتماد", rejected: "مرفوضة", blocked: "متعذرة", approved: "معتمدة", cancelled: "ملغية", lost: "تم اختيار سعر ثاني" };
@@ -257,7 +260,7 @@ async function fireBackend() {
     // فتح الصفحة من جديد باتصال جديد: السيرفر ممكن يبقى على صلاحية الحساب القديمة طول ما الاتصال القديم مفتوح
     async fresh() { await limit(F.terminate(db), 3000).catch(() => {}); location.reload(); },
     async start() { await auth.authStateReady(); return auth.currentUser ? this.who(auth.currentUser) : null; },
-    async logout() { acPush(); const u = auth.currentUser; if (u?.isAnonymous) await limit(F.deleteDoc(ref("sessions/" + u.uid)), 5000).catch(() => {}); ls.set(AC.key("Act"), null); await A.signOut(auth); await limit(F.terminate(db), 5000).catch(() => {}); await limit(F.clearIndexedDbPersistence(db), 5000).catch(() => {}); location.replace(location.pathname); }
+    async logout() { acPush(); const u = auth.currentUser; if (u?.isAnonymous) await limit(F.deleteDoc(ref("sessions/" + u.uid)), 5000).catch(() => {}); ls.set(AC.key("Act"), null); ls.set(AC.key("Perf"), null); await A.signOut(auth); await limit(F.terminate(db), 5000).catch(() => {}); await limit(F.clearIndexedDbPersistence(db), 5000).catch(() => {}); location.replace(location.pathname); }
   };
 }
 
@@ -581,7 +584,7 @@ function render() {
   if (!S.me) return login();
   if (same && document.activeElement?.id === "sq" && $("#lr")) return listQ();
   if (v.task) return openTask(v.task); if (v.treq || v.tab === "treqs") return tqRender(v, same ? keep : 0); if (!v.rfq) closeRq();
-  app.innerHTML = v.tab === "log" && lgOwn() ? logV() : v.rfq ? rfqPage(v.rfq) : !staff() || v.tab === "mine" ? mine() : v.tab === "list" || v.place ? listV(v) : v.tab === "people" ? people() : home();
+  app.innerHTML = v.tab === "log" && lgOwn() ? logV() : v.rfq ? rfqPage(v.rfq) : !staff() || v.tab === "mine" ? mine() : v.tab === "list" || v.place ? listV(v) : v.tab === "perf" && boss() ? (v.id ? pfOneV(v.id) : pfV()) : v.tab === "people" ? people() : home();
   if (same && $("main")) $("main").scrollTop = keep;
 }
 function login(admin) {
@@ -657,7 +660,118 @@ function people() {
   const ph = !!S.phones, rank = { employee: 0, supervisor: 1, manager: 2 };
   const ms = S.members.filter(m => m.role !== "admin").map(m => { const ts = S.open.filter(t => t.emp === m.id); return { ...m, n: ts.length, l: ts.filter(isLate).length }; }).sort((a, b) => b.active - a.active || rank[a.role] - rank[b.role] || b.l - a.l || b.n - a.n), on = ms.filter(m => m.active), sum = k => ms.reduce((x, m) => x + m[k], 0), c = ph ? "pt" : "pt n3";
   const bell = m => !ph ? "" : !m.active ? "<span></span>" : S.phones.has(m.id) ? `<span role="img" aria-label="الإشعارات شغالة" style="color:var(--teal)">${ic("bell")}</span>` : `<span role="img" aria-label="الإشعارات مو شغالة" class="org">${ic("nobell")}</span>`;
-  return top("الموظفين", cnt(ms.length, "حساب واحد", "حسابين", "حسابات", "حساب"), boss() ? `<button type="button" class="b w" data-a="newmem">${ic("plus")} حساب</button>` : "") + `<main class="flat">${ms.length ? `<div class="${c} hd"><span>الاسم</span><span>مهام</span><span>متأخرة</span>${ph ? "<span>إشعارات</span>" : ""}</div>${ms.map(m => `<button type="button" class="${c}" data-a="${canMem(m) ? "mem" : "memt"}" data-id="${esc(m.id)}"><span><b>${esc(m.name)}</b><span class="sm">${ROLE[m.role]}</span>${m.active ? "" : ' <span class="st cancelled">موقوف</span>'}</span><span class="v">${m.role === "employee" || m.n ? m.n : ""}</span>${m.l ? `<span class="v l">${m.l}</span>` : "<span></span>"}${bell(m)}</button>`).join("")}<div class="${c} ft2"><span>المجموع</span><span class="v">${sum("n")}</span><span class="v l">${sum("l")}</span>${ph ? `<span class="c">${on.filter(m => S.phones.has(m.id)).length} من ${on.length} شغالة</span>` : ""}</div>` : `<div class="empty">ما فيه حسابات للحين</div>`}</main>` + nav("people");
+  return top("الموظفين", cnt(ms.length, "حساب واحد", "حسابين", "حسابات", "حساب"), boss() ? `<button type="button" class="b w" data-a="newmem">${ic("plus")} حساب</button>` : "") + `<main class="flat">${boss() ? `<button type="button" class="b l" data-a="perf">${ic("chart")} تقييم الأداء</button>` : ""}${ms.length ? `<div class="${c} hd"><span>الاسم</span><span>مهام</span><span>متأخرة</span>${ph ? "<span>إشعارات</span>" : ""}</div>${ms.map(m => `<button type="button" class="${c}" data-a="${canMem(m) ? "mem" : "memt"}" data-id="${esc(m.id)}"><span><b>${esc(m.name)}</b><span class="sm">${ROLE[m.role]}</span>${m.active ? "" : ' <span class="st cancelled">موقوف</span>'}</span><span class="v">${m.role === "employee" || m.n ? m.n : ""}</span>${m.l ? `<span class="v l">${m.l}</span>` : "<span></span>"}${bell(m)}</button>`).join("")}<div class="${c} ft2"><span>المجموع</span><span class="v">${sum("n")}</span><span class="v l">${sum("l")}</span>${ph ? `<span class="c">${on.filter(m => S.phones.has(m.id)).length} من ${on.length} شغالة</span>` : ""}</div>` : `<div class="empty">ما فيه حسابات للحين</div>`}</main>` + nav("people");
+}
+
+/* ---------- تقييم الأداء (للمدير الأساسي والمدراء فقط) ----------
+   ما ينحفظ شيء في Firebase: الدرجات تنحسب وقت فتح الصفحة من المهام وسطور حركتها (بدأ، أرسل، اعتمد، رفض، اعتذر).
+   حركة المهمة المنتهية ما تتغير، فتنقرأ مرة وحدة وتنحفظ في الجهاز.
+   المهمة تنحسب في شهر موعدها، وإذا أرسلها قبله أو ما لها موعد ففي شهر الإرسال. فالشهر الماضي ما تتنقل مهامه */
+const PF = { m: new Map(), who: "", bad: new Map(), run: false, n: 0, all: 0, seg: "employee", mon: "", err: 0 }, PF_MIN = 5;
+const PF_W = { employee: [["time", "الالتزام بالوقت", 40], ["qual", "جودة الشغل", 30], ["done", "الإنجاز", 20], ["resp", "التجاوب", 10]], supervisor: [["ok", "سرعة الاعتماد", 40], ["team", "متابعة فريقه", 30], ["own", "مهامه هو", 30]] };
+const pfAdd = (m, n) => { const [y, k] = m.split("-").map(Number); return ym(new Date(y, k - 1 + n, 1)); }, pfName = m => new Intl.DateTimeFormat(L, { month: "long", year: "numeric" }).format(new Date(m + "-01T12:00"));
+const PF0 = "2026-12", pfU = t => t.updatedAt || t.closedAt || 0;
+// أول 5 أيام من الشهر نفتح على الشهر الماضي، لأن الجديد ما فيه مهام كافية
+const pfMon = () => PF.mon || (new Date().getDate() <= 5 && ym(Date.now()) > PF0 ? pfAdd(ym(Date.now()), -1) : ym(Date.now()));
+const pfNeed = m => all().filter(t => !doneBy(t) && !(t.status === "lost" && t.was !== "review") && (t.open || t.closedMonth >= pfAdd(m, -1)));
+const pfHas = t => PF.m.get(t.id)?.u === pfU(t);
+const pfMonths = m => { monthsAll(); for (let k = pfAdd(m, -1); k <= ym(Date.now()); k = pfAdd(k, 1)) if (k >= PF0 && !AC.ok.has(k)) return false; return S.ready; };
+async function pfLoad(m) {
+  if (!S.me || !boss()) return; const me = S.me.id;
+  if (PF.who !== me) { PF.who = me; PF.bad.clear(); PF.m.clear(); try { PF.m = new Map(Object.entries(JSON.parse(ls.get(AC.key("Perf"))) || {})); } catch {} }
+  if (PF.run || !pfMonths(m)) return; const q = pfNeed(m).filter(t => !pfHas(t) && !(PF.bad.get(t.id) > Date.now())); if (!q.length) return;
+  PF.run = true; PF.n = 0; PF.all = q.length;
+  const one = async () => { for (let t; (t = q.pop()) && S.me?.id === me;) { try {
+    const u = pfU(t), r = await limit(be.list(`tasks/${t.id}/msgs`, [["kind", "==", "event"]]), 20000); if (!r.length) throw new Error("empty");
+    if (S.me?.id === me) PF.m.set(t.id, { u, e: r.map(x => [x.at, x.ev, x.by, x.ev === "edited" && /^صارت على /.test(x.text || "") ? 1 : 0]).sort((a, b) => a[0] - b[0]) });
+  } catch (e) { console.warn("perf", e); PF.bad.set(t.id, Date.now() + 3e5); } PF.n++; const b = $("#pfn"); if (b) b.textContent = `${PF.n} من ${PF.all}`; } };
+  await Promise.all(Array.from({ length: 8 }, one)); PF.run = false; if (S.me?.id !== me) return;
+  const on = new Map(all().map(t => [t.id, t])); ls.set(AC.key("Perf"), JSON.stringify(Object.fromEntries([...PF.m].filter(([id]) => on.get(id)?.open === false)))); pfShow(); refresh();
+}
+const pfLate = ms => ms <= 0 ? 1 : ms <= 3 * HR ? .7 : ms <= DAY ? .5 : ms <= 3 * DAY ? .25 : 0;
+const pfWait = ms => ms <= 6 * HR ? 1 : ms <= 12 * HR ? .85 : ms <= DAY ? .6 : ms <= 2 * DAY ? .3 : 0;
+const avg = l => l.length ? l.reduce((a, b) => a + b, 0) / l.length : null;
+// نتيجة مهمة وحدة على المكلف بها. null = ما تنحسب: ما جاء موعدها، أو ملغية، أو خلصها زميله
+function pfTask(t) {
+  const e = PF.m.get(t.id)?.e; if (!e || doneBy(t) || (t.status === "lost" && t.was !== "review")) return null;
+  const now = Date.now(), moved = Math.max(0, ...e.filter(x => x[3]).map(x => x[0])), my = e.filter(x => x[2] === t.emp && x[0] >= moved), first = (...k) => my.find(x => k.includes(x[1]))?.[0] || 0, bl = first("blocked");
+  if (t.status === "cancelled") return bl ? { t, at: bl, only: true, bl, resp: 0 } : null;
+  const sent = first("review") || (["approved", "lost"].includes(t.status) ? t.closedAt : 0), due = t.due || 0, over = !!due && due < now, now0 = t.status === "blocked", back = ["new", "doing", "rejected"].includes(t.status);
+  const at = sent ? (due ? Math.min(sent, due) : sent) : now0 && bl ? (due ? Math.min(bl, due) : bl) : over ? due : 0; if (!at) return null;
+  const late = !due || (now0 && !sent) ? null : sent ? Math.max(0, sent - due) : now - due, rej = e.filter(x => x[1] === "rejected" && x[0] >= moved).length;
+  const from = Math.max(moved || t.createdAt || 0, t.showAt || 0), st = first("started", "review") || sent, soon = st && (st - from <= 12 * HR || (due && st <= from + (due - from) / 2));
+  return { t, at, sent, late, rej, bl, qual: t.rfq || !sent || !(rej || !t.open) ? null : rej ? (rej > 1 ? 0 : .5) : 1, done: !back && !now0 ? 1 : now0 || over ? 0 : null, slow: !!st && !soon, resp: bl ? 0 : soon ? 1 : st && st - from <= DAY ? .75 : st && st - from <= 2 * DAY ? .4 : 0 };
+}
+function pfSum(w, v) { const on = w.filter(([k]) => v[k] !== null && v[k] !== undefined), s = on.reduce((a, x) => a + x[2], 0); return s ? Math.round(on.reduce((a, [k, , x]) => a + v[k] * x, 0) / s * 100) : null; }
+const pfOwn = (id, r, m) => { const l = r.filter(x => x.t.emp === id && ym(x.at) === m), g = l.filter(x => !x.only), c = k => avg(l.map(x => x[k]).filter(x => x !== null && x !== undefined)), v = { time: avg(g.filter(x => x.late !== null).map(x => pfLate(x.late))), qual: c("qual"), done: c("done"), resp: c("resp") }; return { l, g, v, n: g.length, raw: pfSum(PF_W.employee, v) }; };
+function pfOks(id, m) {
+  const o = [];
+  for (const t of all()) {
+    if (t.emp === id || !t.sups?.includes(id)) continue; let r = 0;
+    for (const [at, ev, by] of PF.m.get(t.id)?.e || []) { if (ev === "review") r = at; else if (ev === "approved" || ev === "rejected") { if (r && by === id && ym(at) === m) o.push({ t, ms: at - r }); r = 0; } }
+    // اللي ما زالت تنتظر: تنحسب عليه إذا ما يعتمدها مشرف غيره، وطولت
+    const alone = t.apv?.length ? t.apv.length === 1 && t.apv[0] === id : t.sups.length === 1; if (r && t.status === "review" && alone && m === ym(Date.now()) && Date.now() - r > 12 * HR) o.push({ t, ms: Date.now() - r, wait: true });
+  }
+  return o;
+}
+function pfOne(p, r, m) {
+  const own = pfOwn(p.id, r, m); if (p.role !== "supervisor") return { ...own, score: own.n < PF_MIN ? null : own.raw };
+  const oks = pfOks(p.id, m), team = r.filter(x => !x.only && x.t.emp !== p.id && x.t.sups?.includes(p.id) && ym(x.at) === m && x.late !== null), v = { ok: avg(oks.map(x => pfWait(x.ms))), team: avg(team.map(x => pfLate(x.late))), own: own.n ? own.raw / 100 : null }, n = new Set([...oks, ...team, ...own.g].map(x => x.t.id)).size;
+  return { own, oks, team, v, n, score: n < PF_MIN ? null : pfSum(PF_W.supervisor, v) };
+}
+function pfAll(m) {
+  const r = all().map(pfTask).filter(Boolean), pm = pfAdd(m, -1);
+  return S.members.filter(p => p.active && ["employee", "supervisor"].includes(p.role)).map(p => { const x = pfOne(p, r, m), old = pm >= PF0 ? pfOne(p, r, pm).score : null; return { p, ...x, old }; }).sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || b.n - a.n || a.p.name.localeCompare(b.p.name, "ar"));
+}
+const pfG = s => s === null ? ["cancelled", "بيانات غير كافية"] : s >= 85 ? ["approved", "ممتاز"] : s >= 70 ? ["", "جيد"] : ["review", "يحتاج متابعة"];
+const pfOf = (a, b) => `${a ? tasksTxt(a) : "ولا مهمة"} من ${b}`;
+// الملخص المكتوب
+function pfTxt(x) {
+  const o = [], top1 = l => { const c = {}; l.forEach(y => { const k = kindOf(y.t.kind).name; c[k] = (c[k] || 0) + 1; }); const [k, n] = Object.entries(c).sort((a, b) => b[1] - a[1])[0] || []; return l.length > 2 && n > l.length / 2 ? `، وأغلبها ${k}` : ""; };
+  const own = x.own || x, d = own.g.filter(y => y.late !== null), late = d.filter(y => y.late > 0), rj = own.g.filter(y => y.rej), bl = own.l.filter(y => y.bl), no = own.g.filter(y => y.done === 0 && !y.bl);
+  if (x.own) {
+    const sl = x.oks.filter(y => !y.wait && y.ms > 12 * HR), w = x.oks.filter(y => y.wait), tl = x.team.filter(y => y.late > 0), dn = x.oks.filter(y => !y.wait);
+    if (dn.length) o.push(sl.length ? `تأخر في الرد على ${pfOf(sl.length, dn.length)}` : "يرد على المهام المرسلة له بسرعة"); if (w.length) o.push(`عنده ${tasksTxt(w.length)} تنتظر اعتماده من أكثر من 12 ساعة`);
+    if (x.team.length) o.push(tl.length ? `فريقه تأخر في ${pfOf(tl.length, x.team.length)}${top1(tl)}` : "فريقه سلم كل المهام في وقتها");
+  }
+  const me = x.own ? "في مهامه هو " : "";
+  if (d.length) o.push(late.length ? `${me}تأخر في ${pfOf(late.length, d.length)}${top1(late)}` : `${me}سلم كل المهام في وقتها`);
+  if (rj.length) o.push(`رجعت له ${tasksTxt(rj.length)} بعد الإرسال`); if (no.length) o.push(`ما خلص ${tasksTxt(no.length)} فات موعدها`); if (bl.length) o.push(`اعتذر عن ${tasksTxt(bl.length)}`);
+  return o.length ? o.join(". ") + "." : "ما فيه مهام تنحسب في هذا الشهر.";
+}
+const pfBar = (n, w, v) => `<div class="pfb"><div class="r"><span class="g1">${n}</span><b>${v === null || v === undefined ? "ما ينحسب" : `${Math.round(v * w)} من ${w}`}</b></div><i><u style="width:${Math.round((v || 0) * 100)}%"></u></i></div>`;
+const pfDiff = x => x.score === null || x.old === null ? "" : x.score === x.old ? `<span class="sm">مثل الشهر اللي قبله</span>` : `<span class="sm"><strong class="${x.score > x.old ? "pfu" : "red"}">${x.score > x.old ? "▲" : "▼"} ${Math.abs(x.score - x.old)}</strong> عن الشهر اللي قبله</span>`;
+const pfNav = m => `<div class="r pfm"><button type="button" class="b l" data-a="pfm" data-v="-1" ${m <= PF0 ? "disabled" : ""}>السابق</button><b class="g1">${pfName(m)}${m === ym(Date.now()) ? `<span class="sm">الشهر ما خلص</span>` : ""}</b><button type="button" class="b l" data-a="pfm" data-v="1" ${m >= ym(Date.now()) ? "disabled" : ""}>التالي</button></div>`;
+// شاشة الانتظار، أو تنبيه إذا فيه مهام ما انقرت
+function pfState(m) {
+  setTimeout(() => pfLoad(m)); if (!pfMonths(m)) return [trouble() || loading(), ""]; const miss = pfNeed(m).filter(t => !pfHas(t)), bad = miss.filter(t => PF.bad.get(t.id) > Date.now()).length;
+  if (miss.length > bad && !(PF.shown === m && miss.length < 4)) return [`<div class="empty">جاري حساب الدرجات… <span id="pfn">${PF.run ? `${PF.n} من ${PF.all}` : ""}</span></div>`, ""];
+  PF.shown = m; return ["", bad ? `<div class="empty" role="alert" style="padding:14px 16px">${tasksTxt(bad)} ما قدرنا نقرأ حركتها، فالدرجات ناقصة.<br><button type="button" class="b l" data-a="pfre" style="margin-top:8px">حاول مرة ثانية</button></div>` : ""];
+}
+function pfV() {
+  const m = pfMon(), [wait, warn] = pfState(m), l = wait ? [] : pfAll(m).filter(x => x.p.role === PF.seg); let n = 0;
+  return top("تقييم الأداء", "يظهر للمدراء فقط") + `<main class="flat">${pfNav(m)}<div class="tabs pft">${[["employee", "الموظفين"], ["supervisor", "المشرفين"]].map(([k, x]) => `<button type="button" data-a="pfs" data-v="${k}" aria-pressed="${PF.seg === k}">${x}</button>`).join("")}</div>${wait || warn + (l.map(x => { const [c, g] = pfG(x.score); return `<button type="button" class="row pfr" data-a="pfo" data-id="${esc(x.p.id)}"><span class="pfs ${c}">${x.score ?? "—"}</span><span class="g1"><b>${x.score === null ? "" : ++n + ". "}${esc(x.p.name)}</b><span class="sm">${esc(x.score === null ? `${tasksTxt(x.n)} فقط، والحد ${PF_MIN}` : pfTxt(x))}</span>${pfDiff(x)}</span><span class="st ${c}">${g}</span></button>`; }).join("") || `<div class="empty">ما فيه ${PF.seg === "supervisor" ? "مشرفين" : "موظفين"} للحين</div>`)}
+  <details class="pfh"><summary>كيف تنحسب الدرجة؟</summary><p><b>الموظف:</b> الوقت 40، الجودة 30، الإنجاز 20، التجاوب 10.</p><p><b>المشرف:</b> سرعة الاعتماد 40، متابعة فريقه 30، مهامه هو 30.</p><p>البند اللي ما له بيانات تتوزع درجته على الباقي. المهمة بدون موعد ما تدخل في الوقت، والملغية ما تنحسب، والمشتركة تنحسب للي خلصها. طلبات المستأجرين ما تدخل في التقييم.</p><p>الدرجة ما تعرف صعوبة المهمة ولا ظروف الموظف، فلا تعتمد عليها وحدها.</p></details></main>` + nav("people");
+}
+const pfRow = (t, why, c = "red") => { const q = t.rfq && t.emp !== S.me.id; return `<button type="button" class="row" data-a="${q ? "rfq" : "task"}" data-id="${esc(q ? t.rfq : t.id)}"><span class="g1"><b>${esc(t.title)}</b><span class="sm">${esc([t.empName, t.placeName || kindOf(t.kind).name].filter(Boolean).join("، "))}</span><span class="sm"><strong class="${c}">${esc(why)}</strong></span></span></button>`; };
+const pfWhy = x => [x.late > 0 && (x.sent ? `تأخر ${spanTxt(x.late)}` : `ما أرسلها، ومتأخرة ${spanTxt(x.late)}`), x.rej && `رجعت له ${cnt(x.rej, "مرة", "مرتين", "مرات", "مرة")}`, x.bl && "اعتذر عنها", x.slow && !x.bl && "بدأ فيها متأخر"].filter(Boolean).join("، ");
+function pfOneV(id) {
+  const m = pfMon(), p = S.members.find(x => x.id === id), [wait, warn] = pfState(m); if (!p) return top("تقييم الأداء", "") + `<main>${S.ready ? `<div class="empty">الحساب ما عاد موجود</div>` : loading()}</main>`;
+  let h = wait; if (!wait) {
+    const x = pfAll(m).find(y => y.p.id === id); if (!x) h = `<div class="empty">الحساب موقوف أو ما يدخل في التقييم</div>`; else {
+      const [c, g] = pfG(x.score), own = x.own || x, list = (n, l) => l.length ? `<div class="gh"><b class="g1">${n}</b>${l.length}</div>${l.join("")}` : "";
+      const mine = own.l.filter(pfWhy).sort((a, b) => b.at - a.at).map(y => pfRow(y.t, pfWhy(y)));
+      const good = own.g.filter(y => !pfWhy(y)).sort((a, b) => b.at - a.at).map(y => pfRow(y.t, y.t.status === "review" ? "أرسلها وتنتظر الاعتماد" : y.late === null ? "خلصها" : "سلمها في وقتها", "pfu"));
+      h = `${warn}<div class="pfc"><div class="r"><span class="pfs big ${c}">${x.score ?? "—"}</span><div class="g1"><span class="st ${c}">${g}</span>${x.score === null ? `<div class="sm">تنحسب له ${x.n ? tasksTxt(x.n) + " فقط" : "ولا مهمة"}، والحد ${PF_MIN}</div>` : pfDiff(x)}</div></div><p>${esc(pfTxt(x))}</p>${PF_W[p.role].map(([k, n, w]) => pfBar(n, w, x.v[k])).join("")}</div>
+      ${x.own ? list("مهام تأخر في الرد عليها", x.oks.filter(y => y.ms > 12 * HR).sort((a, b) => b.ms - a.ms).map(y => pfRow(y.t, y.wait ? `تنتظره من ${spanTxt(y.ms)}` : `رد عليها بعد ${spanTxt(y.ms)}`))) + list("مهام تأخر فيها فريقه", x.team.filter(y => y.late > 0).sort((a, b) => b.late - a.late).map(y => pfRow(y.t, y.sent ? `تأخر ${spanTxt(y.late)}` : `ما أرسلها، ومتأخرة ${spanTxt(y.late)}`))) : ""}${list(x.own ? "مهامه اللي نقصت درجته" : "المهام اللي نقصت درجته", mine)}${list(x.own ? "مهامه بدون ملاحظات" : "مهام بدون ملاحظات", good)}`;
+    }
+  }
+  return top(p.name, `تقييم ${ROLE[p.role] || ""}`) + `<main class="flat">${pfNav(m)}${h}</main>`;
+}
+// الدرجة داخل نافذة حساب الموظف
+function pfShow() {
+  const b = $("#pfx"); if (!b || !boss()) return; const m = pfMon(); if (!pfMonths(m) || pfNeed(m).some(t => !pfHas(t) && !(PF.bad.get(t.id) > Date.now()))) { pfLoad(m); return; }
+  const x = pfAll(m).find(y => y.p.id === b.dataset.id); if (x) b.textContent = `تقييم الأداء: ${x.score === null ? "بيانات غير كافية" : `${x.score} من 100، ${pfG(x.score)[1]}`} (${pfName(m)})`;
 }
 
 /* ---------- المهمة كمحادثة ---------- */
@@ -1010,7 +1124,7 @@ function memSheet(m) {
   sheet(`<h2>${m ? "تعديل الحساب" : "حساب جديد"}</h2><label>الاسم<input id="mn" maxlength="60" value="${esc(m?.name)}"></label><div><div class="lab">الدور</div><div class="seg" id="kd">${["employee", "supervisor", ...(S.me.role === "admin" ? ["manager"] : [])].map(k => `<button type="button" data-k="${k}">${ROLE[k]}</button>`).join("")}</div></div>
   <div id="sw"><div class="lab">المشرفين عليه</div>${sp.length ? `<div class="box">${sp.map(x => `<label class="ck"><input type="checkbox" value="${esc(x.id)}" ${m?.sups?.includes(x.id) ? "checked" : ""}>${esc(x.name)}</label>`).join("")}</div>` : `<div class="sm">ما فيه مشرفين للحين</div>`}</div>
   <label>الجوال (اختياري)<input id="mp" inputmode="tel" dir="ltr" maxlength="20" value="${esc(m?.phone)}"></label>
-  ${m ? `<div><div class="lab">الرقم السري</div><div class="sm">${m.temp ? "للحين على الرقم المؤقت، ما اختار رقمه" : m.pinAt ? "اختار رقمه بنفسه: " + esc(when(m.pinAt)) : "رقمه قديم، سو له رقم مؤقت جديد"}</div><button type="button" class="b l f" id="gen" style="margin-top:6px">رقم مؤقت جديد</button></div><label class="ck"><input type="checkbox" id="ma" ${m.active ? "checked" : ""}>الحساب شغال</label>` : `<p class="sm">بعد الحفظ يطلع لك رقم مؤقت ترسله له، وهو يختار رقمه السري بنفسه.</p>`}${foot("حفظ")}${m && m.role !== "manager" ? `<button type="button" class="b l" data-a="memt" data-id="${esc(m.id)}">عرض مهامه</button>` : ""}`, async bad => {
+  ${m ? `<div><div class="lab">الرقم السري</div><div class="sm">${m.temp ? "للحين على الرقم المؤقت، ما اختار رقمه" : m.pinAt ? "اختار رقمه بنفسه: " + esc(when(m.pinAt)) : "رقمه قديم، سو له رقم مؤقت جديد"}</div><button type="button" class="b l f" id="gen" style="margin-top:6px">رقم مؤقت جديد</button></div><label class="ck"><input type="checkbox" id="ma" ${m.active ? "checked" : ""}>الحساب شغال</label>` : `<p class="sm">بعد الحفظ يطلع لك رقم مؤقت ترسله له، وهو يختار رقمه السري بنفسه.</p>`}${foot("حفظ")}${m && m.role !== "manager" ? `<button type="button" class="b l" data-a="memt" data-id="${esc(m.id)}">عرض مهامه</button>${boss() && m.active ? `<button type="button" class="b l" id="pfx" data-a="pfo" data-id="${esc(m.id)}">تقييم الأداء</button>` : ""}` : ""}`, async bad => {
     const name = $("#mn").value.trim(), id = m?.id || be.newId(); if (!name) return bad("اكتب الاسم");
     if (m && m.role !== "manager" && f.role !== m.role && S.open.some(t => t.emp === m.id)) return bad("عنده مهام مفتوحة، انقلها لغيره قبل تغيير دوره");
     const sups = f.role === "employee" ? $$("#sw input:checked").map(x => x.value) : [], v = { name, role: f.role, sups, phone: $("#mp").value.trim(), active: m ? $("#ma").checked : true };
@@ -1028,7 +1142,7 @@ function memSheet(m) {
     if (m.role === "supervisor" && f.role !== "supervisor") S.members.filter(x => x.sups?.includes(id)).forEach(x => ops.push(["update", "members/" + x.id, { sups: x.sups.filter(y => y !== id) }]));
     return send(ops, "تم حفظ الحساب");
   });
-  const kd = () => { $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.role)); $("#sw").hidden = f.role !== "employee"; }; $("#kd").onclick = e => { if (e.target.dataset.k) { f.role = e.target.dataset.k; kd(); } }; kd(); if (m) $("#gen").onclick = () => resetPin(S.members.find(x => x.id === m.id) || m);
+  const kd = () => { $$("#kd button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === f.role)); $("#sw").hidden = f.role !== "employee"; }; $("#kd").onclick = e => { if (e.target.dataset.k) { f.role = e.target.dataset.k; kd(); } }; kd(); if (m) $("#gen").onclick = () => resetPin(S.members.find(x => x.id === m.id) || m); pfShow();
 }
 
 /* ---------- إشعارات الجوال ---------- */
@@ -1117,6 +1231,8 @@ const doA = {
   task: d => go({ task: d.id }), place: d => { S.f = { place: d.id }; S.showF = S.showS = false; go({ place: d.id }); }, quick: d => { S.f = { st: d.v }; tab({ tab: "list" }); }, memt: d => { closeSheet(); S.f = { emp: d.id }; tab({ tab: "list" }); },
   st: d => { S.f.st = d.v; if (d.v === "approved" || (S.f.q && d.v === "all")) monthsAll(); render(); }, flt: () => { S.showF = !S.showF; render(); }, femp: d => { S.f.emp = d.id; S.showF = false; render(); }, srch: () => { if (S.showS || S.f.q) { S.showS = false; S.f.q = ""; render(); } else { S.showS = true; render(); $("#sq")?.focus(); } }, clr: () => { S.f = cur().place ? { place: cur().place } : {}; render(); }, seg: d => { S.seg = d.v; render(); },
   file: () => openFile(taskOf(chat.id).file), newplace: () => placeSheet(), kinds: kindsSheet, kind: d => kindSheet(kinds().find(k => k.id === d.id)), editplace: d => placeSheet(S.places.find(p => p.id === d.id)), newmem: () => memSheet(), mem: d => memSheet(S.members.find(m => m.id === d.id)),
+  perf: () => { PF.mon = ""; PF.shown = ""; go({ tab: "perf" }); }, pfo: d => { if ($("#ov").classList.contains("on")) { if (!leaveOk()) return; closeSheet(); } go({ tab: "perf", id: d.id }); }, pfs: d => { PF.seg = d.v; render(); },
+  pfm: d => { const m = pfAdd(pfMon(), +d.v); if (m < PF0 || m > ym(Date.now())) return; PF.mon = m; PF.shown = ""; render(); }, pfre: () => { PF.bad.clear(); PF.shown = ""; render(); },
   log: () => { LG.who = ""; go({ tab: "log" }); lgLoad(); }, lgre: () => lgLoad(), lgmore: () => lgLoad(true),
   adm: () => login(true), emp: () => login(), as: async d => enter(await be.as(d.id)), swap: () => be.logout(),
   acc: () => { sheet(`<h2>${esc(S.me.name)}</h2><p class="sm">${ROLE[S.me.role]}</p>${S.me.role === "admin" ? `<label>اسمي<input id="an" maxlength="60" value="${esc(S.me.name)}"></label><button class="b">حفظ الاسم</button>` : `<div class="box" style="padding:10px 12px"><div class="lab">رقمك السري</div><div class="sm">${S.me.pinAt ? "اخترته: " + esc(when(S.me.pinAt)) : ""}</div>${S.me.pinLog?.length ? `<div class="sm" style="margin-top:6px">الإدارة سوت لك رقم مؤقت جديد:<br>${S.me.pinLog.slice(-10).reverse().map(t => esc(when(t))).join("<br>")}</div>` : `<div class="sm">ما غيره أحد غيرك</div>`}</div><button type="button" class="b l" data-a="mypin">تغيير رقمي السري</button>`}<div class="box" style="padding:10px 12px"><div class="lab">إشعارات الجوال</div><div class="sm" id="ps" role="status">…</div><button type="button" class="b l f" data-a="push" style="margin-top:8px">تشغيل إشعارات الجوال</button></div><button type="button" class="b d" data-a="out">تسجيل خروج</button><button type="button" class="b l" data-a="close">رجوع</button>`, async () => { const name = $("#an")?.value.trim(); return name ? send([["update", "members/admin", { name }]], "تم حفظ الاسم").then(k => { if (k) { S.me = { ...S.me, name }; render(); } return k; }) : false; }); pushState().then(m => { if (!pushing && $("#ps")) $("#ps").textContent = m; }); },
